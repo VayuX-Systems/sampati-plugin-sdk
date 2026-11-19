@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VayuX-Systems/sampati-sdk/main/spec/pack.schema.json",
+  "title": "Country Pack Manifest",
+  "description": "Schema for a country pack manifest",
+  "type": "object",
+  "required": ["id", "name", "version", "country", "regulator", "locale", "sdk_protocol", "frameworks", "controls", "mappings", "tests", "workflows", "review"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "regulator": { "type": "string" },
+    "locale": { "type": "array", "items": { "type": "string" } },
+    "sdk_protocol": { "type": "string", "enum": ["v1"] },
+    "frameworks": { "type": "array", "items": { "type": "string" } },
+    "controls": { "type": "array", "items": { "type": "string" } },
+    "mappings": { "type": "array", "items": { "type": "string" } },
+    "tests": { "type": "array", "items": { "type": "string" } },
+    "workflows": { "type": "array", "items": { "type": "string" } },
+    "review": {
+      "type": "object",
+      "required": ["legal_reviewed", "reviewed_by", "reviewed_on"],
+      "properties": {
+        "legal_reviewed": { "type": "boolean" },
+        "reviewed_by": { "type": ["string", "null"] },
+        "reviewed_on": { "type": ["string", "null"], "format": "date" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

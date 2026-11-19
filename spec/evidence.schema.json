@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VayuX-Systems/sampati-sdk/main/spec/evidence.schema.json",
+  "title": "Evidence Record",
+  "description": "Schema for an evidence record produced by a plugin",
+  "type": "object",
+  "required": ["id", "organisation_id", "source", "result", "collected_at", "hash"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "organisation_id": { "type": "string", "format": "uuid" },
+    "source": {
+      "type": "object",
+      "required": ["plugin", "collector"],
+      "properties": {
+        "plugin": { "type": "string" },
+        "plugin_version": { "type": "string" },
+        "collector": { "type": "string", "enum": ["connector", "agent", "manual", "scanner"] },
+        "check": { "type": "string" },
+        "subject": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "result": { "type": "string", "enum": ["pass", "fail", "error", "info"] },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "valid_until": { "type": "string", "format": "date-time" },
+    "data": { "type": "object" },
+    "hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "prev_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "linked_controls": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

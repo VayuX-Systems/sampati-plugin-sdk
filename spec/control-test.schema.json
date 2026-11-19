@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/VayuX-Systems/sampati-sdk/main/spec/control-test.schema.json",
+  "title": "Control Test",
+  "description": "Schema for a declarative control test (YAML with CEL expressions)",
+  "type": "object",
+  "required": ["id", "control", "title", "schedule", "inputs", "condition", "severity"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Z0-9-]+$", "minLength": 5, "maxLength": 64 },
+    "control": { "type": "string" },
+    "title": { "type": "string", "minLength": 5 },
+    "description": { "type": "string" },
+    "schedule": { "type": "string", "enum": ["hourly", "daily", "weekly", "monthly"] },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_check"],
+        "properties": {
+          "evidence_check": { "type": "string" },
+          "filters": { "type": "object" }
+        }
+      }
+    },
+    "condition": { "type": "string" },
+    "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "on_fail": {
+      "type": "object",
+      "properties": {
+        "task": { "type": "string" },
+        "notify": { "type": "array", "items": { "type": "string" } },
+        "escalate_days": { "type": "integer" }
+      }
+    },
+    "exceptions": {
+      "type": "object",
+      "properties": {
+        "max_days": { "type": "integer" },
+        "requires_approval": { "type": "boolean" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

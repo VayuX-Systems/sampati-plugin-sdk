@@ -1,0 +1,27 @@
+{
+  "id": "hello-connector",
+  "name": "Hello Connector",
+  "type": "connector",
+  "version": "0.1.0",
+  "protocol": "v1",
+  "licence": "Apache-2.0",
+  "permissions": {
+    "network_allowlist": ["api.example.com"],
+    "scopes": ["read:example"]
+  },
+  "config": [
+    {
+      "key": "api_key",
+      "label": "API Key",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "produces": [
+    {
+      "check": "example_check",
+      "supports_controls": ["CTRL-EXAMPLE-001"],
+      "schedule_default": "daily"
+    }
+  ]
+}
