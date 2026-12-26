@@ -60,8 +60,8 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 
 ### Fast Verification Workflow
 
-1. **Automated CI Gate (`.github/workflows/marketplace-verify.yml`):**
-   - Already validates schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length on every PR.
+1. **Manual CI / Local Validation Gate (`.github/workflows/marketplace-verify.yml`):**
+   - Trigger **Marketplace Verification** manually from GitHub Actions (`Run workflow`, or run locally with `node packages/js-sdk/dist/cli.js marketplace validate --strict`) to verify schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length. (Workflows are kept strictly manual so pushes/deployments never auto-trigger CI.)
 2. **Pull PR & Audit Locally (Never Trust Bare PR Metadata):**
 
    ```bash

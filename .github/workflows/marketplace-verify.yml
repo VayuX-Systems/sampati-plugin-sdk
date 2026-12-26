@@ -1,15 +1,13 @@
 name: Marketplace Verification
 
 on:
-  pull_request:
-    paths:
-      - "marketplace/**"
-      - "schemas/marketplace-listing.v1.schema.json"
-  push:
-    branches: [main]
-    paths:
-      - "marketplace/**"
-      - "schemas/marketplace-listing.v1.schema.json"
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: "Enforce strict registry parity (--strict)"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -29,8 +27,8 @@ jobs:
       - run: npm run build
       - name: Strict schema, commit-SHA, SHA-256 & registry parity validation
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            node packages/js-sdk/dist/cli.js marketplace validate
-          else
+          if [ "${{ inputs.strict }}" = "true" ]; then
             node packages/js-sdk/dist/cli.js marketplace validate --strict
+          else
+            node packages/js-sdk/dist/cli.js marketplace validate
           fi
