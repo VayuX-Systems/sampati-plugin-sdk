@@ -1,6 +1,6 @@
 # Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
-MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/sampati) without touching the core engine or dashboard.
+MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/Sampati-CE) without touching the core engine or dashboard.
 
 > **Stability promise:** Frozen `v1` schemas and the stdio JSON subprocess protocol are semantically versioned. Breaking changes require an ADR and a major bump (`v2`).
 

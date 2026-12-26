@@ -34,7 +34,7 @@ Submitting a pull request with DCO-signed commits and confirming the PR checklis
 
 The frozen v1 contracts in [`schemas/`](schemas/) are the compatibility backbone between plugins and Sampati CE:
 - **Additive optional fields with defaults:** Permitted in minor versions; keep both TypeScript (`packages/js-sdk/src/types.ts`) and Rust (`crates/sampati-sdk/src/schemas.rs`) in sync.
-- **Breaking changes:** Require an ADR in [`sampati`](https://github.com/VayuX-Systems/sampati) and a major version bump (`v2`).
+- **Breaking changes:** Require an ADR in [`Sampati-CE`](https://github.com/VayuX-Systems/Sampati-CE) and a major version bump (`v2`).
 - Never commit real customer data, tokens, or credentials (use sanitized synthetic fixtures only).
 
 ---
