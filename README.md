@@ -21,23 +21,25 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
   - [`evidence-record.v1.schema.json`](schemas/evidence-record.v1.schema.json)
   - [`control-definition.v1.schema.json`](schemas/control-definition.v1.schema.json)
   - [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json)
+  - [`marketplace-listing.v1.schema.json`](schemas/marketplace-listing.v1.schema.json)
 - **TypeScript / JavaScript SDK & CLI ([`packages/js-sdk/`](packages/js-sdk/)):**
   - `PlatformPlugin` & `CompliancePlugin` interfaces + `servePlatformPlugin` / `serveCompliancePlugin`
   - `redactSecrets`, `redactString`, `findSecretLeaks`, `computeEvidenceHash`, `buildEvidenceRecord`
   - `retryAsync`, `AsyncRateLimiter`, `paginateCursor` (loop detection)
-  - Contract test harness (`runPlatformContractTest`, `runComplianceContractTest`, `validatePluginDirectory`)
-  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`)
+  - Contract test harness (`runPlatformContractTest`, `runComplianceContractTest`, `validatePluginDirectory`, `validateMarketplaceDirectory`)
+  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`, `sampati-sdk marketplace init|submit|audit|validate|build`)
 - **Rust SDK Crate ([`crates/sampati-sdk/`](crates/sampati-sdk/)):**
   - Native Rust schemas, secret redaction, async retry/rate-limiter/pagination, stdio server helpers (`serve_platform_plugin`, `serve_compliance_plugin`), and contract test harness
-- **Reference Fixture Plugins ([`examples/`](examples/)):**
-  - [`examples/reference-platform`](examples/reference-platform) (`ref.mock_platform`) and [`examples/reference-compliance`](examples/reference-compliance) (`ref.baseline`) exist **solely** for contract testing (`is_reference_fixture: true`); they are not production integrations or legal advice.
+- **Community Plugin Marketplace ([`marketplace/`](marketplace/)):**
+  - Curated directory (`marketplace/registry.json`) for discovering verified and community-submitted plugins directly inside Sampati CE.
+  - Every release pins an exact SemVer `version`, immutable 40-char Git `commit_sha`, and SHA-256 digests (`artifact_sha256` & `manifest_sha256`). Unverified submissions appear with clear warnings until maintainer review; updates require a quick PR bumping version + commit SHA + checksums (`sampati-sdk marketplace submit`) — see [`marketplace/PUBLISHING.md`](marketplace/PUBLISHING.md).
 
 ---
 
 ## Quickstart
 
 ```bash
-# Install npm workspace & build JS/TS SDK + reference plugins
+# Install npm workspace & build JS/TS SDK + validate Marketplace
 npm install
 npm run build
 npm test

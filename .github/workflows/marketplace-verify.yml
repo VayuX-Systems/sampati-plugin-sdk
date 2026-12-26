@@ -1,0 +1,36 @@
+name: Marketplace Verification
+
+on:
+  pull_request:
+    paths:
+      - "marketplace/**"
+      - "schemas/marketplace-listing.v1.schema.json"
+  push:
+    branches: [main]
+    paths:
+      - "marketplace/**"
+      - "schemas/marketplace-listing.v1.schema.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-marketplace:
+    name: Validate Marketplace Listings, Commit Pinning & Registry Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Strict schema, commit-SHA, SHA-256 & registry parity validation
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node packages/js-sdk/dist/cli.js marketplace validate
+          else
+            node packages/js-sdk/dist/cli.js marketplace validate --strict
+          fi

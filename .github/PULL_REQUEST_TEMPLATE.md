@@ -9,6 +9,7 @@
 - [ ] Frozen v1 contracts in `schemas/` stay backward-compatible (or include an ADR + `v2` major bump)
 - [ ] No GPL/AGPL, Python, or proprietary code introduced (MIT license preserved)
 - [ ] No real customer data, credentials, or tokens in fixtures or code
+- [ ] **If modifying `marketplace/`:** exact 40-char `commit_sha`, HTTPS `archive_url`, valid 64-char `artifact_sha256` & `manifest_sha256`, and `verification.status` left `"pending"` until maintainer audit (or `sampati-sdk marketplace validate` passes)
 
 ## Contributor Agreement (CLA) & DCO Sign-Off
 - [ ] All commits in this PR include `Signed-off-by: Name <email>` (`git commit -s`)

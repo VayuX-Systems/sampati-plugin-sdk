@@ -6,7 +6,8 @@ use serde_json::Value;
 
 use crate::protocol::{CompliancePlugin, PlatformPlugin};
 use crate::schemas::{
-    CollectContext, ControlDefinition, EvidenceRecord, PluginManifest, PluginType, RuleEngine,
+    CollectContext, ControlDefinition, EvidenceRecord, MarketplaceListing,
+    MarketplaceVerificationStatus, PluginManifest, PluginType, RuleEngine,
 };
 use crate::security::find_secret_leaks;
 
@@ -14,6 +15,8 @@ const MANIFEST_SCHEMA_JSON: &str = include_str!("../../../schemas/plugin-manifes
 const EVIDENCE_SCHEMA_JSON: &str = include_str!("../../../schemas/evidence-record.v1.schema.json");
 const CONTROL_SCHEMA_JSON: &str =
     include_str!("../../../schemas/control-definition.v1.schema.json");
+const MARKETPLACE_LISTING_SCHEMA_JSON: &str =
+    include_str!("../../../schemas/marketplace-listing.v1.schema.json");
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ValidationReport {
@@ -328,4 +331,63 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
         warnings: Vec::new(),
         metadata: meta,
     }
+}
+
+pub fn validate_marketplace_listing_value(
+    value: &Value,
+) -> (Option<MarketplaceListing>, ValidationReport) {
+    let mut errors = validate_against_schema(MARKETPLACE_LISTING_SCHEMA_JSON, value);
+    let mut parsed: Option<MarketplaceListing> = None;
+    let mut meta = HashMap::new();
+
+    if errors.is_empty() {
+        match serde_json::from_value::<MarketplaceListing>(value.clone()) {
+            Ok(listing) => {
+                let mut seen = HashSet::new();
+                let mut verified = HashSet::new();
+                for entry in &listing.versions {
+                    if !seen.insert(entry.version.clone()) {
+                        errors.push(format!("Duplicate version '{}'", entry.version));
+                    }
+                    if entry.verification.status == MarketplaceVerificationStatus::Verified {
+                        if entry.verification.reviewed_by.is_none()
+                            || entry.verification.reviewed_at.is_none()
+                        {
+                            errors.push(format!(
+                                "Verified version '{}' requires reviewed_by and reviewed_at",
+                                entry.version
+                            ));
+                        } else {
+                            verified.insert(entry.version.clone());
+                        }
+                    }
+                }
+                if let Some(latest) = &listing.latest_verified_version
+                    && !verified.contains(latest)
+                {
+                    errors.push(format!(
+                        "latest_verified_version '{latest}' is not an active verified version"
+                    ));
+                }
+                meta.insert(
+                    "plugin_id".to_string(),
+                    Value::String(listing.plugin_id.clone()),
+                );
+                meta.insert(
+                    "verified_count".to_string(),
+                    Value::from(verified.len() as u64),
+                );
+                parsed = Some(listing);
+            }
+            Err(e) => errors.push(format!("Marketplace listing deserialization error: {e}")),
+        }
+    }
+
+    let report = ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: meta,
+    };
+    (parsed, report)
 }

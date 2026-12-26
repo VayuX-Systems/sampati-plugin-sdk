@@ -1,7 +1,16 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { validatePluginDirectory } from "./validator.js";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import yaml from "js-yaml";
+import type { PluginManifest } from "./types.js";
+import {
+  auditPluginDirectory,
+  buildMarketplaceIndex,
+  validateMarketplaceDirectory,
+  validatePluginDirectory,
+} from "./validator.js";
 
 function slugify(name: string): string {
   const slug = name
@@ -199,7 +208,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "configured"
-          op: "equals"
+          op: "eq"
           value: true
     citations:
       - source: "${name}"
@@ -238,6 +247,279 @@ export const plugin: CompliancePlugin = {
   console.log(`Scaffolded ${kind} plugin at ${target}`);
 }
 
+function initMarketplaceListing(pluginId: string, kind: string, outRoot: string): void {
+  if (!/^[a-z0-9][a-z0-9._-]{1,127}$/.test(pluginId)) {
+    throw new Error("plugin_id must match ^[a-z0-9][a-z0-9._-]{1,127}$");
+  }
+  if (kind !== "platform" && kind !== "compliance") {
+    throw new Error(
+      "Usage: sampati-sdk marketplace init <plugin-id> <platform|compliance> [--out marketplace]",
+    );
+  }
+  const targetDir = resolve(outRoot, "plugins", pluginId);
+  if (existsSync(targetDir)) {
+    throw new Error(`Marketplace listing already exists: ${targetDir}`);
+  }
+  mkdirSync(targetDir, { recursive: true });
+  const listing = {
+    schema_version: "1.0.0",
+    plugin_id: pluginId,
+    name: pluginId,
+    description: "Replace with concise description of what this plugin verifies or collects.",
+    plugin_type: kind,
+    license: "MIT",
+    repository: "https://github.com/ORG/REPO",
+    homepage: null,
+    author: {
+      name: "Author or Organization Name",
+      url: "https://github.com/ORG",
+      contact: "security@your-domain.invalid",
+    },
+    latest_verified_version: null,
+    permissions: [
+      {
+        scope: "read_only",
+        reason: "Replace with least-privilege read-only access scope.",
+        read_only: true,
+      },
+    ],
+    ...(kind === "platform"
+      ? { provides_evidence_types: ["vendor.resource_config"] }
+      : { framework: "FRAMEWORK-ID", framework_version: "1.0.0", requires_evidence_types: [] }),
+    versions: [
+      {
+        version: "0.1.0",
+        commit_sha: "0000000000000000000000000000000000000000",
+        archive_url: "https://github.com/ORG/REPO/releases/download/v0.1.0/plugin.tar.gz",
+        artifact_sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+        manifest_sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+        sdk_version: ">=0.1.0,<0.2.0",
+        runtime: kind === "platform" ? "node" : "yaml",
+        release_notes: "Initial verified release.",
+        published_at: new Date().toISOString(),
+        verification: {
+          status: "pending",
+          reviewed_by: null,
+          reviewed_at: null,
+          notes: "Submitted for maintainer commit + archive SHA-256 verification.",
+        },
+      },
+    ],
+  };
+  writeFileSync(join(targetDir, "listing.json"), JSON.stringify(listing, null, 2) + "\n", "utf8");
+  console.log(`Scaffolded Marketplace listing at ${join(targetDir, "listing.json")}`);
+}
+
+function argValue(args: string[], flag: string): string | undefined {
+  const idx = args.indexOf(flag);
+  return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith("--") ? args[idx + 1] : undefined;
+}
+
+function submitMarketplacePlugin(args: string[]): void {
+  const pluginDirRaw = args.find((a) => !a.startsWith("--"));
+  if (!pluginDirRaw) {
+    console.error(
+      "Usage: sampati-sdk marketplace submit <plugin-dir> --repo <https://...> [--archive-url <https://...>] [--commit <40-hex>] [--archive <path.tgz>] [--out marketplace]",
+    );
+    process.exit(1);
+  }
+  const pluginDir = resolve(pluginDirRaw);
+  const outRoot = resolve(argValue(args, "--out") ?? "marketplace");
+  const audit = auditPluginDirectory(pluginDir);
+  if (!audit.passed || !audit.manifest_sha256) {
+    for (const f of audit.findings) {
+      console.error(`${f.severity.toUpperCase()} [${f.file}]: ${f.message}`);
+    }
+    process.exit(1);
+  }
+  for (const f of audit.findings) {
+    console.warn(`${f.severity.toUpperCase()} [${f.file}]: ${f.message}`);
+  }
+
+  const manifest = yaml.load(
+    readFileSync(join(pluginDir, "manifest.yaml"), "utf8"),
+  ) as PluginManifest;
+
+  let repoUrl = argValue(args, "--repo") ?? manifest.homepage ?? "";
+  if (!repoUrl) {
+    try {
+      const origin = execFileSync("git", ["-C", pluginDir, "remote", "get-url", "origin"], {
+        encoding: "utf8",
+      }).trim();
+      repoUrl = origin
+        .replace(/^git@github\.com:/, "https://github.com/")
+        .replace(/\.git$/, "");
+    } catch {
+      repoUrl = "https://github.com/YOUR_ORG/YOUR_PLUGIN_REPO";
+    }
+  }
+
+  let commitSha = argValue(args, "--commit");
+  if (!commitSha) {
+    try {
+      commitSha = execFileSync("git", ["-C", pluginDir, "rev-parse", "HEAD"], {
+        encoding: "utf8",
+      }).trim();
+    } catch {
+      commitSha = "0000000000000000000000000000000000000000";
+    }
+  }
+
+  let archivePath = argValue(args, "--archive");
+  let archiveSha256: string;
+  if (!archivePath) {
+    const outArchive = join(dirname(pluginDir), `${manifest.id}-v${manifest.version}.tgz`);
+    execFileSync("tar", [
+      "--exclude=node_modules/.cache",
+      "--exclude=.git",
+      "-C",
+      dirname(pluginDir),
+      "-czf",
+      outArchive,
+      basename(pluginDir),
+    ]);
+    archivePath = outArchive;
+  }
+  archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
+
+  const archiveUrl =
+    argValue(args, "--archive-url") ??
+    `${repoUrl.replace(/\/$/, "")}/releases/download/v${manifest.version}/${basename(archivePath)}`;
+
+  const targetDir = join(outRoot, "plugins", manifest.id);
+  mkdirSync(targetDir, { recursive: true });
+  const listingPath = join(targetDir, "listing.json");
+  const existing = existsSync(listingPath)
+    ? (JSON.parse(readFileSync(listingPath, "utf8")) as {
+        latest_verified_version?: string | null;
+        versions?: Array<Record<string, unknown>>;
+      })
+    : null;
+
+  const newEntry = {
+    version: manifest.version,
+    commit_sha: commitSha,
+    archive_url: archiveUrl,
+    artifact_sha256: archiveSha256,
+    manifest_sha256: audit.manifest_sha256,
+    sdk_version: manifest.sdk_version ?? ">=0.1.0,<0.2.0",
+    runtime: manifest.runtime ?? null,
+    release_notes: `Submitted release v${manifest.version} at commit ${commitSha.slice(0, 7)}.`,
+    published_at: new Date().toISOString(),
+    verification: {
+      status: "pending",
+      reviewed_by: null,
+      reviewed_at: null,
+      notes: "Submitted for maintainer review (listed in Dashboard as unverified until reviewed).",
+    },
+  };
+
+  const priorVersions = (existing?.versions ?? []).filter(
+    (v) => v.version !== manifest.version,
+  );
+  const listing = {
+    schema_version: "1.0.0",
+    plugin_id: manifest.id,
+    name: manifest.name,
+    description: manifest.description,
+    plugin_type: manifest.plugin_type,
+    license: manifest.license ?? "MIT",
+    repository: repoUrl,
+    homepage: manifest.homepage ?? null,
+    author: {
+      name: manifest.author ?? "Community Contributor",
+      url: repoUrl,
+    },
+    latest_verified_version: existing?.latest_verified_version ?? null,
+    permissions: manifest.permissions ?? [],
+    ...(manifest.plugin_type === "platform"
+      ? { provides_evidence_types: manifest.provides_evidence_types ?? [] }
+      : {
+          framework: manifest.framework ?? null,
+          framework_version: manifest.framework_version ?? null,
+          requires_evidence_types: manifest.requires_evidence_types ?? [],
+        }),
+    versions: [newEntry, ...priorVersions],
+  };
+
+  writeFileSync(listingPath, JSON.stringify(listing, null, 2) + "\n", "utf8");
+  console.log(
+    JSON.stringify(
+      {
+        listing: listingPath,
+        archive: archivePath,
+        plugin_id: manifest.id,
+        version: manifest.version,
+        commit_sha: commitSha,
+        artifact_sha256: archiveSha256,
+        manifest_sha256: audit.manifest_sha256,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function handleMarketplaceCommand(args: string[]): void {
+  const sub = args[0];
+  const outIdx = args.indexOf("--out");
+  const outDir = outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : "marketplace";
+
+  if (sub === "init") {
+    const pluginId = args[1] ?? "";
+    const kind = args[2] ?? "";
+    initMarketplaceListing(pluginId, kind, outDir);
+    return;
+  }
+  if (sub === "submit") {
+    submitMarketplacePlugin(args.slice(1));
+    return;
+  }
+  if (sub === "audit") {
+    const target = args[1];
+    if (!target) {
+      console.error("Usage: sampati-sdk marketplace audit <plugin-dir>");
+      process.exit(1);
+    }
+    const report = auditPluginDirectory(resolve(target));
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.passed) process.exit(1);
+    return;
+  }
+  if (sub === "validate") {
+    const target = args[1] && !args[1].startsWith("--") ? args[1] : "marketplace";
+    const strict = args.includes("--strict");
+    const report = validateMarketplaceDirectory(resolve(target), { strictRegistryParity: strict });
+    for (const warn of report.warnings) {
+      console.warn(`WARNING: ${warn}`);
+    }
+    if (!report.valid) {
+      for (const err of report.errors) {
+        console.error(`ERROR: ${err}`);
+      }
+      process.exit(1);
+    }
+    console.log(JSON.stringify({ valid: true, ...report.metadata }, null, 2));
+    return;
+  }
+  if (sub === "build") {
+    const target = args[1] && !args[1].startsWith("--") ? args[1] : "marketplace";
+    const root = resolve(target);
+    const registry = buildMarketplaceIndex(root);
+    writeFileSync(join(root, "registry.json"), JSON.stringify(registry, null, 2) + "\n", "utf8");
+    console.log(
+      JSON.stringify(
+        { built: join(root, "registry.json"), total_plugins: registry.plugins.length },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  console.error("Usage: sampati-sdk marketplace <init|submit|audit|validate|build> ...");
+  process.exit(1);
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -268,7 +550,11 @@ function main(): void {
     initPlugin(kind, name, outDir);
     return;
   }
-  console.error("Usage: sampati-sdk <init|validate> ...");
+  if (cmd === "marketplace") {
+    handleMarketplaceCommand(args.slice(1));
+    return;
+  }
+  console.error("Usage: sampati-sdk <init|validate|marketplace> ...");
   process.exit(1);
 }
 

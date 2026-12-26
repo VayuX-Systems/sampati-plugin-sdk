@@ -4,13 +4,11 @@
   "version": "0.1.0",
   "license": "MIT",
   "workspaces": [
-    "packages/js-sdk",
-    "examples/reference-platform",
-    "examples/reference-compliance"
+    "packages/js-sdk"
   ],
   "scripts": {
-    "build": "npm --workspace=@sampati/sdk run build && npm --workspace=sampati-plugin-ref-platform run build && npm --workspace=sampati-plugin-ref-compliance run build",
+    "build": "npm --workspace=@sampati/sdk run build",
     "test": "npm --workspace=@sampati/sdk test",
-    "validate": "node packages/js-sdk/dist/cli.js validate examples/reference-platform && node packages/js-sdk/dist/cli.js validate examples/reference-compliance"
+    "validate": "node packages/js-sdk/dist/cli.js marketplace validate --strict"
   }
 }

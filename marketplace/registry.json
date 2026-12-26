@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-26T00:00:00Z",
+  "security_policy": {
+    "requires_maintainer_review": false,
+    "requires_commit_sha_pin": true,
+    "requires_sha256_integrity": true,
+    "update_policy": "Every version MUST pin an exact SemVer version, 40-char Git commit_sha, and SHA-256 digests. Unverified submissions display with a security warning until maintainer review; revoked versions are blocked and flagged automatically."
+  },
+  "plugins": []
+}

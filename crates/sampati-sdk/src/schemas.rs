@@ -447,3 +447,90 @@ pub fn load_controls_yaml(path: &Path) -> Result<Vec<ControlDefinition>, String>
         .map_err(|e| format!("Invalid YAML in '{}': {e}", path.display()))?;
     Ok(parsed.controls)
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MarketplaceVerificationStatus {
+    Pending,
+    Verified,
+    Revoked,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MarketplaceAuthor {
+    pub name: String,
+    #[serde(default)]
+    pub url: Option<String>,
+    #[serde(default)]
+    pub contact: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MarketplaceVerification {
+    pub status: MarketplaceVerificationStatus,
+    #[serde(default)]
+    pub reviewed_by: Option<String>,
+    #[serde(default)]
+    pub reviewed_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MarketplaceVersionEntry {
+    pub version: String,
+    pub commit_sha: String,
+    pub archive_url: String,
+    pub artifact_sha256: String,
+    pub manifest_sha256: String,
+    pub sdk_version: String,
+    #[serde(default)]
+    pub runtime: Option<RuntimeKind>,
+    #[serde(default)]
+    pub release_notes: String,
+    pub published_at: DateTime<Utc>,
+    pub verification: MarketplaceVerification,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MarketplaceListing {
+    pub schema_version: String,
+    pub plugin_id: String,
+    pub name: String,
+    pub description: String,
+    pub plugin_type: PluginType,
+    pub license: String,
+    pub repository: String,
+    #[serde(default)]
+    pub homepage: Option<String>,
+    pub author: MarketplaceAuthor,
+    pub latest_verified_version: Option<String>,
+    #[serde(default)]
+    pub permissions: Vec<PermissionDecl>,
+    #[serde(default)]
+    pub provides_evidence_types: Vec<String>,
+    #[serde(default)]
+    pub requires_evidence_types: Vec<String>,
+    #[serde(default)]
+    pub framework: Option<String>,
+    #[serde(default)]
+    pub framework_version: Option<String>,
+    pub versions: Vec<MarketplaceVersionEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MarketplaceSecurityPolicy {
+    pub requires_maintainer_review: bool,
+    pub requires_commit_sha_pin: bool,
+    pub requires_sha256_integrity: bool,
+    pub update_policy: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MarketplaceRegistry {
+    pub schema_version: String,
+    pub generated_at: DateTime<Utc>,
+    pub security_policy: MarketplaceSecurityPolicy,
+    #[serde(default)]
+    pub plugins: Vec<MarketplaceListing>,
+}

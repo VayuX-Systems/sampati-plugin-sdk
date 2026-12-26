@@ -26,7 +26,7 @@ Submitting a pull request with DCO-signed commits and confirming the PR checklis
 
 `sampati-sdk` is licensed under the **MIT License** ([`LICENSE`](LICENSE)) and uses a **Rust + JavaScript/TypeScript** architecture.
 - Never introduce GPL/AGPL-licensed, Python, or proprietary third-party code into `sampati-sdk`.
-- Keep the SDK strictly platform-agnostic and law-agnostic (production integrations belong in their own packages; `examples/` contains only tiny contract-test fixtures marked `is_reference_fixture: true`).
+- Keep the SDK strictly platform-agnostic and law-agnostic (production integrations live in their own packages and may be submitted to [`marketplace/`](marketplace/) with exact commit SHA + version + SHA-256 verification per [`marketplace/PUBLISHING.md`](marketplace/PUBLISHING.md)).
 
 ---
 

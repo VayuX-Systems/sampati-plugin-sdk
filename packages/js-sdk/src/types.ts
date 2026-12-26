@@ -175,3 +175,62 @@ export interface CompliancePlugin {
   checkFunctions?(): Record<string, CheckFunction>;
   lawCorpus?(): Array<{ source: string; clause: string; text: string }>;
 }
+
+export type MarketplaceVerificationStatus = "pending" | "verified" | "revoked";
+
+export interface MarketplaceAuthor {
+  name: string;
+  url?: string | null;
+  contact?: string | null;
+}
+
+export interface MarketplaceVerification {
+  status: MarketplaceVerificationStatus;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  notes?: string | null;
+}
+
+export interface MarketplaceVersionEntry {
+  version: string;
+  commit_sha: string;
+  archive_url: string;
+  artifact_sha256: string;
+  manifest_sha256: string;
+  sdk_version: string;
+  runtime?: RuntimeKind | null;
+  release_notes?: string;
+  published_at: string;
+  verification: MarketplaceVerification;
+}
+
+export interface MarketplaceListing {
+  schema_version: "1.0.0";
+  plugin_id: string;
+  name: string;
+  description: string;
+  plugin_type: PluginType;
+  license: string;
+  repository: string;
+  homepage?: string | null;
+  author: MarketplaceAuthor;
+  latest_verified_version: string | null;
+  permissions?: PermissionDecl[];
+  provides_evidence_types?: string[];
+  requires_evidence_types?: string[];
+  framework?: string | null;
+  framework_version?: string | null;
+  versions: MarketplaceVersionEntry[];
+}
+
+export interface MarketplaceRegistry {
+  schema_version: "1.0.0";
+  generated_at: string;
+  security_policy: {
+    requires_maintainer_review: boolean;
+    requires_commit_sha_pin: boolean;
+    requires_sha256_integrity: boolean;
+    update_policy: string;
+  };
+  plugins: MarketplaceListing[];
+}

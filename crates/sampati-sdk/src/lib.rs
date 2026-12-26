@@ -14,7 +14,9 @@ pub use resilience::{AsyncRateLimiter, PaginationError, RetryError, paginate_cur
 pub use schemas::{
     CheckContext, CheckResult, CollectContext, CollectionStatus, ConfigField, ConfigFieldType,
     ControlDefinition, ControlsFile, EvaluationStatus, EvidenceBatch, EvidenceRecord,
-    HealthCheckResult, LegalCitation, ManualEvidenceSpec, PermissionDecl, PluginManifest,
+    HealthCheckResult, LegalCitation, ManualEvidenceSpec, MarketplaceAuthor, MarketplaceListing,
+    MarketplaceRegistry, MarketplaceSecurityPolicy, MarketplaceVerification,
+    MarketplaceVerificationStatus, MarketplaceVersionEntry, PermissionDecl, PluginManifest,
     PluginType, RuleClause, RuleEngine, RuleSpec, RuntimeKind, Severity, compute_evidence_hash,
     load_controls_yaml,
 };
@@ -22,5 +24,5 @@ pub use security::{find_secret_leaks, redact_secrets, redact_string};
 pub use testing::{
     ValidationReport, run_compliance_contract_test, run_platform_contract_test,
     validate_control_value, validate_evidence_value, validate_manifest_value,
-    validate_plugin_directory,
+    validate_marketplace_listing_value, validate_plugin_directory,
 };

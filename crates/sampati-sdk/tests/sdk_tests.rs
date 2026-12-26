@@ -13,16 +13,26 @@ use sampati_sdk::{
     redact_secrets, retry_async, run_platform_contract_test, validate_plugin_directory,
 };
 
-struct MockSdkPlugin;
+struct TestSdkPlugin;
 
-impl PlatformPlugin for MockSdkPlugin {
+impl PlatformPlugin for TestSdkPlugin {
     fn manifest(&self) -> PluginManifest {
-        let yaml = std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../examples/reference-platform/manifest.yaml"),
+        serde_yaml_ng::from_str(
+            r#"schema_version: "1.0.0"
+id: "unit.rust_platform"
+name: "Unit Rust Platform Collector"
+version: "0.1.0"
+plugin_type: "platform"
+sdk_version: ">=0.1.0,<0.2.0"
+runtime: "binary"
+entrypoint: "plugin"
+description: "Ephemeral Rust SDK unit test platform collector."
+license: "MIT"
+provides_evidence_types:
+  - "unit.identity_mfa"
+"#,
         )
-        .unwrap();
-        serde_yaml_ng::from_str(&yaml).unwrap()
+        .unwrap()
     }
 
     fn health_check<'a>(&'a self, context: &'a CollectContext) -> BoxFut<'a, HealthCheckResult> {
@@ -33,7 +43,7 @@ impl PlatformPlugin for MockSdkPlugin {
                 .is_some_and(|t| !t.is_empty());
             Ok(HealthCheckResult {
                 ok,
-                message: "Mock Rust SDK plugin healthy".to_string(),
+                message: "Rust SDK plugin healthy".to_string(),
                 details: BTreeMap::new(),
             })
         })
@@ -54,10 +64,10 @@ impl PlatformPlugin for MockSdkPlugin {
                 .collect();
             let rec = EvidenceRecord {
                 schema_version: "1.0.0".to_string(),
-                evidence_type: "ref.identity_mfa".to_string(),
+                evidence_type: "unit.identity_mfa".to_string(),
                 resource_id: "user-1".to_string(),
                 resource_name: "Admin".to_string(),
-                source_plugin_id: "ref.mock_platform".to_string(),
+                source_plugin_id: "unit.rust_platform".to_string(),
                 collection_status: CollectionStatus::Complete,
                 collected_at: chrono::Utc::now(),
                 raw: map.clone(),
@@ -156,19 +166,65 @@ async fn test_retry_and_pagination_helpers() {
 }
 
 #[tokio::test]
-async fn test_validate_examples_and_contract_harness() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let plat_rep = validate_plugin_directory(&root.join("examples/reference-platform"));
-    assert!(plat_rep.valid, "{:?}", plat_rep.errors);
-    let comp_rep = validate_plugin_directory(&root.join("examples/reference-compliance"));
+async fn test_validate_ephemeral_plugins_and_marketplace_schema() {
+    let tmp = std::env::temp_dir().join(format!("sampati-sdk-rust-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    let comp_dir = tmp.join("comp-pack");
+    std::fs::create_dir_all(comp_dir.join("controls")).unwrap();
+    std::fs::write(
+        comp_dir.join("manifest.yaml"),
+        r#"schema_version: "1.0.0"
+id: "unit.baseline"
+name: "Unit Compliance Pack"
+version: "0.1.0"
+plugin_type: "compliance"
+sdk_version: ">=0.1.0,<0.2.0"
+runtime: "yaml"
+entrypoint: "controls/rules.yaml"
+description: "Ephemeral compliance validation fixture."
+framework: "UNIT-BASE"
+framework_version: "1.0.0"
+requires_evidence_types:
+  - "unit.identity_mfa"
+"#,
+    )
+    .unwrap();
+    std::fs::write(
+        comp_dir.join("controls/rules.yaml"),
+        r#"controls:
+  - schema_version: "1.0.0"
+    control_id: "UNIT-001"
+    framework: "UNIT-BASE"
+    framework_version: "1.0.0"
+    title: "Enforce MFA"
+    description: "Check mfa_enabled equals true."
+    category: "identity"
+    severity: "high"
+    requires:
+      - "unit.identity_mfa"
+    max_evidence_age_hours: 168
+    rule:
+      engine: "yaml"
+      quantifier: "all"
+      all_of:
+        - field: "mfa_enabled"
+          op: "equals"
+          value: true
+    remediation: "Enable MFA."
+"#,
+    )
+    .unwrap();
+
+    let comp_rep = validate_plugin_directory(&comp_dir);
     assert!(comp_rep.valid, "{:?}", comp_rep.errors);
     assert_eq!(
         comp_rep
             .metadata
             .get("control_count")
             .and_then(|v| v.as_u64()),
-        Some(4)
+        Some(1)
     );
+    let _ = std::fs::remove_dir_all(&tmp);
 
     let mut secrets = HashMap::new();
     secrets.insert(
@@ -182,6 +238,53 @@ async fn test_validate_examples_and_contract_harness() {
         config: BTreeMap::new(),
         secrets,
     };
-    let report = run_platform_contract_test(&MockSdkPlugin, &ctx).await;
+    let report = run_platform_contract_test(&TestSdkPlugin, &ctx).await;
     assert!(report.valid, "{:?}", report.errors);
+
+    // Marketplace listing requires immutable 40-char commit_sha and SHA-256 checksums
+    let valid_listing = json!({
+        "schema_version": "1.0.0",
+        "plugin_id": "vendor.collector",
+        "name": "Vendor Collector",
+        "description": "Production vendor integration audited by maintainers.",
+        "plugin_type": "platform",
+        "license": "MIT",
+        "repository": "https://github.com/vendor/collector",
+        "homepage": null,
+        "author": {"name": "Vendor Org"},
+        "latest_verified_version": "1.0.0",
+        "permissions": [{"scope": "read_only", "reason": "Inspect settings", "read_only": true}],
+        "provides_evidence_types": ["vendor.settings"],
+        "versions": [{
+            "version": "1.0.0",
+            "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+            "archive_url": "https://github.com/vendor/collector/releases/download/v1.0.0/pkg.tgz",
+            "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "sdk_version": ">=0.1.0,<0.2.0",
+            "runtime": "node",
+            "release_notes": "Initial audited release",
+            "published_at": "2026-12-26T00:00:00Z",
+            "verification": {
+                "status": "verified",
+                "reviewed_by": "maintainer",
+                "reviewed_at": "2026-12-26T01:00:00Z",
+                "notes": "Verified"
+            }
+        }]
+    });
+    let (_, rep_ok) = sampati_sdk::validate_marketplace_listing_value(&valid_listing);
+    assert!(rep_ok.valid, "{:?}", rep_ok.errors);
+
+    let mut invalid_listing = valid_listing.clone();
+    invalid_listing["versions"][0]["commit_sha"] = json!("main");
+    let (_, rep_bad) = sampati_sdk::validate_marketplace_listing_value(&invalid_listing);
+    assert!(!rep_bad.valid);
+
+    let reg_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../marketplace/registry.json");
+    let reg_raw = std::fs::read_to_string(&reg_path).unwrap();
+    let reg: sampati_sdk::MarketplaceRegistry = serde_json::from_str(&reg_raw).unwrap();
+    assert_eq!(reg.schema_version, "1.0.0");
+    assert!(reg.security_policy.requires_commit_sha_pin);
+    assert!(reg.plugins.is_empty());
 }

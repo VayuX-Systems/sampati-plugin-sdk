@@ -17,10 +17,14 @@
     "sampati-sdk": "./dist/cli.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js && node -e \"require('node:fs').cpSync('../../schemas','./schemas',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run build && node --test tests/sdk.test.ts"
   },
+  "files": [
+    "dist",
+    "schemas"
+  ],
   "dependencies": {
     "ajv": "^8.17.1",
     "js-yaml": "^4.1.0"
