@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "CollectionStatus": {
+      "description": "Status reported by a platform plugin for an evidence record or run.",
+      "enum": [
+        "complete",
+        "partial",
+        "error"
+      ],
+      "title": "CollectionStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/evidence-record.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Common v1 evidence record emitted by platform plugins and normalized by core.",
+  "properties": {
+    "collected_at": {
+      "format": "date-time",
+      "title": "Collected At",
+      "type": "string"
+    },
+    "collection_error": {
+      "anyOf": [
+        {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Collection Error"
+    },
+    "collection_status": {
+      "$ref": "#/$defs/CollectionStatus",
+      "default": "complete"
+    },
+    "content_hash": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Hash"
+    },
+    "evidence_type": {
+      "maxLength": 128,
+      "title": "Evidence Type",
+      "type": "string"
+    },
+    "normalized": {
+      "additionalProperties": true,
+      "title": "Normalized",
+      "type": "object"
+    },
+    "raw": {
+      "additionalProperties": true,
+      "title": "Raw",
+      "type": "object"
+    },
+    "resource_id": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Resource Id",
+      "type": "string"
+    },
+    "resource_name": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Resource Name",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_plugin_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Source Plugin Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_type",
+    "resource_id",
+    "resource_name",
+    "source_plugin_id"
+  ],
+  "title": "EvidenceRecord",
+  "type": "object"
+}

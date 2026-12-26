@@ -1,0 +1,332 @@
+{
+  "$defs": {
+    "LegalCitation": {
+      "additionalProperties": false,
+      "description": "Clause reference and review metadata backing a compliance control.",
+      "properties": {
+        "clause": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "excerpt": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed At"
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed By"
+        },
+        "source": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "source",
+        "clause"
+      ],
+      "title": "LegalCitation",
+      "type": "object"
+    },
+    "ManualEvidenceSpec": {
+      "additionalProperties": false,
+      "description": "Metadata describing policy/document uploads accepted for manual-evidence controls.",
+      "properties": {
+        "accepted_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accepted Types",
+          "type": "array"
+        },
+        "guidance": {
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Guidance",
+          "type": "string"
+        },
+        "review_interval_days": {
+          "default": 365,
+          "maximum": 3650,
+          "minimum": 1,
+          "title": "Review Interval Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "guidance"
+      ],
+      "title": "ManualEvidenceSpec",
+      "type": "object"
+    },
+    "RuleClause": {
+      "additionalProperties": false,
+      "description": "Single deterministic assertion over a normalized evidence payload.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "field": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "maxLength": 32,
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "title": "RuleClause",
+      "type": "object"
+    },
+    "RuleEngine": {
+      "description": "Supported deterministic rule evaluators.",
+      "enum": [
+        "yaml",
+        "python",
+        "manual"
+      ],
+      "title": "RuleEngine",
+      "type": "string"
+    },
+    "RuleSpec": {
+      "additionalProperties": false,
+      "description": "Rule definition executed by the deterministic rule evaluator.",
+      "properties": {
+        "all_of": {
+          "items": {
+            "$ref": "#/$defs/RuleClause"
+          },
+          "title": "All Of",
+          "type": "array"
+        },
+        "any_of": {
+          "items": {
+            "$ref": "#/$defs/RuleClause"
+          },
+          "title": "Any Of",
+          "type": "array"
+        },
+        "check_function": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Function"
+        },
+        "engine": {
+          "$ref": "#/$defs/RuleEngine"
+        },
+        "none_of": {
+          "items": {
+            "$ref": "#/$defs/RuleClause"
+          },
+          "title": "None Of",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        },
+        "quantifier": {
+          "default": "all",
+          "pattern": "^(all|any)$",
+          "title": "Quantifier",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "title": "RuleSpec",
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Control or finding severity level.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/control-definition.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical v1 compliance control definition loaded from a compliance plugin.",
+  "properties": {
+    "category": {
+      "default": "general",
+      "maxLength": 100,
+      "title": "Category",
+      "type": "string"
+    },
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/LegalCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "control_id": {
+      "maxLength": 64,
+      "title": "Control Id",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 2000,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "framework": {
+      "maxLength": 64,
+      "minLength": 2,
+      "title": "Framework",
+      "type": "string"
+    },
+    "framework_version": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Framework Version",
+      "type": "string"
+    },
+    "manual_evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManualEvidenceSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "max_evidence_age_hours": {
+      "default": 168,
+      "maximum": 8760,
+      "minimum": 1,
+      "title": "Max Evidence Age Hours",
+      "type": "integer"
+    },
+    "owner_role_hint": {
+      "default": "admin",
+      "maxLength": 64,
+      "title": "Owner Role Hint",
+      "type": "string"
+    },
+    "remediation": {
+      "maxLength": 3000,
+      "minLength": 5,
+      "title": "Remediation",
+      "type": "string"
+    },
+    "requires": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requires",
+      "type": "array"
+    },
+    "rule": {
+      "$ref": "#/$defs/RuleSpec"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity",
+      "default": "medium"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "control_id",
+    "framework",
+    "framework_version",
+    "title",
+    "description",
+    "rule",
+    "remediation"
+  ],
+  "title": "ControlDefinition",
+  "type": "object"
+}

@@ -1,0 +1,17 @@
+schema_version: "1.0.0"
+id: "ref.baseline"
+name: "Reference Baseline Pack (Contract Test)"
+version: "0.1.0"
+plugin_type: "compliance"
+sdk_version: ">=0.1.0,<0.2.0"
+entrypoint: "sampati_ref_compliance.plugin:create_plugin"
+description: "Tiny sample control pack validating YAML rules, Python check functions, and manual-evidence controls. Not legal advice or a production framework."
+author: "VayuX Systems LLP"
+license: "MIT"
+is_reference_fixture: true
+framework: "REF-BASELINE"
+framework_version: "1.0.0"
+requires_evidence_types:
+  - "ref.identity_mfa"
+  - "ref.storage_encryption"
+  - "ref.audit_logging"

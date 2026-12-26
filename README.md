@@ -1,248 +1,80 @@
-# Sampati SDK
+# Sampati Plugin SDK (`sampati-sdk`)
 
-<p align="center">
-  <img src="https://img.icons8.com/color/480/000000/plug.png" width="120" height="120">
-  <br>
-  <b>Developer Toolkit for Building Sampati Integrations</b>
-  <br>
-  <sub>Create connectors, packs, and scanners for the compliance platform</sub>
-</p>
+MIT-licensed public toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/sampati) without touching the core engine or dashboard.
+
+> **Stability promise:** Schemas are semantically versioned. Breaking changes to frozen `v1` contracts require an ADR and a major bump (`v2`).
 
 ---
 
-<div align="center">
-  <img src="https://img.shields.io/badge/🔧-Open%20Source-MIT?style=for-the-badge">
-  <img src="https://img.shields.io/badge/🐍-Python-orange?style=for-the-badge">
-  <img src="https://img.shields.io/badge/⚛️-TypeScript-blue?style=for-the-badge">
-  <img src="https://img.shields.io/badge/🚀-Build%20Connectors-green?style=for-the-badge">
-</div>
+## Why MIT?
+
+Sampati uses an intentional open-core split across repositories:
+
+- **`sampati-sdk` (this repo, MIT):** Anyone — including commercial vendors and internal engineering teams — can write, distribute, or keep proprietary plugins built against this SDK without copyleft reaching into plugin packages.
+- **[`sampati` / `sampati-ce`](https://github.com/VayuX-Systems/sampati) (`GNU AGPL-3.0`):** Core engine, REST API, ARQ worker, PostgreSQL + RLS schema, and dashboard.
 
 ---
 
-## 🎯 What is the Sampati SDK?
+## What's Inside
 
-The Sampati SDK provides tools, libraries, and documentation for building integrations with the Sampati compliance automation platform. Use it to create:
-
-- **Connectors**: Integrate cloud services, SaaS apps, and tools
-- **Packs**: Package compliance frameworks and controls
-- **Scanners**: Build evidence collection tools
-- **Notifiers**: Send alerts and notifications
-
----
-
-## 📦 SDK Components
-
-### Python SDK
-```bash
-pip install sampati-sdk
-```
-
-### TypeScript SDK
-```bash
-npm install @sampati/sdk
-```
-
-### CLI Tool
-```bash
-npm install -g @sampati/plugin-cli
-sampati-plugin create my-connector
-```
-
-### Directory Structure
-
-| Directory | Contents |
-|-----------|----------|
-| **spec/** | JSON schemas and protocol definitions |
-| **python/** | Python SDK (`sampati_sdk` package) |
-| **typescript/** | TypeScript SDK (`@sampati/sdk`) |
-| **cli/** | `sampati-plugin` CLI tool |
-| **conformance/** | Conformance test harness |
-| **examples/** | Sample connectors, packs, scanners |
-| **docs/** | Plugin author guide and RFCs |
+- **Frozen v1 JSON Schemas ([`schemas/`](schemas/)):** Generated deterministically from Pydantic v2 models with zero-drift verification in CI:
+  - [`plugin-manifest.v1.schema.json`](schemas/plugin-manifest.v1.schema.json)
+  - [`evidence-record.v1.schema.json`](schemas/evidence-record.v1.schema.json)
+  - [`control-definition.v1.schema.json`](schemas/control-definition.v1.schema.json)
+- **Base Classes ([`src/sampati_sdk/base/`](src/sampati_sdk/base/)):**
+  - `PlatformPlugin` — read-only evidence collection (`EvidenceBatch`), health checks, secret scrubbing
+  - `CompliancePlugin` — YAML control packs (`load_controls_yaml`), deterministic Python `check_functions()`, optional `law_corpus()`
+- **Resilience & Secret Scrubbing ([`resilience.py`](src/sampati_sdk/resilience.py), [`security.py`](src/sampati_sdk/security.py)):**
+  - `retry_async` (exponential backoff + bounded jitter), `AsyncRateLimiter` (token bucket), `paginate_cursor` (loop detection)
+  - `redact_secrets`, `redact_string`, `find_secret_leaks`
+- **Contract Test Harness & Validator ([`src/sampati_sdk/testing/`](src/sampati_sdk/testing/)):**
+  - `run_platform_contract_test`, `run_compliance_contract_test`, `validate_plugin_directory`
+- **Scaffold & Validation CLI (`sampati-sdk`):**
+  - `sampati-sdk init platform <name>`
+  - `sampati-sdk init compliance <name>`
+  - `sampati-sdk validate <plugin-dir>`
+  - `sampati-sdk export-schemas --out schemas [--check]`
+- **Reference Fixture Plugins ([`examples/`](examples/)):**
+  - `reference-platform` (`ref.mock_platform`) and `reference-compliance` (`ref.baseline`) exist **solely** for contract testing (`is_reference_fixture: true`); they are not production integrations or legal advice.
 
 ---
 
-## 🚀 Quick Start
-
-### Python
-
-```python
-from sampati_sdk import SampatiClient
-
-# Initialize client
-client = SampatiClient(
-    api_key="your-api-key",
-    base_url="https://api.sampati.com"
-)
-
-# Create an evidence item
-evidence = await client.evidence.create({
-    "control_id": "ctrl_1",
-    "type": "policy",
-    "url": "https://example.com/policy.pdf"
-})
-```
-
-### TypeScript
-
-```typescript
-import { SampatiClient } from '@sampati/sdk';
-
-const client = new SampatiClient({
-  apiKey: 'your-api-key',
-  baseUrl: 'https://api.sampati.com'
-});
-
-// Create an evidence item
-const evidence = await client.evidence.create({
-  control_id: 'ctrl_1',
-  type: 'policy',
-  url: 'https://example.com/policy.pdf'
-});
-```
-
-### CLI
+## Quickstart
 
 ```bash
-# Create a new connector
-sampati-plugin create aws-connector
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python -e ".[dev]" -e examples/reference-platform -e examples/reference-compliance
 
-# Run local tests
-sampati-plugin test
-
-# Package for distribution
-sampati-plugin package
-
-# Publish to marketplace
-sampati-plugin publish
+# Verify lint, strict typing, schema drift, and contract tests
+.venv/bin/ruff check src tests examples
+.venv/bin/ruff format --check src tests examples
+.venv/bin/mypy src
+.venv/bin/sampati-sdk export-schemas --out schemas --check
+.venv/bin/sampati-sdk validate examples/reference-platform
+.venv/bin/sampati-sdk validate examples/reference-compliance
+.venv/bin/pytest --cov
 ```
 
----
+Or run `make check-all` directly.
 
-## 📚 Documentation
-
-- **Plugin Author Guide**: [docs/plugin-author-guide.md](docs/plugin-author-guide.md)
-- **Pack Authoring Guide**: [docs/pack-authoring.md](docs/pack-authoring.md)
-- **Protocol Reference**: [spec/protocol/](spec/protocol/)
-- **API Reference**: [docs/api-reference.md](docs/api-reference.md)
-- **RFC Process**: [docs/rfcs/](docs/rfcs/)
-
----
-
-## 🎨 Examples
-
-The `examples/` directory contains sample implementations:
-
-- **aws-connector/**: AWS cloud connector example
-- **github-integration/**: GitHub PR evidence collection
-- **jira-connector/**: Jira ticket compliance tracking
-- **custom-pack/**: Custom framework pack example
-- **evidence-scanner/**: PII detection scanner
-
----
-
-## 🧪 Testing
-
-### Run Conformance Tests
+### Scaffold a New Plugin
 
 ```bash
-# Test your connector
-sampati-plugin test
-
-# Run against test harness
-./conformance/run-tests.sh
+sampati-sdk init platform "My Platform" --out ./my-plugins
+sampati-sdk init compliance "My Framework" --out ./my-plugins
+sampati-sdk validate ./my-plugins/sampati-plugin-my-platform
+sampati-sdk validate ./my-plugins/sampati-plugin-my-framework
 ```
 
-### Local Development
-
-```bash
-# Install dependencies
-pip install -e .[dev]  # Python
-npm install           # TypeScript
-
-# Run tests
-pytest                 # Python
-npm run test           # TypeScript
-
-# Lint
-ruff check
-npm run lint
-```
+See [Plugin Architecture](docs/architecture.md) and the complete [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md) (including Hatchling `force-include` packaging for wheels and Docker).
 
 ---
 
-## 🔄 Versioning
+## Governance, Licensing & Contributing
 
-We follow [Semantic Versioning](https://semver.org/):
-- **MAJOR**: Breaking changes
-- **MINOR**: New features (backward compatible)
-- **PATCH**: Bug fixes
-
-### Compatibility Matrix
-
-| SDK Version | Sampati Version |
-|-------------|-----------------|
-| 0.1.x | 0.0.1-alpha |
-| 0.2.x | 0.0.2-alpha |
-| 1.0.x | 1.0.0 |
-
----
-
-## 🤝 Contributing
-
-We welcome contributions to the SDK! 
-
-### Development Setup
-
-```bash
-# Fork and clone
-git clone https://github.com/VayuX-Systems/sampati-sdk.git
-cd sampati-sdk
-
-# Install dev dependencies
-pip install -e ".[dev]"
-npm install
-
-# Make changes and test
-sampati-plugin test
-pytest
-npm run test
-
-# Submit PR
-git push origin feature/your-feature
-```
-
-See [AGENTS.md](AGENTS.md) for detailed contribution guidelines.
-
----
-
-## 📅 Roadmap
-
-```
-v0.1.0 (Current) → v0.2.0 → v1.0.0
-      [███████░░░░░] 70% Complete
-            ↑
-         This Week's Progress
-```
-
-### Upcoming Milestones
-
-- **Q4 2024**: Connector testing framework
-- **Q1 2025**: TypeScript SDK stable
-- **Q2 2025**: v1.0 release
-
----
-
-## 📜 License
-
-**MIT License** - Free for commercial and non-commercial use
-
-See [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">
-  <img src="https://img.icons8.com/ios-filled/240/000000/coding.png" width="80" height="80">
-  <br>
-  <sub>🛠️ Build integrations • 📖 Read docs • 💬 Join discussions</sub>
-</p>
+- **License:** [MIT](LICENSE) — see also [NOTICE](NOTICE)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributor License Agreement (CLA):** [CONTRIBUTOR_LICENSE_AGREEMENT.md](CONTRIBUTOR_LICENSE_AGREEMENT.md) (one-way grant; DCO `git commit -s` required)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Security Policy:** [SECURITY.md](SECURITY.md) (report vulnerabilities privately to `contact@vayuxsystems.com`)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
