@@ -1,132 +1,64 @@
-# SPDX-License-Identifier: MIT
-name: SDK CI
+name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
-  security-events: write
 
 jobs:
-  lint-and-typecheck:
-    name: Lint & Type Check
+  js-sdk:
+    name: JS/TS SDK (Build, Test, Validate)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
-
-      - name: Install dependencies
-        run: |
-          uv pip install --system -e ./python[dev]
-          uv pip install --system ruff mypy
-
-      - name: Run ruff
-        run: ruff check .
-
-      - name: Run mypy
-        run: mypy python/src
-
-  test:
-    name: Test
+  rust-sdk:
+    name: Rust SDK (Fmt, Clippy, Test)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
-
-      - name: Install dependencies
-        run: |
-          uv pip install --system -e ./python[dev]
-
-      - name: Run tests
-        run: pytest -xvs
-
-  secret-scan:
-    name: Secret Scan
+  security:
+    name: Secret Scan, SBOM & Vulnerability Scan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Run truffleHog
-        uses: trufflesecurity/trufflehog@main
-        with:
-          path: ./
-          base: main
-          head: HEAD
-
-  licence-scan:
-    name: Licence Scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Run licence scan
-        uses: peter-evans/licence-scan@v1
-        with:
-          path: .
-          config: .github/licence-scan.yml
-
-  sbom:
-    name: Generate SBOM
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Generate SBOM
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@v0
         with:
           path: .
-          format: spdx-json
-          output-file: sbom.spdx.json
-
-      - name: Upload SBOM
-        uses: actions/upload-artifact@v4
+          format: cyclonedx-json
+          output-file: sbom-sdk.cdx.json
+          artifact-name: sbom-sdk.cdx.json
+          upload-artifact: true
+      - name: Filesystem vulnerability scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
         with:
-          name: sbom
-          path: sbom.spdx.json
-
-  build-cli:
-    name: Build CLI package
-    needs: [lint-and-typecheck, test]
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
-
-      - name: Build CLI
-        run: |
-          uv pip install --system build
-          python -m build ./cli --wheel --sdist
-
-      - name: Upload CLI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cli-dist
-          path: ./cli/dist/
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "0"

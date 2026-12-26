@@ -1,1 +1,0 @@
-"""Sampati Plugin SDK CLI."""

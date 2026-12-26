@@ -1,72 +1,65 @@
-# Sampati Plugin SDK (`sampati-sdk`)
+# Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
-MIT-licensed public toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/sampati) without touching the core engine or dashboard.
+MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/sampati) without touching the core engine or dashboard.
 
-> **Stability promise:** Schemas are semantically versioned. Breaking changes to frozen `v1` contracts require an ADR and a major bump (`v2`).
+> **Stability promise:** Frozen `v1` schemas and the stdio JSON subprocess protocol are semantically versioned. Breaking changes require an ADR and a major bump (`v2`).
 
 ---
 
-## Why MIT?
+## Why Rust + JavaScript/TypeScript & Isolated Subprocesses?
 
-Sampati uses an intentional open-core split across repositories:
-
-- **`sampati-sdk` (this repo, MIT):** Anyone — including commercial vendors and internal engineering teams — can write, distribute, or keep proprietary plugins built against this SDK without copyleft reaching into plugin packages.
-- **[`sampati` / `sampati-ce`](https://github.com/VayuX-Systems/sampati) (`GNU AGPL-3.0`):** Core engine, REST API, ARQ worker, PostgreSQL + RLS schema, and dashboard.
+- **Community-friendly authoring (`@sampati/sdk` in JS/TS & `sampati-sdk` in Rust):** Cloud and SaaS SDKs (AWS, GitHub, Google Workspace, Zoho) are first-class in Node.js/TypeScript and Rust, while compliance rules stay human-readable YAML.
+- **Process isolation by design:** Plugins execute as isolated child processes communicating over the frozen [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json) stdin/stdout JSON contract — plugins never share memory, database access, or encryption keys with the core engine.
+- **MIT License:** Anyone — including commercial vendors and internal engineering teams — can write, distribute, or keep proprietary plugins built on this SDK without copyleft reaching into plugin packages.
 
 ---
 
 ## What's Inside
 
-- **Frozen v1 JSON Schemas ([`schemas/`](schemas/)):** Generated deterministically from Pydantic v2 models with zero-drift verification in CI:
+- **Frozen v1 JSON Schemas ([`schemas/`](schemas/)):**
   - [`plugin-manifest.v1.schema.json`](schemas/plugin-manifest.v1.schema.json)
   - [`evidence-record.v1.schema.json`](schemas/evidence-record.v1.schema.json)
   - [`control-definition.v1.schema.json`](schemas/control-definition.v1.schema.json)
-- **Base Classes ([`src/sampati_sdk/base/`](src/sampati_sdk/base/)):**
-  - `PlatformPlugin` — read-only evidence collection (`EvidenceBatch`), health checks, secret scrubbing
-  - `CompliancePlugin` — YAML control packs (`load_controls_yaml`), deterministic Python `check_functions()`, optional `law_corpus()`
-- **Resilience & Secret Scrubbing ([`resilience.py`](src/sampati_sdk/resilience.py), [`security.py`](src/sampati_sdk/security.py)):**
-  - `retry_async` (exponential backoff + bounded jitter), `AsyncRateLimiter` (token bucket), `paginate_cursor` (loop detection)
-  - `redact_secrets`, `redact_string`, `find_secret_leaks`
-- **Contract Test Harness & Validator ([`src/sampati_sdk/testing/`](src/sampati_sdk/testing/)):**
-  - `run_platform_contract_test`, `run_compliance_contract_test`, `validate_plugin_directory`
-- **Scaffold & Validation CLI (`sampati-sdk`):**
-  - `sampati-sdk init platform <name>`
-  - `sampati-sdk init compliance <name>`
-  - `sampati-sdk validate <plugin-dir>`
-  - `sampati-sdk export-schemas --out schemas [--check]`
+  - [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json)
+- **TypeScript / JavaScript SDK & CLI ([`packages/js-sdk/`](packages/js-sdk/)):**
+  - `PlatformPlugin` & `CompliancePlugin` interfaces + `servePlatformPlugin` / `serveCompliancePlugin`
+  - `redactSecrets`, `redactString`, `findSecretLeaks`, `computeEvidenceHash`, `buildEvidenceRecord`
+  - `retryAsync`, `AsyncRateLimiter`, `paginateCursor` (loop detection)
+  - Contract test harness (`runPlatformContractTest`, `runComplianceContractTest`, `validatePluginDirectory`)
+  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`)
+- **Rust SDK Crate ([`crates/sampati-sdk/`](crates/sampati-sdk/)):**
+  - Native Rust schemas, secret redaction, async retry/rate-limiter/pagination, stdio server helpers (`serve_platform_plugin`, `serve_compliance_plugin`), and contract test harness
 - **Reference Fixture Plugins ([`examples/`](examples/)):**
-  - `reference-platform` (`ref.mock_platform`) and `reference-compliance` (`ref.baseline`) exist **solely** for contract testing (`is_reference_fixture: true`); they are not production integrations or legal advice.
+  - [`examples/reference-platform`](examples/reference-platform) (`ref.mock_platform`) and [`examples/reference-compliance`](examples/reference-compliance) (`ref.baseline`) exist **solely** for contract testing (`is_reference_fixture: true`); they are not production integrations or legal advice.
 
 ---
 
 ## Quickstart
 
 ```bash
-uv venv .venv --python 3.12
-uv pip install --python .venv/bin/python -e ".[dev]" -e examples/reference-platform -e examples/reference-compliance
+# Install npm workspace & build JS/TS SDK + reference plugins
+npm install
+npm run build
+npm test
+npm run validate
 
-# Verify lint, strict typing, schema drift, and contract tests
-.venv/bin/ruff check src tests examples
-.venv/bin/ruff format --check src tests examples
-.venv/bin/mypy src
-.venv/bin/sampati-sdk export-schemas --out schemas --check
-.venv/bin/sampati-sdk validate examples/reference-platform
-.venv/bin/sampati-sdk validate examples/reference-compliance
-.venv/bin/pytest --cov
+# Run Rust SDK tests & clippy lints
+cargo test --offline
+cargo clippy --offline --all-targets -- -D warnings
 ```
 
-Or run `make check-all` directly.
+Or run `make check-all`.
 
 ### Scaffold a New Plugin
 
 ```bash
-sampati-sdk init platform "My Platform" --out ./my-plugins
-sampati-sdk init compliance "My Framework" --out ./my-plugins
-sampati-sdk validate ./my-plugins/sampati-plugin-my-platform
-sampati-sdk validate ./my-plugins/sampati-plugin-my-framework
+node packages/js-sdk/dist/cli.js init platform "My Platform" --out ./my-plugins
+node packages/js-sdk/dist/cli.js init compliance "My Framework" --out ./my-plugins
+node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-platform
+node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-framework
 ```
 
-See [Plugin Architecture](docs/architecture.md) and the complete [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md) (including Hatchling `force-include` packaging for wheels and Docker).
+See [Plugin Architecture](docs/architecture.md) and the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md).
 
 ---
 
@@ -74,7 +67,7 @@ See [Plugin Architecture](docs/architecture.md) and the complete [Plugin SDK & L
 
 - **License:** [MIT](LICENSE) — see also [NOTICE](NOTICE)
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Contributor License Agreement (CLA):** [CONTRIBUTOR_LICENSE_AGREEMENT.md](CONTRIBUTOR_LICENSE_AGREEMENT.md) (one-way grant; DCO `git commit -s` required)
+- **Contributor License Agreement (CLA):** [CONTRIBUTOR_LICENSE_AGREEMENT.md](CONTRIBUTOR_LICENSE_AGREEMENT.md) (one-way grant; contributors receive no licensing rights; DCO `git commit -s` required)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- **Security Policy:** [SECURITY.md](SECURITY.md) (report vulnerabilities privately to `contact@vayuxsystems.com`)
+- **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)

@@ -1,4 +1,4 @@
-# Contributing to `sampati-plugin-sdk`
+# Contributing to `sampati-sdk`
 
 Thank you for helping build the Sampati plugin ecosystem!
 
@@ -9,7 +9,7 @@ Thank you for helping build the Sampati plugin ecosystem!
 All contributions to this repository are governed by **[`CONTRIBUTOR_LICENSE_AGREEMENT.md`](CONTRIBUTOR_LICENSE_AGREEMENT.md)** (a one-way grant to VayuX Systems LLP granting no licensing or ownership rights to contributors) and require a **Developer Certificate of Origin (DCO)** sign-off on every commit:
 
 ```bash
-git commit -s -m "feat: add pagination cursor helper"
+git commit -s -m "feat(js-sdk): add pagination cursor helper"
 ```
 
 If you forgot `-s` on your last commit:
@@ -22,38 +22,35 @@ Submitting a pull request with DCO-signed commits and confirming the PR checklis
 
 ---
 
-## 2. Licensing Boundary
+## 2. Licensing & Language Boundary
 
-`sampati-plugin-sdk` is licensed under the **MIT License** ([`LICENSE`](LICENSE)).
-- Never introduce GPL/AGPL-licensed or proprietary third-party code into `sampati-plugin-sdk`.
-- Keep the SDK strictly platform-agnostic and law-agnostic (real production AWS/GitHub/Zoho/DPDP plugins belong in their own separate packages, while `examples/` contains only tiny contract-test fixtures marked `is_reference_fixture: true`).
+`sampati-sdk` is licensed under the **MIT License** ([`LICENSE`](LICENSE)) and uses a **Rust + JavaScript/TypeScript** architecture.
+- Never introduce GPL/AGPL-licensed, Python, or proprietary third-party code into `sampati-sdk`.
+- Keep the SDK strictly platform-agnostic and law-agnostic (production integrations belong in their own packages; `examples/` contains only tiny contract-test fixtures marked `is_reference_fixture: true`).
 
 ---
 
 ## 3. Schema Stability & Compatibility Rules
 
 The frozen v1 contracts in [`schemas/`](schemas/) are the compatibility backbone between plugins and Sampati CE:
-- **Additive optional fields with defaults:** Permitted in minor versions; regenerate schemas with `sampati-sdk export-schemas --out schemas` and update tests.
-- **Breaking changes:** Require an ADR in [`sampati-ce`](https://github.com/VayuX-Systems/sampati) and a major version bump (`v2`).
+- **Additive optional fields with defaults:** Permitted in minor versions; keep both TypeScript (`packages/js-sdk/src/types.ts`) and Rust (`crates/sampati-sdk/src/schemas.rs`) in sync.
+- **Breaking changes:** Require an ADR in [`sampati`](https://github.com/VayuX-Systems/sampati) and a major version bump (`v2`).
 - Never commit real customer data, tokens, or credentials (use sanitized synthetic fixtures only).
 
 ---
 
 ## 4. Quality Gates (Must Pass Before PR)
 
-Run locally (or `make check-all`):
+Run `make check-all` (or individually):
 
 ```bash
-.venv/bin/ruff check src tests examples
-.venv/bin/ruff format --check src tests examples
-.venv/bin/mypy src
-.venv/bin/sampati-sdk export-schemas --out schemas --check
-.venv/bin/sampati-sdk validate examples/reference-platform
-.venv/bin/sampati-sdk validate examples/reference-compliance
-.venv/bin/pytest --cov
+npm run build
+npm test
+npm run validate
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
-
-Coverage gate: **80%+** branch coverage (`fail_under = 80`).
 
 ---
 

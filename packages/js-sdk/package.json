@@ -1,0 +1,33 @@
+{
+  "name": "@sampati/sdk",
+  "version": "0.1.0",
+  "description": "MIT-licensed JavaScript/TypeScript SDK and CLI for building Sampati platform and compliance plugins.",
+  "license": "MIT",
+  "author": "VayuX Systems LLP <contact@vayuxsystems.com>",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "sampati-sdk": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test tests/sdk.test.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}

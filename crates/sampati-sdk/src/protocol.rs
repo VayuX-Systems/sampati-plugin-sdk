@@ -1,0 +1,158 @@
+use std::collections::HashMap;
+use std::future::Future;
+use std::io::Read;
+use std::pin::Pin;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::constants::PROTOCOL_VERSION;
+use crate::schemas::{
+    CheckContext, CheckResult, CollectContext, ControlDefinition, EvidenceBatch, HealthCheckResult,
+    MapValue, PluginManifest,
+};
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ProtocolMethod {
+    Manifest,
+    HealthCheck,
+    Collect,
+    EvaluateCheck,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProtocolRequest {
+    pub protocol_version: String,
+    pub method: ProtocolMethod,
+    #[serde(default)]
+    pub context: Option<CollectContext>,
+    #[serde(default)]
+    pub check_request: Option<CheckContext>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProtocolResponse {
+    pub ok: bool,
+    #[serde(default)]
+    pub error: Option<String>,
+    #[serde(default)]
+    pub result: Option<Value>,
+}
+
+impl ProtocolResponse {
+    pub fn success(val: Value) -> Self {
+        Self {
+            ok: true,
+            error: None,
+            result: Some(val),
+        }
+    }
+
+    pub fn failure(msg: impl Into<String>) -> Self {
+        Self {
+            ok: false,
+            error: Some(msg.into()),
+            result: None,
+        }
+    }
+}
+
+pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = Result<T, String>> + Send + 'a>>;
+
+pub trait PlatformPlugin: Send + Sync {
+    fn manifest(&self) -> PluginManifest;
+    fn health_check<'a>(&'a self, context: &'a CollectContext) -> BoxFut<'a, HealthCheckResult>;
+    fn collect<'a>(&'a self, context: &'a CollectContext) -> BoxFut<'a, EvidenceBatch>;
+}
+
+pub trait CompliancePlugin: Send + Sync {
+    fn manifest(&self) -> PluginManifest;
+    fn controls(&self) -> Result<Vec<ControlDefinition>, String>;
+    fn evaluate_check<'a>(
+        &'a self,
+        _check_function: &'a str,
+        _context: &'a CheckContext,
+    ) -> BoxFut<'a, Vec<CheckResult>> {
+        Box::pin(async { Err("No custom check functions implemented".to_string()) })
+    }
+    fn law_corpus(&self) -> Vec<HashMap<String, String>> {
+        Vec::new()
+    }
+}
+
+fn read_stdin_request() -> Result<ProtocolRequest, String> {
+    let mut input = String::new();
+    std::io::stdin()
+        .read_to_string(&mut input)
+        .map_err(|e| format!("Failed reading stdin: {e}"))?;
+    let req: ProtocolRequest = serde_json::from_str(input.trim())
+        .map_err(|e| format!("Invalid protocol request JSON: {e}"))?;
+    if req.protocol_version != PROTOCOL_VERSION {
+        return Err(format!(
+            "Unsupported protocol_version '{}', expected '{PROTOCOL_VERSION}'",
+            req.protocol_version
+        ));
+    }
+    Ok(req)
+}
+
+pub async fn serve_platform_plugin<P: PlatformPlugin>(plugin: &P) {
+    let resp = match read_stdin_request() {
+        Err(err) => ProtocolResponse::failure(err),
+        Ok(req) => match req.method {
+            ProtocolMethod::Manifest => {
+                ProtocolResponse::success(serde_json::to_value(plugin.manifest()).unwrap())
+            }
+            ProtocolMethod::HealthCheck => match req.context {
+                None => ProtocolResponse::failure("Missing context for health_check"),
+                Some(ctx) => match plugin.health_check(&ctx).await {
+                    Ok(res) => ProtocolResponse::success(serde_json::to_value(res).unwrap()),
+                    Err(err) => ProtocolResponse::failure(err),
+                },
+            },
+            ProtocolMethod::Collect => match req.context {
+                None => ProtocolResponse::failure("Missing context for collect"),
+                Some(ctx) => match plugin.collect(&ctx).await {
+                    Ok(batch) => ProtocolResponse::success(serde_json::to_value(batch).unwrap()),
+                    Err(err) => ProtocolResponse::failure(err),
+                },
+            },
+            ProtocolMethod::EvaluateCheck => {
+                ProtocolResponse::failure("Platform plugins do not support evaluate_check")
+            }
+        },
+    };
+    println!("{}", serde_json::to_string(&resp).unwrap());
+}
+
+pub async fn serve_compliance_plugin<C: CompliancePlugin>(plugin: &C) {
+    let resp = match read_stdin_request() {
+        Err(err) => ProtocolResponse::failure(err),
+        Ok(req) => match req.method {
+            ProtocolMethod::Manifest => {
+                ProtocolResponse::success(serde_json::to_value(plugin.manifest()).unwrap())
+            }
+            ProtocolMethod::EvaluateCheck => match req.check_request {
+                None => ProtocolResponse::failure("Missing check_request for evaluate_check"),
+                Some(ctx) => {
+                    let fn_name = ctx.control.rule.check_function.clone().unwrap_or_default();
+                    match plugin.evaluate_check(&fn_name, &ctx).await {
+                        Ok(results) => {
+                            ProtocolResponse::success(serde_json::to_value(results).unwrap())
+                        }
+                        Err(err) => ProtocolResponse::failure(err),
+                    }
+                }
+            },
+            _ => {
+                ProtocolResponse::failure("Compliance plugins only support manifest/evaluate_check")
+            }
+        },
+    };
+    println!("{}", serde_json::to_string(&resp).unwrap());
+}
+
+pub fn empty_map() -> MapValue {
+    MapValue::new()
+}

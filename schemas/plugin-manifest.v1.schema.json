@@ -156,6 +156,13 @@
       "title": "Author",
       "type": "string"
     },
+    "command": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Command",
+      "type": "array"
+    },
     "config_schema": {
       "items": {
         "$ref": "#/$defs/ConfigField"
@@ -259,6 +266,23 @@
       },
       "title": "Requires Evidence Types",
       "type": "array"
+    },
+    "runtime": {
+      "anyOf": [
+        {
+          "enum": [
+            "node",
+            "binary",
+            "yaml"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Runtime"
     },
     "schema_version": {
       "default": "1.0.0",

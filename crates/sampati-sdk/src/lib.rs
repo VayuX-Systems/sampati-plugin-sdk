@@ -1,0 +1,26 @@
+pub mod constants;
+pub mod protocol;
+pub mod resilience;
+pub mod schemas;
+pub mod security;
+pub mod testing;
+
+pub use constants::{PROTOCOL_VERSION, SDK_VERSION, V1_SCHEMA_VERSION};
+pub use protocol::{
+    CompliancePlugin, PlatformPlugin, ProtocolMethod, ProtocolRequest, ProtocolResponse,
+    serve_compliance_plugin, serve_platform_plugin,
+};
+pub use resilience::{AsyncRateLimiter, PaginationError, RetryError, paginate_cursor, retry_async};
+pub use schemas::{
+    CheckContext, CheckResult, CollectContext, CollectionStatus, ConfigField, ConfigFieldType,
+    ControlDefinition, ControlsFile, EvaluationStatus, EvidenceBatch, EvidenceRecord,
+    HealthCheckResult, LegalCitation, ManualEvidenceSpec, PermissionDecl, PluginManifest,
+    PluginType, RuleClause, RuleEngine, RuleSpec, RuntimeKind, Severity, compute_evidence_hash,
+    load_controls_yaml,
+};
+pub use security::{find_secret_leaks, redact_secrets, redact_string};
+pub use testing::{
+    ValidationReport, run_compliance_contract_test, run_platform_contract_test,
+    validate_control_value, validate_evidence_value, validate_manifest_value,
+    validate_plugin_directory,
+};

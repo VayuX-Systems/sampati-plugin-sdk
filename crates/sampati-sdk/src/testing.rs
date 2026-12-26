@@ -1,0 +1,331 @@
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::protocol::{CompliancePlugin, PlatformPlugin};
+use crate::schemas::{
+    CollectContext, ControlDefinition, EvidenceRecord, PluginManifest, PluginType, RuleEngine,
+};
+use crate::security::find_secret_leaks;
+
+const MANIFEST_SCHEMA_JSON: &str = include_str!("../../../schemas/plugin-manifest.v1.schema.json");
+const EVIDENCE_SCHEMA_JSON: &str = include_str!("../../../schemas/evidence-record.v1.schema.json");
+const CONTROL_SCHEMA_JSON: &str =
+    include_str!("../../../schemas/control-definition.v1.schema.json");
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ValidationReport {
+    pub valid: bool,
+    pub errors: Vec<String>,
+    pub warnings: Vec<String>,
+    pub metadata: HashMap<String, Value>,
+}
+
+impl ValidationReport {
+    pub fn ok(metadata: HashMap<String, Value>) -> Self {
+        Self {
+            valid: true,
+            errors: Vec::new(),
+            warnings: Vec::new(),
+            metadata,
+        }
+    }
+}
+
+fn validate_against_schema(schema_raw: &str, instance: &Value) -> Vec<String> {
+    let schema_val: Value = serde_json::from_str(schema_raw).expect("embedded schema valid JSON");
+    let validator = jsonschema::validator_for(&schema_val).expect("valid embedded JSON schema");
+    validator
+        .iter_errors(instance)
+        .map(|err| format!("{}: {}", err.instance_path(), err))
+        .collect()
+}
+
+pub fn validate_manifest_value(value: &Value) -> (Option<PluginManifest>, ValidationReport) {
+    let mut errors = validate_against_schema(MANIFEST_SCHEMA_JSON, value);
+    let mut parsed: Option<PluginManifest> = None;
+    let mut meta = HashMap::new();
+
+    if errors.is_empty() {
+        match serde_json::from_value::<PluginManifest>(value.clone()) {
+            Ok(manifest) => {
+                for field in &manifest.config_schema {
+                    if field.secret && field.default.is_some() {
+                        errors.push(format!(
+                            "Secret config field '{}' must not specify a default value",
+                            field.name
+                        ));
+                    }
+                }
+                if manifest.plugin_type == PluginType::Compliance && manifest.framework.is_none() {
+                    errors.push("Compliance plugin manifest must specify 'framework'".to_string());
+                }
+                meta.insert("plugin_id".to_string(), Value::String(manifest.id.clone()));
+                meta.insert(
+                    "plugin_type".to_string(),
+                    serde_json::to_value(&manifest.plugin_type).unwrap(),
+                );
+                meta.insert(
+                    "version".to_string(),
+                    Value::String(manifest.version.clone()),
+                );
+                parsed = Some(manifest);
+            }
+            Err(e) => errors.push(format!("Manifest deserialization error: {e}")),
+        }
+    }
+
+    let report = ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: meta,
+    };
+    (parsed, report)
+}
+
+pub fn validate_evidence_value(value: &Value) -> (Option<EvidenceRecord>, ValidationReport) {
+    let mut errors = validate_against_schema(EVIDENCE_SCHEMA_JSON, value);
+    let mut parsed = None;
+    if errors.is_empty() {
+        match serde_json::from_value::<EvidenceRecord>(value.clone()) {
+            Ok(rec) => parsed = Some(rec),
+            Err(e) => errors.push(format!("Evidence deserialization error: {e}")),
+        }
+    }
+    let report = ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: HashMap::new(),
+    };
+    (parsed, report)
+}
+
+pub fn validate_control_value(value: &Value) -> (Option<ControlDefinition>, ValidationReport) {
+    let mut errors = validate_against_schema(CONTROL_SCHEMA_JSON, value);
+    let mut parsed = None;
+    if errors.is_empty() {
+        match serde_json::from_value::<ControlDefinition>(value.clone()) {
+            Ok(ctrl) => parsed = Some(ctrl),
+            Err(e) => errors.push(format!("Control deserialization error: {e}")),
+        }
+    }
+    let report = ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: HashMap::new(),
+    };
+    (parsed, report)
+}
+
+pub fn validate_plugin_directory(plugin_dir: &Path) -> ValidationReport {
+    let mut errors = Vec::new();
+    let mut warnings = Vec::new();
+    let mut metadata = HashMap::new();
+
+    let manifest_path = plugin_dir.join("manifest.yaml");
+    if !manifest_path.is_file() {
+        errors.push(format!("Missing manifest.yaml in {}", plugin_dir.display()));
+        return ValidationReport {
+            valid: false,
+            errors,
+            warnings,
+            metadata,
+        };
+    }
+
+    let manifest_text = match std::fs::read_to_string(&manifest_path) {
+        Ok(s) => s,
+        Err(e) => {
+            errors.push(format!("Failed reading manifest.yaml: {e}"));
+            return ValidationReport {
+                valid: false,
+                errors,
+                warnings,
+                metadata,
+            };
+        }
+    };
+
+    let manifest_val: Value = match serde_yaml_ng::from_str(&manifest_text) {
+        Ok(v) => v,
+        Err(e) => {
+            errors.push(format!("Invalid YAML in manifest.yaml: {e}"));
+            return ValidationReport {
+                valid: false,
+                errors,
+                warnings,
+                metadata,
+            };
+        }
+    };
+
+    let (manifest_opt, m_report) = validate_manifest_value(&manifest_val);
+    errors.extend(m_report.errors);
+    metadata.extend(m_report.metadata);
+
+    if let Some(manifest) = manifest_opt
+        && manifest.plugin_type == PluginType::Compliance
+    {
+        let controls_dir = plugin_dir.join("controls");
+        if !controls_dir.is_dir() {
+            errors.push("Compliance plugin requires a controls/ directory".to_string());
+        } else {
+            let mut control_count = 0usize;
+            if let Ok(entries) = std::fs::read_dir(&controls_dir) {
+                for entry in entries.flatten() {
+                    let p = entry.path();
+                    let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
+                    if ext != "yaml" && ext != "yml" {
+                        continue;
+                    }
+                    match std::fs::read_to_string(&p)
+                        .ok()
+                        .and_then(|t| serde_yaml_ng::from_str::<Value>(&t).ok())
+                    {
+                        Some(doc) => {
+                            if let Some(arr) = doc.get("controls").and_then(Value::as_array) {
+                                for item in arr {
+                                    let (_, c_rep) = validate_control_value(item);
+                                    errors.extend(c_rep.errors);
+                                    control_count += 1;
+                                }
+                            } else {
+                                errors.push(format!(
+                                    "Control file {} missing 'controls' array",
+                                    p.display()
+                                ));
+                            }
+                        }
+                        None => errors.push(format!("Invalid YAML in {}", p.display())),
+                    }
+                }
+            }
+            if control_count == 0 {
+                warnings.push("No controls defined in controls/*.yaml".to_string());
+            }
+            metadata.insert(
+                "control_count".to_string(),
+                Value::from(control_count as u64),
+            );
+        }
+    }
+
+    ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings,
+        metadata,
+    }
+}
+
+pub async fn run_platform_contract_test<P: PlatformPlugin>(
+    plugin: &P,
+    context: &CollectContext,
+) -> ValidationReport {
+    let mut errors = Vec::new();
+    let mut meta = HashMap::new();
+
+    let manifest = plugin.manifest();
+    let m_val = serde_json::to_value(&manifest).unwrap();
+    let (_, m_rep) = validate_manifest_value(&m_val);
+    errors.extend(m_rep.errors);
+    meta.extend(m_rep.metadata);
+
+    let health_ok = match plugin.health_check(context).await {
+        Ok(res) => {
+            meta.insert("health_ok".to_string(), Value::Bool(res.ok));
+            res.ok
+        }
+        Err(e) => {
+            errors.push(format!("health_check failed: {e}"));
+            false
+        }
+    };
+    let _ = health_ok;
+
+    let known_secrets: Vec<&str> = context.secrets.values().map(String::as_str).collect();
+    match plugin.collect(context).await {
+        Ok(batch) => {
+            meta.insert(
+                "record_count".to_string(),
+                Value::from(batch.records.len() as u64),
+            );
+            for rec in &batch.records {
+                let rec_val = serde_json::to_value(rec).unwrap();
+                let (_, e_rep) = validate_evidence_value(&rec_val);
+                errors.extend(e_rep.errors);
+                let leaks = find_secret_leaks(&rec_val, &known_secrets);
+                for leak in leaks {
+                    errors.push(format!(
+                        "Secret leak detected in record {}: {leak}",
+                        rec.resource_id
+                    ));
+                }
+            }
+        }
+        Err(e) => errors.push(format!("collect failed: {e}")),
+    }
+
+    ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: meta,
+    }
+}
+
+pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> ValidationReport {
+    let mut errors = Vec::new();
+    let mut meta = HashMap::new();
+
+    let manifest = plugin.manifest();
+    let m_val = serde_json::to_value(&manifest).unwrap();
+    let (_, m_rep) = validate_manifest_value(&m_val);
+    errors.extend(m_rep.errors);
+    meta.extend(m_rep.metadata);
+
+    match plugin.controls() {
+        Ok(controls) => {
+            meta.insert(
+                "control_count".to_string(),
+                Value::from(controls.len() as u64),
+            );
+            let mut seen_ids = HashSet::new();
+            for ctrl in &controls {
+                if !seen_ids.insert(ctrl.control_id.clone()) {
+                    errors.push(format!("Duplicate control_id '{}'", ctrl.control_id));
+                }
+                let c_val = serde_json::to_value(ctrl).unwrap();
+                let (_, c_rep) = validate_control_value(&c_val);
+                errors.extend(c_rep.errors);
+                if ctrl.rule.engine == RuleEngine::Subprocess
+                    && ctrl
+                        .rule
+                        .check_function
+                        .as_deref()
+                        .unwrap_or("")
+                        .trim()
+                        .is_empty()
+                {
+                    errors.push(format!(
+                        "Control '{}' uses subprocess engine without check_function",
+                        ctrl.control_id
+                    ));
+                }
+            }
+        }
+        Err(e) => errors.push(format!("controls() failed: {e}")),
+    }
+
+    ValidationReport {
+        valid: errors.is_empty(),
+        errors,
+        warnings: Vec::new(),
+        metadata: meta,
+    }
+}

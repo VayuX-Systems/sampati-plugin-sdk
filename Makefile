@@ -1,21 +1,19 @@
-.PHONY: lint schemas validate test check-all
+.PHONY: build test validate rust-lint rust-test check-all
 
-lint:
-	.venv/bin/ruff check src tests examples
-	.venv/bin/ruff format --check src tests examples
-	.venv/bin/mypy src
-
-schemas:
-	.venv/bin/sampati-sdk export-schemas --out schemas
-
-schemas-check:
-	.venv/bin/sampati-sdk export-schemas --out schemas --check
-
-validate:
-	.venv/bin/sampati-sdk validate examples/reference-platform
-	.venv/bin/sampati-sdk validate examples/reference-compliance
+build:
+	npm run build
 
 test:
-	.venv/bin/pytest --cov
+	npm test
 
-check-all: lint schemas-check validate test
+validate:
+	npm run validate
+
+rust-lint:
+	cargo fmt --check
+	cargo clippy --all-targets -- -D warnings
+
+rust-test:
+	cargo test
+
+check-all: build test validate rust-lint rust-test

@@ -144,8 +144,8 @@
       "description": "Supported deterministic rule evaluators.",
       "enum": [
         "yaml",
-        "python",
-        "manual"
+        "manual",
+        "subprocess"
       ],
       "title": "RuleEngine",
       "type": "string"

@@ -71,14 +71,14 @@ controls:
       - "ref.audit_logging"
     max_evidence_age_hours: 168
     rule:
-      engine: "python"
+      engine: "subprocess"
       check_function: "check_audit_retention"
       params:
         min_retention_days: 180
     citations:
       - source: "Sampati Reference Contract"
         clause: "Clause 3.1"
-        excerpt: "Sample fixture control exercising the Python check function contract. Not a legal standard."
+        excerpt: "Sample fixture control exercising the subprocess check function contract. Not a legal standard."
         reviewed_by: "Engineering Contract Test"
         reviewed_at: "2026-12-19"
     remediation: "Enable immutable audit logging and increase retention to at least 180 days."

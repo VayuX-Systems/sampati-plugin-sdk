@@ -1,0 +1,27 @@
+{
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/plugin-protocol.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SampatiSubprocessProtocol",
+  "description": "Frozen v1 stdin/stdout JSON protocol between the Rust core engine and isolated plugin subprocesses (JavaScript/TypeScript, Rust, or any binary).",
+  "type": "object",
+  "required": ["protocol_version", "method"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "method": {
+      "type": "string",
+      "enum": ["manifest", "health_check", "collect", "evaluate_check"]
+    },
+    "context": {
+      "type": ["object", "null"],
+      "description": "Sanitized execution context containing instance_id, org_id, entity_id, config, and secrets (for platform plugins)."
+    },
+    "check_request": {
+      "type": ["object", "null"],
+      "description": "Deterministic check invocation payload containing control, evidence_by_type, and params (for compliance plugins)."
+    }
+  }
+}
