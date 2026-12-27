@@ -422,8 +422,8 @@ test("@sampati/sdk resolves bundled schemas cleanly when packaged standalone", (
   }
 });
 
-test("validation errors include file, field, and fix hint", () => {
-  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-errors-"));
+test("manifest validation errors include file, field, and hint", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-manifest-err-"));
   const cliJs = join(SDK_ROOT, "packages", "js-sdk", "dist", "cli.js");
   try {
     const emptyDir = join(tmp, "empty");
@@ -433,6 +433,14 @@ test("validation errors include file, field, and fix hint", () => {
     assert.match(missingManifest.errors[0], /manifest\.yaml/);
     assert.match(missingManifest.errors[0], /Hint:/);
 
+    const unreadableDir = join(tmp, "unreadable");
+    mkdirSync(join(unreadableDir, "manifest.yaml"), { recursive: true });
+    const readErr = validatePluginDirectory(unreadableDir);
+    assert.equal(readErr.valid, false);
+    assert.match(readErr.errors[0], /manifest\.yaml: failed to read file/);
+    assert.doesNotMatch(readErr.errors[0], /invalid YAML/);
+    assert.match(readErr.errors[0], /Hint:/);
+
     const badYamlDir = join(tmp, "bad-yaml");
     mkdirSync(badYamlDir);
     writeFileSync(join(badYamlDir, "manifest.yaml"), "id: [unclosed\nname: broken\n");
@@ -441,10 +449,19 @@ test("validation errors include file, field, and fix hint", () => {
     assert.match(badYaml.errors[0], /manifest\.yaml \(line \d+, col \d+\)/);
     assert.match(badYaml.errors[0], /Hint:/);
 
+    const cliRes = spawnSync("node", [cliJs, "validate", badYamlDir], { encoding: "utf8" });
+    assert.equal(cliRes.status, 1);
+    assert.match(cliRes.stderr, /manifest\.yaml \(line \d+, col \d+\)/);
+    assert.match(cliRes.stderr, /Hint:/);
+
     const nonObj = validateManifestObject(["not", "an", "object"]);
     assert.equal(nonObj.valid, false);
     assert.match(nonObj.errors[0], /manifest\.yaml \[\/\]/);
     assert.match(nonObj.errors[0], /Hint:/);
+
+    const callbackResults = [nonObj].map(() => null).map(validateManifestObject);
+    assert.equal(callbackResults[0].valid, false);
+    assert.match(callbackResults[0].errors[0], /^manifest\.yaml \[\/\]/);
 
     const badFields = validateManifestObject({
       schema_version: "1.0.0",
@@ -456,14 +473,19 @@ test("validation errors include file, field, and fix hint", () => {
       extra_key: true,
     });
     assert.equal(badFields.valid, false);
-    assert.ok(badFields.errors.some((e) => e.includes("[id]") && e.includes("missing required")));
-    assert.ok(badFields.errors.some((e) => e.includes("[name]") && e.includes("type 'string'")));
-    assert.ok(
-      badFields.errors.some((e) => e.includes("[plugin_type]") && e.includes('"platform"')),
-    );
-    assert.ok(
-      badFields.errors.some((e) => e.includes("[extra_key]") && e.includes("unknown field")),
-    );
+    for (const [field, text] of [
+      ["[id]", "missing required"],
+      ["[name]", "type 'string'"],
+      ["[plugin_type]", '"platform"'],
+      ["[extra_key]", "unknown field"],
+    ]) {
+      assert.ok(
+        badFields.errors.some(
+          (e) => e.includes("manifest.yaml") && e.includes(field) && e.includes(text) && e.includes("Hint:"),
+        ),
+        `missing expected error for ${field}: ${badFields.errors.join(" | ")}`,
+      );
+    }
 
     const secretDefault = validateManifestObject({
       schema_version: "1.0.0",
@@ -480,8 +502,45 @@ test("validation errors include file, field, and fix hint", () => {
       ],
     });
     assert.equal(secretDefault.valid, false);
-    assert.match(secretDefault.errors[0], /\[config_schema\.api_token\.default\]/);
+    assert.match(secretDefault.errors[0], /manifest\.yaml \[config_schema\.0\.default\]/);
+    assert.match(secretDefault.errors[0], /api_token/);
     assert.match(secretDefault.errors[0], /Hint:/);
+
+    const badNullable = validateManifestObject({
+      schema_version: "1.0.0",
+      id: "acme.nullable_test",
+      name: "Nullable Test",
+      version: "0.1.0",
+      plugin_type: "platform",
+      entrypoint: "dist/plugin.js",
+      runtime: "node",
+      description: "Checks merged nullable anyOf error.",
+      provides_evidence_types: ["acme.ev"],
+      framework: 42,
+    });
+    assert.equal(badNullable.valid, false);
+    assert.equal(badNullable.errors.length, 1, badNullable.errors.join(" | "));
+    assert.match(badNullable.errors[0], /manifest\.yaml \[framework\]/);
+    assert.match(badNullable.errors[0], /'string' or 'null'/);
+    assert.match(badNullable.errors[0], /Hint:/);
+
+    const badNullableEnum = validateManifestObject({
+      schema_version: "1.0.0",
+      id: "acme.runtime_test",
+      name: "Runtime Test",
+      version: "0.1.0",
+      plugin_type: "platform",
+      entrypoint: "dist/plugin.js",
+      runtime: "python",
+      description: "Checks nullable enum hides null branch.",
+      provides_evidence_types: ["acme.ev"],
+    });
+    assert.equal(badNullableEnum.valid, false);
+    assert.equal(badNullableEnum.errors.length, 1, badNullableEnum.errors.join(" | "));
+    assert.match(badNullableEnum.errors[0], /manifest\.yaml \[runtime\]/);
+    assert.match(badNullableEnum.errors[0], /"node"/);
+    assert.doesNotMatch(badNullableEnum.errors[0], /'null'/);
+    assert.match(badNullableEnum.errors[0], /Hint:/);
 
     const compNoFramework = validateManifestObject({
       schema_version: "1.0.0",
@@ -494,13 +553,18 @@ test("validation errors include file, field, and fix hint", () => {
       description: "Checks missing framework error.",
     });
     assert.equal(compNoFramework.valid, false);
-    assert.match(compNoFramework.errors[0], /\[framework\]/);
+    assert.match(compNoFramework.errors[0], /manifest\.yaml \[framework\]/);
     assert.match(compNoFramework.errors[0], /Hint:/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
 
-    const compDir = join(tmp, "comp-bad");
-    mkdirSync(compDir);
+test("compliance control errors report clean file and field paths", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-controls-err-"));
+  try {
     writeFileSync(
-      join(compDir, "manifest.yaml"),
+      join(tmp, "manifest.yaml"),
       `schema_version: "1.0.0"
 id: "acme.comp_bad"
 name: "Comp Bad"
@@ -508,33 +572,112 @@ version: "0.1.0"
 plugin_type: "compliance"
 entrypoint: "controls/controls.yaml"
 runtime: "yaml"
-description: "Missing controls dir test."
+description: "Controls validation error test."
 framework: "TEST"
 `,
     );
-    const noControls = validatePluginDirectory(compDir);
+    const noControls = validatePluginDirectory(tmp);
     assert.equal(noControls.valid, false);
     assert.ok(noControls.errors.some((e) => e.includes("controls/") && e.includes("Hint:")));
 
-    mkdirSync(join(compDir, "controls"));
-    writeFileSync(join(compDir, "controls", "broken.yaml"), "foo: bar\n");
-    writeFileSync(join(compDir, "controls", "syntax.yaml"), "controls: [\n");
-    const badControls = validatePluginDirectory(compDir);
+    mkdirSync(join(tmp, "controls"));
+    writeFileSync(join(tmp, "controls", "broken.yaml"), "foo: bar\n");
+    writeFileSync(join(tmp, "controls", "syntax.yaml"), "controls: [\n");
+    writeFileSync(
+      join(tmp, "controls", "items.yaml"),
+      `controls:
+  - null
+  - schema_version: "1.0.0"
+    control_id: "TEST-001"
+    framework: "TEST"
+    framework_version: "1.0.0"
+    title: "Nested rule error"
+    description: "Exercises nested rule field path."
+    category: "baseline"
+    severity: "low"
+    rule:
+      engine: "invalid_engine"
+`,
+    );
+    const badControls = validatePluginDirectory(tmp);
     assert.equal(badControls.valid, false);
     assert.ok(
-      badControls.errors.some((e) => e.includes("controls/broken.yaml") && e.includes("[controls]")),
+      badControls.errors.some(
+        (e) => e.includes("controls/broken.yaml") && e.includes("[controls]") && e.includes("Hint:"),
+      ),
     );
     assert.ok(
-      badControls.errors.some((e) => e.includes("controls/syntax.yaml") && e.includes("invalid YAML")),
+      badControls.errors.some(
+        (e) => e.includes("controls/syntax.yaml") && e.includes("invalid YAML") && e.includes("Hint:"),
+      ),
+    );
+    assert.ok(
+      badControls.errors.some(
+        (e) =>
+          e.includes("controls/items.yaml [controls[0]]") &&
+          !e.includes("controls[0]./") &&
+          e.includes("an object") &&
+          e.includes("Hint:"),
+      ),
+      badControls.errors.join(" | "),
+    );
+    assert.ok(
+      badControls.errors.some(
+        (e) =>
+          e.includes("controls/items.yaml [controls[1].rule.engine]") &&
+          e.includes("Hint:"),
+      ),
+      badControls.errors.join(" | "),
     );
 
-    const cliRes = spawnSync("node", [cliJs, "validate", badYamlDir], { encoding: "utf8" });
-    assert.equal(cliRes.status, 1);
-    assert.match(cliRes.stderr, /manifest\.yaml \(line \d+, col \d+\)/);
-    assert.match(cliRes.stderr, /Hint:/);
+    writeFileSync(
+      join(tmp, "controls", "manual.yaml"),
+      `controls:
+  - schema_version: "1.0.0"
+    control_id: "TEST-002"
+    framework: "TEST"
+    framework_version: "1.0.0"
+    title: "Nested nullable ref error"
+    description: "Exercises nested ref inside nullable anyOf."
+    category: "governance"
+    severity: "low"
+    rule:
+      engine: "manual"
+    manual_evidence:
+      guidance: "x"
+`,
+    );
+    const nestedRefReport = validatePluginDirectory(tmp);
+    assert.ok(
+      nestedRefReport.errors.some((e) =>
+        e.includes("controls/manual.yaml [controls[0].manual_evidence.guidance]"),
+      ),
+      nestedRefReport.errors.join(" | "),
+    );
+    assert.ok(
+      !nestedRefReport.errors.some(
+        (e) => e.includes("controls[0].manual_evidence]") && e.includes("'null'"),
+      ),
+      nestedRefReport.errors.join(" | "),
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
 
-    const badSha = validateMarketplaceListing(
-      {
+test("marketplace listing validation skips dependent checks on invalid listings", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-mkt-err-"));
+  try {
+    mkdirSync(join(tmp, "plugins", "null_plugin"), { recursive: true });
+    writeFileSync(join(tmp, "plugins", "null_plugin", "listing.json"), "null\n");
+
+    mkdirSync(join(tmp, "plugins", "empty_plugin"), { recursive: true });
+    writeFileSync(join(tmp, "plugins", "empty_plugin", "listing.json"), "{}\n");
+
+    mkdirSync(join(tmp, "plugins", "vendor.test"), { recursive: true });
+    writeFileSync(
+      join(tmp, "plugins", "vendor.test", "listing.json"),
+      JSON.stringify({
         schema_version: "1.0.0",
         plugin_id: "vendor.test",
         name: "Vendor Test",
@@ -561,21 +704,143 @@ framework: "TEST"
             verification: { status: "pending", reviewed_by: null, reviewed_at: null, notes: "ok" },
           },
         ],
-      },
-      "plugins/vendor.test/listing.json",
+      }),
     );
-    assert.equal(badSha.valid, false);
+
+    const report = validateMarketplaceDirectory(tmp);
+    assert.equal(report.valid, false);
     assert.ok(
-      badSha.errors.some(
-        (e) =>
-          e.includes("plugins/vendor.test/listing.json") &&
-          e.includes("commit_sha") &&
-          e.includes("git rev-parse HEAD"),
+      report.errors.some(
+        (e) => e.includes("plugins/null_plugin/listing.json [/]") && e.includes("Hint:"),
       ),
     );
     assert.ok(
-      badSha.errors.some((e) => e.includes("published_at") && e.includes("ISO-8601")),
+      !report.errors.some((e) => e.includes("null_plugin") && e.includes("invalid JSON")),
+      report.errors.join(" | "),
     );
+    assert.ok(
+      !report.errors.some((e) => e.includes("empty_plugin") && e.includes("undefined")),
+      report.errors.join(" | "),
+    );
+    assert.ok(
+      report.errors.some(
+        (e) =>
+          e.includes("plugins/vendor.test/listing.json") &&
+          e.includes("commit_sha") &&
+          e.includes("git rev-parse HEAD") &&
+          e.includes("Hint:"),
+      ),
+    );
+    assert.ok(
+      report.errors.some(
+        (e) =>
+          e.includes("plugins/vendor.test/listing.json") &&
+          e.includes("published_at") &&
+          e.includes("ISO-8601") &&
+          e.includes("Hint:"),
+      ),
+    );
+
+    const arrayRegDir = join(tmp, "array-registry");
+    mkdirSync(arrayRegDir, { recursive: true });
+    writeFileSync(join(arrayRegDir, "registry.json"), "[]\n");
+    assert.equal(validateMarketplaceDirectory(arrayRegDir).valid, true);
+
+    const nullRegDir = join(tmp, "null-registry");
+    mkdirSync(nullRegDir, { recursive: true });
+    writeFileSync(join(nullRegDir, "registry.json"), "null\n");
+    assert.equal(validateMarketplaceDirectory(nullRegDir).valid, false);
+    const nullRegReport = validateMarketplaceDirectory(nullRegDir, { strictRegistryParity: true });
+    assert.equal(nullRegReport.valid, false);
+    assert.ok(
+      nullRegReport.errors.some(
+        (e) =>
+          e.includes("registry.json [/]") &&
+          e.includes("must be a JSON object") &&
+          !e.includes("invalid JSON") &&
+          e.includes("Hint:"),
+      ),
+      nullRegReport.errors.join(" | "),
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("audit findings report real filenames and fix hints", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-audit-err-"));
+  try {
+    mkdirSync(join(tmp, "src"), { recursive: true });
+    writeFileSync(join(tmp, "package.json"), "{ broken json");
+    writeFileSync(join(tmp, "src", "plugin.ts"), "const x = process.env.HOME;\neval('1');\n");
+    writeFileSync(join(tmp, "native.node"), "bin");
+
+    const report = auditPluginDirectory(tmp);
+    assert.equal(report.passed, false);
+
+    const manifestFinding = report.findings.find((f) => f.message.includes("manifest.yaml"));
+    assert.ok(manifestFinding);
+    assert.equal(manifestFinding.file, "manifest.yaml");
+    assert.match(manifestFinding.message, /Hint:/);
+
+    const pkgFinding = report.findings.find((f) => f.file === "package.json");
+    assert.ok(pkgFinding);
+    assert.match(pkgFinding.message, /invalid JSON/);
+    assert.match(pkgFinding.message, /Hint:/);
+
+    const evalFinding = report.findings.find((f) => f.message.includes("eval"));
+    assert.ok(evalFinding);
+    assert.equal(evalFinding.file, "src/plugin.ts");
+    assert.match(evalFinding.message, /Hint:/);
+
+    const envFinding = report.findings.find((f) => f.message.includes("process.env"));
+    assert.ok(envFinding);
+    assert.equal(envFinding.file, "src/plugin.ts");
+    assert.match(envFinding.message, /Hint:/);
+
+    const nativeFinding = report.findings.find((f) => f.file === "native.node");
+    assert.ok(nativeFinding);
+    assert.match(nativeFinding.message, /Hint:/);
+
+    writeFileSync(
+      join(tmp, "package.json"),
+      JSON.stringify({ name: "hook-test", scripts: { postinstall: { toString: null } } }),
+    );
+    const hookReport = auditPluginDirectory(tmp);
+    const hookFinding = hookReport.findings.find((f) => f.message.includes("postinstall"));
+    assert.ok(hookFinding);
+    assert.equal(hookFinding.file, "package.json");
+    assert.match(hookFinding.message, /\[scripts\.postinstall\]/);
+    assert.match(hookFinding.message, /Hint:/);
+
+    writeFileSync(join(tmp, "package.json"), "null\n");
+    const nullPkgReport = auditPluginDirectory(tmp);
+    const nullPkgFinding = nullPkgReport.findings.find((f) => f.file === "package.json");
+    assert.ok(nullPkgFinding);
+    assert.match(nullPkgFinding.message, /must be a JSON object/);
+    assert.doesNotMatch(nullPkgFinding.message, /invalid JSON/);
+    assert.match(nullPkgFinding.message, /Hint:/);
+
+    writeFileSync(
+      join(tmp, "manifest.yaml"),
+      `schema_version: "1.0.0"
+id: "acme.spaced"
+name: "Spaced Controls"
+version: "0.1.0"
+plugin_type: "compliance"
+entrypoint: "controls/Team A (v2).yaml"
+runtime: "yaml"
+description: "Tests control filename with spaces and parens."
+framework: "TEST"
+`,
+    );
+    mkdirSync(join(tmp, "controls"), { recursive: true });
+    writeFileSync(join(tmp, "controls", "Team A (v2).yaml"), "controls: [\n");
+    const spacedReport = auditPluginDirectory(tmp);
+    const spacedFinding = spacedReport.findings.find((f) => f.message.includes("Team A (v2).yaml"));
+    assert.ok(spacedFinding);
+    assert.equal(spacedFinding.file, "controls/Team A (v2).yaml");
+    assert.match(spacedFinding.message, /Hint:/);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
