@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible problem in the Sampati Plugin SDK
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not include real customer data, credentials, tokens, or secrets. For security vulnerabilities, email contact@vayuxsystems.com privately instead of opening a public issue (see SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - TypeScript / JavaScript SDK (@sampati/sdk)
+        - Rust SDK (sampati-sdk crate)
+        - CLI
+        - JSON schemas
+        - Marketplace tooling / registry
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, commands, or a small sanitized example.
+      placeholder: |
+        1. Run ...
+        2. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js version, Rust version (if relevant), and SDK version or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Sanitized logs only — remove tokens, credentials, and customer data.
+      render: shell

@@ -58,3 +58,11 @@ cargo test
 
 - **Bugs / Enhancements:** Use [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
 - **Security vulnerabilities:** Email `contact@vayuxsystems.com` privately per [`SECURITY.md`](SECURITY.md).
+
+---
+
+## 6. Branching & Pull Requests
+
+- `main` is the stable branch. Day-to-day development happens on the `Development` branch.
+- Open pull requests against `Development` unless a maintainer asks otherwise; maintainers merge `Development` into `main` for stable updates.
+- Keep pull requests focused, describe what changed and why, and complete the pull request template checklist.
