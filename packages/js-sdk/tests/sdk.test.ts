@@ -28,6 +28,7 @@ import {
   runPlatformContractTest,
   validateMarketplaceDirectory,
   validateMarketplaceListing,
+  validateManifestObject,
   validatePluginDirectory,
   type CompliancePlugin,
   type PlatformPlugin,
@@ -416,6 +417,165 @@ test("@sampati/sdk resolves bundled schemas cleanly when packaged standalone", (
     const out = execFileSync("node", [join(tmp, "probe.mjs")], { encoding: "utf8" });
     const rep = JSON.parse(out) as { valid: boolean; errors?: string[] };
     assert.equal(rep.valid, true, JSON.stringify(rep));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("validation errors include file, field, and fix hint", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-errors-"));
+  const cliJs = join(SDK_ROOT, "packages", "js-sdk", "dist", "cli.js");
+  try {
+    const emptyDir = join(tmp, "empty");
+    mkdirSync(emptyDir);
+    const missingManifest = validatePluginDirectory(emptyDir);
+    assert.equal(missingManifest.valid, false);
+    assert.match(missingManifest.errors[0], /manifest\.yaml/);
+    assert.match(missingManifest.errors[0], /Hint:/);
+
+    const badYamlDir = join(tmp, "bad-yaml");
+    mkdirSync(badYamlDir);
+    writeFileSync(join(badYamlDir, "manifest.yaml"), "id: [unclosed\nname: broken\n");
+    const badYaml = validatePluginDirectory(badYamlDir);
+    assert.equal(badYaml.valid, false);
+    assert.match(badYaml.errors[0], /manifest\.yaml \(line \d+, col \d+\)/);
+    assert.match(badYaml.errors[0], /Hint:/);
+
+    const nonObj = validateManifestObject(["not", "an", "object"]);
+    assert.equal(nonObj.valid, false);
+    assert.match(nonObj.errors[0], /manifest\.yaml \[\/\]/);
+    assert.match(nonObj.errors[0], /Hint:/);
+
+    const badFields = validateManifestObject({
+      schema_version: "1.0.0",
+      name: 123,
+      version: "0.1.0",
+      plugin_type: "invalid_type",
+      entrypoint: "dist/plugin.js",
+      description: "Test plugin",
+      extra_key: true,
+    });
+    assert.equal(badFields.valid, false);
+    assert.ok(badFields.errors.some((e) => e.includes("[id]") && e.includes("missing required")));
+    assert.ok(badFields.errors.some((e) => e.includes("[name]") && e.includes("type 'string'")));
+    assert.ok(
+      badFields.errors.some((e) => e.includes("[plugin_type]") && e.includes('"platform"')),
+    );
+    assert.ok(
+      badFields.errors.some((e) => e.includes("[extra_key]") && e.includes("unknown field")),
+    );
+
+    const secretDefault = validateManifestObject({
+      schema_version: "1.0.0",
+      id: "acme.secret_test",
+      name: "Secret Test",
+      version: "0.1.0",
+      plugin_type: "platform",
+      entrypoint: "dist/plugin.js",
+      runtime: "node",
+      description: "Checks secret default error formatting.",
+      provides_evidence_types: ["acme.ev"],
+      config_schema: [
+        { name: "api_token", label: "Token", type: "secret", required: true, secret: true, default: "abc" },
+      ],
+    });
+    assert.equal(secretDefault.valid, false);
+    assert.match(secretDefault.errors[0], /\[config_schema\.api_token\.default\]/);
+    assert.match(secretDefault.errors[0], /Hint:/);
+
+    const compNoFramework = validateManifestObject({
+      schema_version: "1.0.0",
+      id: "acme.comp",
+      name: "Comp Test",
+      version: "0.1.0",
+      plugin_type: "compliance",
+      entrypoint: "controls/controls.yaml",
+      runtime: "yaml",
+      description: "Checks missing framework error.",
+    });
+    assert.equal(compNoFramework.valid, false);
+    assert.match(compNoFramework.errors[0], /\[framework\]/);
+    assert.match(compNoFramework.errors[0], /Hint:/);
+
+    const compDir = join(tmp, "comp-bad");
+    mkdirSync(compDir);
+    writeFileSync(
+      join(compDir, "manifest.yaml"),
+      `schema_version: "1.0.0"
+id: "acme.comp_bad"
+name: "Comp Bad"
+version: "0.1.0"
+plugin_type: "compliance"
+entrypoint: "controls/controls.yaml"
+runtime: "yaml"
+description: "Missing controls dir test."
+framework: "TEST"
+`,
+    );
+    const noControls = validatePluginDirectory(compDir);
+    assert.equal(noControls.valid, false);
+    assert.ok(noControls.errors.some((e) => e.includes("controls/") && e.includes("Hint:")));
+
+    mkdirSync(join(compDir, "controls"));
+    writeFileSync(join(compDir, "controls", "broken.yaml"), "foo: bar\n");
+    writeFileSync(join(compDir, "controls", "syntax.yaml"), "controls: [\n");
+    const badControls = validatePluginDirectory(compDir);
+    assert.equal(badControls.valid, false);
+    assert.ok(
+      badControls.errors.some((e) => e.includes("controls/broken.yaml") && e.includes("[controls]")),
+    );
+    assert.ok(
+      badControls.errors.some((e) => e.includes("controls/syntax.yaml") && e.includes("invalid YAML")),
+    );
+
+    const cliRes = spawnSync("node", [cliJs, "validate", badYamlDir], { encoding: "utf8" });
+    assert.equal(cliRes.status, 1);
+    assert.match(cliRes.stderr, /manifest\.yaml \(line \d+, col \d+\)/);
+    assert.match(cliRes.stderr, /Hint:/);
+
+    const badSha = validateMarketplaceListing(
+      {
+        schema_version: "1.0.0",
+        plugin_id: "vendor.test",
+        name: "Vendor Test",
+        description: "Collects sample posture checks for validation tests.",
+        plugin_type: "platform",
+        license: "MIT",
+        repository: "https://github.com/vendor/test",
+        homepage: null,
+        author: { name: "Vendor" },
+        latest_verified_version: null,
+        permissions: [{ scope: "read", reason: "Read config", read_only: true }],
+        provides_evidence_types: ["vendor.ev"],
+        versions: [
+          {
+            version: "1.0.0",
+            commit_sha: "main",
+            archive_url: "https://github.com/vendor/test/releases/download/v1.0.0/pkg.tgz",
+            artifact_sha256: "a".repeat(64),
+            manifest_sha256: "b".repeat(64),
+            sdk_version: ">=0.1.0,<0.2.0",
+            runtime: "node",
+            release_notes: "Initial release.",
+            published_at: "not-a-date",
+            verification: { status: "pending", reviewed_by: null, reviewed_at: null, notes: "ok" },
+          },
+        ],
+      },
+      "plugins/vendor.test/listing.json",
+    );
+    assert.equal(badSha.valid, false);
+    assert.ok(
+      badSha.errors.some(
+        (e) =>
+          e.includes("plugins/vendor.test/listing.json") &&
+          e.includes("commit_sha") &&
+          e.includes("git rev-parse HEAD"),
+      ),
+    );
+    assert.ok(
+      badSha.errors.some((e) => e.includes("published_at") && e.includes("ISO-8601")),
+    );
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

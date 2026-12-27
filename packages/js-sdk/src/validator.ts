@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import Ajv2020 from "ajv/dist/2020.js";
+import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
 import yaml from "js-yaml";
 import type {
   ControlDefinition,
@@ -48,12 +48,116 @@ export function loadControlsYaml(filePath: string): ControlDefinition[] {
   return raw?.controls ?? [];
 }
 
-export function validateManifestObject(obj: unknown): ValidationReport {
+function pointerToField(instancePath: string, extra?: string): string {
+  const parts = instancePath
+    .split("/")
+    .filter(Boolean)
+    .map((p) => p.replace(/~1/g, "/").replace(/~0/g, "~"));
+  if (extra) parts.push(extra);
+  return parts.length > 0 ? parts.join(".") : "/";
+}
+
+function formatSchemaError(err: ErrorObject, file: string, prefix = ""): string {
+  const params = err.params as Record<string, unknown>;
+  const baseField = pointerToField(err.instancePath);
+  const joinField = (name: string): string => (prefix ? `${prefix}.${name}` : name);
+
+  switch (err.keyword) {
+    case "required": {
+      const missing = String(params.missingProperty ?? "");
+      const field = joinField(pointerToField(err.instancePath, missing));
+      return `${file} [${field}]: missing required field. Hint: add '${missing}' to this object.`;
+    }
+    case "additionalProperties": {
+      const extra = String(params.additionalProperty ?? "");
+      const field = joinField(pointerToField(err.instancePath, extra));
+      return `${file} [${field}]: unknown field is not allowed. Hint: remove '${extra}' or check spelling against the schema.`;
+    }
+    case "enum": {
+      const allowed = Array.isArray(params.allowedValues)
+        ? params.allowedValues.map((v) => JSON.stringify(v)).join(", ")
+        : "";
+      const field = joinField(baseField);
+      return `${file} [${field}]: must be one of ${allowed}. Hint: update '${field}' to an allowed value.`;
+    }
+    case "type": {
+      const expected = String(params.type ?? "valid type");
+      const field = joinField(baseField);
+      return `${file} [${field}]: must be of type '${expected}'. Hint: change '${field}' to a ${expected}.`;
+    }
+    case "pattern": {
+      const pattern = String(params.pattern ?? "");
+      const field = joinField(baseField);
+      if (field.endsWith("commit_sha")) {
+        return `${file} [${field}]: must be a full 40-character lowercase Git commit SHA. Hint: run 'git rev-parse HEAD' instead of using a branch or tag name.`;
+      }
+      return `${file} [${field}]: invalid format (must match ${pattern}). Hint: update '${field}' to match the required pattern.`;
+    }
+    case "minLength": {
+      const limit = String(params.limit ?? 1);
+      const field = joinField(baseField);
+      return `${file} [${field}]: value is too short (minimum ${limit} characters). Hint: provide at least ${limit} characters for '${field}'.`;
+    }
+    case "maxLength": {
+      const limit = String(params.limit ?? 0);
+      const field = joinField(baseField);
+      return `${file} [${field}]: value is too long (maximum ${limit} characters). Hint: shorten '${field}'.`;
+    }
+    case "minItems": {
+      const limit = String(params.limit ?? 1);
+      const field = joinField(baseField);
+      return `${file} [${field}]: must contain at least ${limit} item(s). Hint: add an entry to '${field}'.`;
+    }
+    case "minimum":
+    case "maximum": {
+      const comparison = String(params.comparison ?? "");
+      const limit = String(params.limit ?? "");
+      const field = joinField(baseField);
+      return `${file} [${field}]: must be ${comparison} ${limit}. Hint: adjust '${field}' to stay within range.`;
+    }
+    case "format": {
+      const fmt = String(params.format ?? "");
+      const field = joinField(baseField);
+      const hint =
+        fmt === "date-time"
+          ? "use an ISO-8601 timestamp like 2026-12-26T00:00:00Z."
+          : `provide a valid ${fmt} value.`;
+      return `${file} [${field}]: invalid ${fmt} format. Hint: ${hint}`;
+    }
+    default: {
+      const field = joinField(baseField);
+      return `${file} [${field}]: ${err.message ?? "invalid value"}. Hint: check '${field}' against the schema.`;
+    }
+  }
+}
+
+function formatYamlError(file: string, err: unknown): string {
+  const e = err as { reason?: string; mark?: { line?: number; column?: number }; message?: string };
+  if (e?.mark && typeof e.mark.line === "number" && typeof e.mark.column === "number") {
+    const loc = `line ${e.mark.line + 1}, col ${e.mark.column + 1}`;
+    const reason = e.reason ?? e.message ?? "syntax error";
+    return `${file} (${loc}): invalid YAML (${reason}). Hint: check indentation, colons, and quotes.`;
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  return `${file}: invalid YAML (${msg}). Hint: check indentation, colons, and quotes.`;
+}
+
+export function validateManifestObject(obj: unknown, file = "manifest.yaml"): ValidationReport {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    return {
+      valid: false,
+      errors: [
+        `${file} [/]: must be a YAML object (key: value pairs). Hint: define fields like schema_version, id, name, version, and plugin_type.`,
+      ],
+      warnings: [],
+      metadata: {},
+    };
+  }
   const valid = manifestValidator(obj);
   const errors: string[] = [];
   if (!valid && manifestValidator.errors) {
     for (const err of manifestValidator.errors) {
-      errors.push(`${err.instancePath || "/"}: ${err.message ?? "invalid"}`);
+      errors.push(formatSchemaError(err, file));
     }
   }
   const metadata: Record<string, unknown> = {};
@@ -61,11 +165,15 @@ export function validateManifestObject(obj: unknown): ValidationReport {
     const manifest = obj as PluginManifest;
     for (const field of manifest.config_schema ?? []) {
       if (field.secret && field.default !== undefined && field.default !== null) {
-        errors.push(`Secret config field '${field.name}' must not define a default`);
+        errors.push(
+          `${file} [config_schema.${field.name}.default]: secret field must not define a default value. Hint: remove 'default' from '${field.name}'.`,
+        );
       }
     }
     if (manifest.plugin_type === "compliance" && !manifest.framework) {
-      errors.push("Compliance plugin manifest must specify 'framework'");
+      errors.push(
+        `${file} [framework]: required for compliance plugins. Hint: set 'framework' (for example, "DPDP" or "ISO27001").`,
+      );
     }
     metadata.plugin_id = manifest.id;
     metadata.plugin_type = manifest.plugin_type;
@@ -74,23 +182,27 @@ export function validateManifestObject(obj: unknown): ValidationReport {
   return { valid: errors.length === 0, errors, warnings: [], metadata };
 }
 
-export function validateEvidenceObject(obj: unknown): ValidationReport {
+export function validateEvidenceObject(obj: unknown, file = "evidence.json"): ValidationReport {
   const valid = evidenceValidator(obj);
   const errors: string[] = [];
   if (!valid && evidenceValidator.errors) {
     for (const err of evidenceValidator.errors) {
-      errors.push(`${err.instancePath || "/"}: ${err.message ?? "invalid"}`);
+      errors.push(formatSchemaError(err, file));
     }
   }
   return { valid: errors.length === 0, errors, warnings: [], metadata: {} };
 }
 
-export function validateControlObject(obj: unknown): ValidationReport {
+export function validateControlObject(
+  obj: unknown,
+  file = "controls.yaml",
+  fieldPrefix = "",
+): ValidationReport {
   const valid = controlValidator(obj);
   const errors: string[] = [];
   if (!valid && controlValidator.errors) {
     for (const err of controlValidator.errors) {
-      errors.push(`${err.instancePath || "/"}: ${err.message ?? "invalid"}`);
+      errors.push(formatSchemaError(err, file, fieldPrefix));
     }
   }
   return { valid: errors.length === 0, errors, warnings: [], metadata: {} };
@@ -105,7 +217,9 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   if (!existsSync(manifestPath)) {
     return {
       valid: false,
-      errors: [`Missing manifest.yaml in ${pluginDir}`],
+      errors: [
+        `manifest.yaml: file not found in ${pluginDir}. Hint: add manifest.yaml or run 'sampati-sdk init platform|compliance <name>'.`,
+      ],
       warnings: [],
       metadata: {},
     };
@@ -117,39 +231,50 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   } catch (err) {
     return {
       valid: false,
-      errors: [`Invalid YAML in manifest.yaml: ${err instanceof Error ? err.message : String(err)}`],
+      errors: [formatYamlError("manifest.yaml", err)],
       warnings: [],
       metadata: {},
     };
   }
 
-  const mReport = validateManifestObject(manifestObj);
+  const mReport = validateManifestObject(manifestObj, "manifest.yaml");
   errors.push(...mReport.errors);
   Object.assign(metadata, mReport.metadata);
 
   if (manifestObj?.plugin_type === "compliance") {
     const controlsDir = join(pluginDir, "controls");
     if (!existsSync(controlsDir) || !statSync(controlsDir).isDirectory()) {
-      errors.push("Compliance plugin requires a controls/ directory");
+      errors.push(
+        `controls/: directory not found in ${pluginDir}. Hint: create controls/ with a .yaml file defining a 'controls' list.`,
+      );
     } else {
       let controlCount = 0;
       for (const name of readdirSync(controlsDir)) {
         const ext = extname(name).toLowerCase();
         if (ext !== ".yaml" && ext !== ".yml") continue;
         const fullPath = join(controlsDir, name);
-        const doc = yaml.load(readFileSync(fullPath, "utf8")) as { controls?: unknown[] } | null;
-        if (!doc || !Array.isArray(doc.controls)) {
-          errors.push(`Control file ${name} missing 'controls' list`);
+        const relFile = `controls/${name}`;
+        let doc: { controls?: unknown[] } | null;
+        try {
+          doc = yaml.load(readFileSync(fullPath, "utf8")) as { controls?: unknown[] } | null;
+        } catch (err) {
+          errors.push(formatYamlError(relFile, err));
           continue;
         }
-        for (const item of doc.controls) {
-          const cReport = validateControlObject(item);
+        if (!doc || !Array.isArray(doc.controls)) {
+          errors.push(
+            `${relFile} [controls]: expected a 'controls' list. Hint: wrap control items under a top-level 'controls:' key.`,
+          );
+          continue;
+        }
+        for (const [idx, item] of doc.controls.entries()) {
+          const cReport = validateControlObject(item, relFile, `controls[${idx}]`);
           errors.push(...cReport.errors);
           controlCount += 1;
         }
       }
       if (controlCount === 0) {
-        warnings.push("No controls found in controls/*.yaml");
+        warnings.push("controls/: no controls found in *.yaml files");
       }
       metadata.control_count = controlCount;
     }
@@ -160,45 +285,56 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
 
 const FORBIDDEN_HOST_RE = /^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|example\.com|example\.org)/i;
 
-export function validateMarketplaceListing(obj: unknown): ValidationReport {
+export function validateMarketplaceListing(obj: unknown, file = "listing.json"): ValidationReport {
   const valid = marketplaceListingValidator(obj);
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!valid && marketplaceListingValidator.errors) {
     for (const err of marketplaceListingValidator.errors) {
-      errors.push(`${err.instancePath || "/"}: ${err.message ?? "invalid"}`);
+      errors.push(formatSchemaError(err, file));
     }
   }
   const metadata: Record<string, unknown> = {};
   if (valid && obj && typeof obj === "object") {
     const listing = obj as MarketplaceListing;
     if (FORBIDDEN_HOST_RE.test(listing.repository)) {
-      errors.push("Listing 'repository' must reference a real public HTTPS repository");
+      errors.push(
+        `${file} [repository]: must point to a real public HTTPS repository. Hint: replace localhost/example URLs with your GitHub repo URL.`,
+      );
     }
     if (listing.plugin_type === "compliance" && !listing.framework) {
-      errors.push("Compliance marketplace listing must specify 'framework'");
+      errors.push(
+        `${file} [framework]: required for compliance marketplace listings. Hint: set 'framework' to match manifest.yaml.`,
+      );
     }
     if (
       listing.plugin_type === "platform" &&
       (!listing.provides_evidence_types || listing.provides_evidence_types.length === 0)
     ) {
-      errors.push("Platform marketplace listing must specify 'provides_evidence_types'");
+      errors.push(
+        `${file} [provides_evidence_types]: required for platform marketplace listings. Hint: list at least one evidence type from manifest.yaml.`,
+      );
     }
 
     const seenVersions = new Set<string>();
     const verifiedVersions = new Set<string>();
-    for (const ver of listing.versions) {
+    for (const [idx, ver] of listing.versions.entries()) {
+      const verPath = `versions[${idx}]`;
       if (seenVersions.has(ver.version)) {
-        errors.push(`Duplicate version entry '${ver.version}'`);
+        errors.push(
+          `${file} [${verPath}.version]: duplicate version '${ver.version}'. Hint: keep only one entry per SemVer version.`,
+        );
       }
       seenVersions.add(ver.version);
       if (FORBIDDEN_HOST_RE.test(ver.archive_url)) {
-        errors.push(`Version '${ver.version}' archive_url uses a forbidden placeholder host`);
+        errors.push(
+          `${file} [${verPath}.archive_url]: uses a placeholder host. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
+        );
       }
       if (ver.verification.status === "verified") {
         if (!ver.verification.reviewed_by || !ver.verification.reviewed_at) {
           errors.push(
-            `Verified version '${ver.version}' must record 'reviewed_by' and 'reviewed_at'`,
+            `${file} [${verPath}.verification]: verified status requires 'reviewed_by' and 'reviewed_at'. Hint: fill both fields or set status to 'pending'.`,
           );
         } else {
           verifiedVersions.add(ver.version);
@@ -209,7 +345,7 @@ export function validateMarketplaceListing(obj: unknown): ValidationReport {
     if (listing.latest_verified_version !== null) {
       if (!verifiedVersions.has(listing.latest_verified_version)) {
         errors.push(
-          `latest_verified_version '${listing.latest_verified_version}' does not point to an active 'verified' version entry`,
+          `${file} [latest_verified_version]: '${listing.latest_verified_version}' is not an active verified version. Hint: set it to a version with status 'verified' or null.`,
         );
       }
     } else if (verifiedVersions.size > 0) {
@@ -396,34 +532,41 @@ export function validateMarketplaceDirectory(
       const fullEntry = join(pluginsDir, dirName);
       if (!statSync(fullEntry).isDirectory()) continue;
       const listingPath = join(fullEntry, "listing.json");
+      const relListing = `plugins/${dirName}/listing.json`;
       if (!existsSync(listingPath)) {
-        errors.push(`Marketplace plugin directory '${dirName}' missing listing.json`);
+        errors.push(
+          `${relListing}: file not found. Hint: run 'sampati-sdk marketplace init ${dirName} <platform|compliance>'.`,
+        );
         continue;
       }
       listingCount += 1;
       try {
         const obj = JSON.parse(readFileSync(listingPath, "utf8")) as MarketplaceListing;
-        const rep = validateMarketplaceListing(obj);
+        const rep = validateMarketplaceListing(obj, relListing);
         warnings.push(...rep.warnings.map((w) => `${dirName}: ${w}`));
         if (!rep.valid) {
-          errors.push(...rep.errors.map((e) => `${dirName}: ${e}`));
+          errors.push(...rep.errors);
         }
         if (obj.plugin_id !== dirName) {
-          errors.push(`Directory '${dirName}' does not match plugin_id '${obj.plugin_id}'`);
+          errors.push(
+            `${relListing} [plugin_id]: '${obj.plugin_id}' does not match directory '${dirName}'. Hint: rename the folder or update 'plugin_id' so both match.`,
+          );
         }
         if (obj.latest_verified_version) {
           verifiedPluginCount += 1;
         }
       } catch (err) {
         errors.push(
-          `${dirName}: Failed parsing listing.json (${err instanceof Error ? err.message : String(err)})`,
+          `${relListing}: invalid JSON (${err instanceof Error ? err.message : String(err)}). Hint: check commas, quotes, and braces.`,
         );
       }
     }
   }
 
   if (!existsSync(registryPath)) {
-    errors.push("Missing marketplace/registry.json");
+    errors.push(
+      "registry.json: file not found in marketplace directory. Hint: run 'sampati-sdk marketplace build'.",
+    );
   } else if (errors.length === 0) {
     try {
       const expected = buildMarketplaceIndex(marketplaceRoot);
@@ -432,12 +575,12 @@ export function validateMarketplaceDirectory(
       const expectedPlugins = JSON.stringify(expected.plugins);
       if (options.strictRegistryParity && actualPlugins !== expectedPlugins) {
         errors.push(
-          "marketplace/registry.json is out of sync with marketplace/plugins/*/listing.json (run `sampati-sdk marketplace build`)",
+          "registry.json: out of sync with plugins/*/listing.json. Hint: run 'sampati-sdk marketplace build'.",
         );
       }
     } catch (err) {
       errors.push(
-        `Invalid marketplace/registry.json: ${err instanceof Error ? err.message : String(err)}`,
+        `registry.json: invalid JSON (${err instanceof Error ? err.message : String(err)}). Hint: fix syntax or regenerate with 'sampati-sdk marketplace build'.`,
       );
     }
   }
