@@ -46,7 +46,7 @@ What this single command automatically does for you:
 - Builds `<plugin_id>-v<version>.tgz` and computes exact `artifact_sha256` & `manifest_sha256`.
 - Writes `/path/to/sampati-sdk/marketplace/plugins/<plugin_id>/listing.json` with `status: "pending"`.
 
-Upload the generated `.tgz` as the asset on your GitHub Release (`archive_url`), then open a PR to `VayuX-Systems/sampati-sdk` touching **only** `marketplace/plugins/<plugin_id>/listing.json` (signed with `git commit -s`).
+Upload the generated `.tgz` as the asset on your GitHub Release (`archive_url`), then open a PR to `VayuX-Systems/sampati-plugin-sdk` touching **only** `marketplace/plugins/<plugin_id>/listing.json` (signed with `git commit -s`).
 
 > **Zero merge conflicts:** You do **not** have to edit or regenerate `marketplace/registry.json` in your PR — maintainers rebuild the index on merge.
 

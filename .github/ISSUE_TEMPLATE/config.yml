@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/VayuX-Systems/sampati-plugin-sdk/blob/main/SECURITY.md
+    about: Please do not open a public issue for security vulnerabilities; follow the private reporting process in SECURITY.md.
+  - name: Contributing guide
+    url: https://github.com/VayuX-Systems/sampati-plugin-sdk/blob/main/CONTRIBUTING.md
+    about: Read the CLA, DCO sign-off, schema-stability, and quality-gate requirements before opening a pull request.

@@ -1,6 +1,15 @@
 # Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
-MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/sampati) without touching the core engine or dashboard.
+[![CI](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml)
+[![Marketplace Verification](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/marketplace-verify.yml/badge.svg?branch=main)](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/marketplace-verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-SDK-3178C6?logo=typescript&logoColor=white)](packages/js-sdk/)
+[![Rust](https://img.shields.io/badge/Rust-SDK-000000?logo=rust&logoColor=white)](crates/sampati-sdk/)
+[![GitHub stars](https://img.shields.io/github/stars/VayuX-Systems/sampati-plugin-sdk?style=social)](https://github.com/VayuX-Systems/sampati-plugin-sdk/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/VayuX-Systems/sampati-plugin-sdk?style=social)](https://github.com/VayuX-Systems/sampati-plugin-sdk/network/members)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/Sampati-CE) without touching the core engine or dashboard.
 
 > **Stability promise:** Frozen `v1` schemas and the stdio JSON subprocess protocol are semantically versioned. Breaking changes require an ADR and a major bump (`v2`).
 
@@ -73,3 +82,4 @@ See [Plugin Architecture](docs/architecture.md) and the [Plugin SDK & Lifecycle 
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Support:** [SUPPORT.md](SUPPORT.md)

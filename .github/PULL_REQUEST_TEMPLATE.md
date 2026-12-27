@@ -13,4 +13,4 @@
 
 ## Contributor Agreement (CLA) & DCO Sign-Off
 - [ ] All commits in this PR include `Signed-off-by: Name <email>` (`git commit -s`)
-- [ ] I agree to the terms of the [Contributor License Agreement](https://github.com/VayuX-Systems/sampati-sdk/blob/main/CONTRIBUTOR_LICENSE_AGREEMENT.md)
+- [ ] I agree to the terms of the [Contributor License Agreement](https://github.com/VayuX-Systems/sampati-plugin-sdk/blob/main/CONTRIBUTOR_LICENSE_AGREEMENT.md)
