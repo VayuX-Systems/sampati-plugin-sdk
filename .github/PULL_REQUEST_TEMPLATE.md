@@ -1,3 +1,7 @@
+## Base branch
+
+- [ ] This PR targets the `Development` branch (not `main` — `main` is maintainer-only/release; PRs to `main` will be asked to retarget).
+
 # Pull Request
 
 ## What and Why
