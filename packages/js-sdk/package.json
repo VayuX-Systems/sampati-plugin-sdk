@@ -16,10 +16,13 @@
   "bin": {
     "sampati-sdk": "./dist/cli.js"
   },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js && node -e \"require('node:fs').cpSync('../../schemas','./schemas',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('node:fs'); fs.chmodSync('dist/cli.js', 0o755); fs.cpSync('../../schemas','./schemas',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "npm run build && node --test tests/sdk.test.ts"
+    "test": "npm run build && node --test tests/sdk.test.ts tests/sdk-v011.test.ts"
   },
   "files": [
     "dist",

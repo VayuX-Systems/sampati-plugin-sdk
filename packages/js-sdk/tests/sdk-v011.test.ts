@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkPluginCompatibility } from "../src/compat.js";
-import { analyzePluginMigration, migrateEvidenceRecord } from "../src/migrate.js";
-import { generateMockEvidence } from "../src/mock.js";
-import { NetworkSandbox, NetworkSandboxError } from "../src/security.js";
 import {
+  analyzePluginMigration,
+  checkPluginCompatibility,
+  checkPluginUpdates,
+  diffPermissions,
+  generateMockEvidence,
   generateSigningKeyPair,
+  migrateEvidenceRecord,
+  NetworkSandbox,
+  NetworkSandboxError,
   signArtifact,
+  validateMarketplaceListing,
   verifyArtifactSignature,
-} from "../src/signing.js";
-import { checkPluginUpdates, diffPermissions } from "../src/updates.js";
-import { validateMarketplaceListing } from "../src/validator.js";
+} from "../dist/index.js";
 
 test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked cases (#13)", () => {
   const keys = generateSigningKeyPair();
