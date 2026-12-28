@@ -15,7 +15,7 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 
 ---
 
-## Why Rust + JavaScript/TypeScript & Isolated Subprocesses?
+## Why Rust + JavaScript/TypeScript & Subprocess Protocol?
 
 - **Community-friendly authoring (`@sampati/sdk` in JS/TS & `sampati-sdk` in Rust):** Cloud and SaaS SDKs (AWS, GitHub, Google Workspace, Zoho) are first-class in Node.js/TypeScript and Rust, while compliance rules stay human-readable YAML.
 - **Subprocess protocol boundary:** Plugins execute as child processes with scrubbed env (`env_clear()`) communicating over the frozen [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json) stdin/stdout JSON contract. Note: Sampati CE does **not** enforce an OS-level sandbox yet — plugins run with the host backend's OS user privileges, so install only trusted/reviewed code.

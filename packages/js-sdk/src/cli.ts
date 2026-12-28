@@ -776,7 +776,7 @@ Commands:
       Scaffold a new plugin or country compliance pack.
   validate <plugin-dir>
       Validate manifest.yaml and controls/*.yaml against frozen v1 schemas.
-  check <plugin-dir> [--ce-version 0.1.0]
+  check <plugin-dir> [--ce-version 0.1.1-beta] [--sdk-version 0.1.1-beta]
       Check plugin compatibility against target Sampati CE / SDK versions.
   run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json]
       Run a plugin once in a scrubbed local playground with schema/leak checks.
@@ -853,14 +853,15 @@ function main(): void {
   if (cmd === "check") {
     const dir = args[1];
     if (!dir) {
-      console.error("Usage: sampati-sdk check <plugin-dir> [--ce-version 0.1.0]");
+      console.error("Usage: sampati-sdk check <plugin-dir> [--ce-version 0.1.1-beta] [--sdk-version 0.1.1-beta]");
       process.exit(1);
     }
     const manifest = yaml.load(
       readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
     ) as PluginManifest;
     const report = checkPluginCompatibility(manifest, {
-      targetCeVersion: argValue(args, "--ce-version") ?? "0.1.0",
+      targetCeVersion: argValue(args, "--ce-version") ?? "0.1.1-beta",
+      supportedSdkVersion: argValue(args, "--sdk-version"),
     });
     console.log(JSON.stringify(report, null, 2));
     if (!report.compatible) process.exit(1);

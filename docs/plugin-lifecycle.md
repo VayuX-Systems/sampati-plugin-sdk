@@ -26,7 +26,7 @@ This guide covers building, validating, testing, installing, running, and cleanl
 
 ### Supported Deterministic Rule Operators (YAML)
 
-`equals`, `not_equals`, `in`, `not_in`, `exists`, `gt`, `gte`, `lt`, `lte`, `regex`, `contains`, `len_gte`, `len_lte` — composed under `all_of`, `any_of`, `none_of`, with `quantifier: all | any`.
+`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `not_in`, `contains`, `not_contains`, `regex`, `exists`, `not_exists` — composed under `all_of`, `any_of`, `none_of`, with `quantifier: all | any`.
 
 **Non-negotiable evaluator invariant:** Missing, stale (`collected_at` older than `max_evidence_age_hours`), `partial`, or `error` evidence **always** evaluates to `unknown` — never `pass`.
 
