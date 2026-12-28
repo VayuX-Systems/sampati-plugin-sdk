@@ -537,25 +537,33 @@ function submitMarketplacePlugin(args: string[]): void {
   let archiveSha256: string;
   if (!archivePath) {
     const outArchive = join(dirname(pluginDir), `${manifest.id}-v${manifest.version}.tgz`);
-    execFileSync("tar", [
-      "--sort=name",
-      "--owner=0",
-      "--group=0",
-      "--numeric-owner",
-      "--mtime=@0",
-      "--exclude=node_modules",
-      "--exclude=.git",
-      "--exclude=.env",
-      "--exclude=.env.*",
-      "--exclude=__pycache__",
-      "--exclude=*.tgz",
-      "--exclude=*.log",
-      "-C",
-      dirname(pluginDir),
-      "-czf",
-      outArchive,
-      basename(pluginDir),
-    ]);
+    execFileSync(
+      "tar",
+      [
+        "--sort=name",
+        "--owner=0",
+        "--group=0",
+        "--numeric-owner",
+        "--mtime=@0",
+        "--exclude=node_modules",
+        "--exclude=.git",
+        "--exclude=.env",
+        "--exclude=.env.*",
+        "--exclude=*.pem",
+        "--exclude=*.key",
+        "--exclude=credentials*",
+        "--exclude=.cache",
+        "--exclude=__pycache__",
+        "--exclude=*.tgz",
+        "--exclude=*.log",
+        "-C",
+        dirname(pluginDir),
+        "-czf",
+        outArchive,
+        basename(pluginDir),
+      ],
+      { env: { ...process.env, GZIP: "-n" } },
+    );
     archivePath = outArchive;
   }
   archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
