@@ -469,7 +469,8 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-const FORBIDDEN_HOST_RE = /^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|example\.com|example\.org)/i;
+const FORBIDDEN_HOST_RE =
+  /^https?:\/\/([^/]*@|(localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|\[::1\]|example\.com|example\.org)(:|\/|$))/i;
 const KNOWN_LICENSES = new Set([
   "MIT",
   "Apache-2.0",
@@ -524,9 +525,9 @@ function validateMarketplaceListingInternal(
   const metadata: Record<string, unknown> = {};
   if (valid) {
     const listing = obj as MarketplaceListing;
-    if (FORBIDDEN_HOST_RE.test(listing.repository)) {
+    if (!listing.repository.startsWith("https://") || FORBIDDEN_HOST_RE.test(listing.repository)) {
       errors.push(
-        `${file} [repository]: must point to a real public HTTPS repository. Hint: replace localhost/example URLs with your GitHub repo URL.`,
+        `${file} [repository]: must point to a real public HTTPS repository (no userinfo, loopback, or private IPs). Hint: replace localhost/example URLs with your GitHub repo URL.`,
       );
     }
     if (!KNOWN_LICENSES.has(listing.license)) {
@@ -563,9 +564,9 @@ function validateMarketplaceListingInternal(
         );
       }
       seenVersions.add(ver.version);
-      if (FORBIDDEN_HOST_RE.test(ver.archive_url)) {
+      if (!ver.archive_url.startsWith("https://") || FORBIDDEN_HOST_RE.test(ver.archive_url)) {
         errors.push(
-          `${file} [${verPath}.archive_url]: uses a placeholder host. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
+          `${file} [${verPath}.archive_url]: must be a public HTTPS URL without userinfo or private/loopback hosts. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
         );
       }
       if (ver.verification.status === "verified") {
