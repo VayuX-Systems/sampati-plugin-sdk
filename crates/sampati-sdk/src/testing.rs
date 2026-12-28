@@ -112,7 +112,42 @@ pub fn validate_control_value(value: &Value) -> (Option<ControlDefinition>, Vali
     let mut parsed = None;
     if errors.is_empty() {
         match serde_json::from_value::<ControlDefinition>(value.clone()) {
-            Ok(ctrl) => parsed = Some(ctrl),
+            Ok(ctrl) => {
+                const ALLOWED_OPS: &[&str] = &[
+                    "eq",
+                    "neq",
+                    "gt",
+                    "gte",
+                    "lt",
+                    "lte",
+                    "in",
+                    "not_in",
+                    "contains",
+                    "not_contains",
+                    "regex",
+                    "exists",
+                    "not_exists",
+                ];
+                for (bucket, clauses) in [
+                    ("all_of", &ctrl.rule.all_of),
+                    ("any_of", &ctrl.rule.any_of),
+                    ("none_of", &ctrl.rule.none_of),
+                ] {
+                    for (idx, clause) in clauses.iter().enumerate() {
+                        if !ALLOWED_OPS.contains(&clause.op.as_str()) {
+                            errors.push(format!(
+                                "Control '{}' rule.{bucket}[{idx}].op '{}' is unsupported; allowed: {}",
+                                ctrl.control_id,
+                                clause.op,
+                                ALLOWED_OPS.join(", ")
+                            ));
+                        }
+                    }
+                }
+                if errors.is_empty() {
+                    parsed = Some(ctrl);
+                }
+            }
             Err(e) => errors.push(format!("Control deserialization error: {e}")),
         }
     }
@@ -337,6 +372,7 @@ pub fn validate_marketplace_listing_value(
     value: &Value,
 ) -> (Option<MarketplaceListing>, ValidationReport) {
     let mut errors = validate_against_schema(MARKETPLACE_LISTING_SCHEMA_JSON, value);
+    let mut warnings = Vec::new();
     let mut parsed: Option<MarketplaceListing> = None;
     let mut meta = HashMap::new();
 
@@ -366,6 +402,34 @@ pub fn validate_marketplace_listing_value(
                 if forbidden_hosts.iter().any(|h| repo_lower.starts_with(h)) {
                     errors.push(
                         "repository must point to a real public HTTPS repository".to_string(),
+                    );
+                }
+                const KNOWN_LICENSES: &[&str] = &[
+                    "MIT",
+                    "Apache-2.0",
+                    "BSD-2-Clause",
+                    "BSD-3-Clause",
+                    "ISC",
+                    "MPL-2.0",
+                    "LGPL-3.0",
+                    "LGPL-3.0-only",
+                    "GPL-3.0",
+                    "GPL-3.0-only",
+                    "AGPL-3.0",
+                    "AGPL-3.0-only",
+                    "Proprietary",
+                ];
+                if !KNOWN_LICENSES.contains(&listing.license.as_str()) {
+                    warnings.push(format!(
+                        "license '{}' is not in the standard SPDX allowlist; verify license compatibility before publishing.",
+                        listing.license
+                    ));
+                }
+                if listing.plugin_type == PluginType::Compliance
+                    && listing.framework.as_deref().unwrap_or("").trim().is_empty()
+                {
+                    errors.push(
+                        "framework is required for compliance marketplace listings".to_string(),
                     );
                 }
                 if listing.plugin_type == PluginType::Platform
@@ -463,7 +527,7 @@ pub fn validate_marketplace_listing_value(
     let report = ValidationReport {
         valid: errors.is_empty(),
         errors,
-        warnings: Vec::new(),
+        warnings,
         metadata: meta,
     };
     (parsed, report)

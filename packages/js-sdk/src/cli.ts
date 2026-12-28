@@ -202,7 +202,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "mfa_enabled_for_admins"
-          op: "equals"
+          op: "eq"
           value: true
     citations:
       - source: "${escapedName} Privacy Framework"
@@ -404,7 +404,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "configured"
-          op: "equals"
+          op: "eq"
           value: true
     citations:
       - source: "${escapedName}"

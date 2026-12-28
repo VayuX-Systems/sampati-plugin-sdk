@@ -272,12 +272,46 @@ export function validateEvidenceObject(obj: unknown): ValidationReport {
   return validateEvidenceInternal(obj, "evidence.json");
 }
 
+const ALLOWED_RULE_OPS = new Set([
+  "eq",
+  "neq",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "in",
+  "not_in",
+  "contains",
+  "not_contains",
+  "regex",
+  "exists",
+  "not_exists",
+]);
+
 function validateControlInternal(obj: unknown, file: string, fieldPrefix = ""): ValidationReport {
   const valid = controlValidator(obj);
   const errors =
     !valid && controlValidator.errors
       ? formatSchemaErrors(controlValidator.errors, file, fieldPrefix)
       : [];
+  if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+    const rule = (obj as { rule?: { all_of?: unknown[]; any_of?: unknown[]; none_of?: unknown[] } }).rule;
+    if (rule && typeof rule === "object") {
+      for (const bucket of ["all_of", "any_of", "none_of"] as const) {
+        const clauses = rule[bucket];
+        if (!Array.isArray(clauses)) continue;
+        for (const [cIdx, clause] of clauses.entries()) {
+          const op = (clause as { op?: unknown })?.op;
+          if (typeof op === "string" && !ALLOWED_RULE_OPS.has(op)) {
+            const field = joinField(fieldPrefix, `rule.${bucket}[${cIdx}].op`);
+            errors.push(
+              `${file} [${field}]: unsupported operator '${op}'. Allowed: ${[...ALLOWED_RULE_OPS].join(", ")}.`,
+            );
+          }
+        }
+      }
+    }
+  }
   return { valid: errors.length === 0, errors, warnings: [], metadata: {} };
 }
 
@@ -330,6 +364,28 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   errors.push(...mReport.errors);
   Object.assign(metadata, mReport.metadata);
 
+  if (manifestObj?.entrypoint && typeof manifestObj.entrypoint === "string") {
+    const ep = manifestObj.entrypoint.replace(/\\/g, "/");
+    if (ep.startsWith("/") || /^[a-zA-Z]:/.test(ep) || ep.split("/").includes("..")) {
+      errors.push(
+        `manifest.yaml [entrypoint]: '${manifestObj.entrypoint}' must be a relative path inside the plugin directory (no leading slash or '..').`,
+      );
+    } else {
+      const epPath = resolve(pluginDir, ep);
+      if (!existsSync(epPath)) {
+        if (manifestObj.runtime === "node" && ep.startsWith("dist/")) {
+          warnings.push(
+            `manifest.yaml [entrypoint]: '${ep}' not found yet (run build before packaging or running).`,
+          );
+        } else {
+          errors.push(
+            `manifest.yaml [entrypoint]: '${ep}' does not exist inside ${pluginDir}.`,
+          );
+        }
+      }
+    }
+  }
+
   if (manifestObj?.plugin_type === "compliance") {
     const controlsDir = join(pluginDir, "controls");
     if (!existsSync(controlsDir) || !statSync(controlsDir).isDirectory()) {
@@ -338,7 +394,10 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
       );
     } else {
       let controlCount = 0;
-      for (const name of readdirSync(controlsDir)) {
+      const seenControlIds = new Map<string, string>();
+      const manifestFramework =
+        typeof manifestObj.framework === "string" ? manifestObj.framework.trim() : "";
+      for (const name of readdirSync(controlsDir).sort()) {
         const ext = extname(name).toLowerCase();
         if (ext !== ".yaml" && ext !== ".yml") continue;
         const fullPath = join(controlsDir, name);
@@ -366,14 +425,42 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
           );
           continue;
         }
+        if (doc.controls.length === 0) {
+          errors.push(`${relFile} [controls]: must contain at least one control definition.`);
+          continue;
+        }
         for (const [idx, item] of doc.controls.entries()) {
           const cReport = validateControlInternal(item, relFile, `controls[${idx}]`);
           errors.push(...cReport.errors);
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            const ctrl = item as { control_id?: unknown; framework?: unknown };
+            if (typeof ctrl.control_id === "string" && ctrl.control_id.trim()) {
+              const cid = ctrl.control_id.trim();
+              const prev = seenControlIds.get(cid);
+              if (prev) {
+                errors.push(
+                  `${relFile} [controls[${idx}].control_id]: duplicate control_id '${cid}' (already defined in ${prev}).`,
+                );
+              } else {
+                seenControlIds.set(cid, relFile);
+              }
+            }
+            if (
+              manifestFramework &&
+              typeof ctrl.framework === "string" &&
+              ctrl.framework.trim() &&
+              ctrl.framework.trim() !== manifestFramework
+            ) {
+              errors.push(
+                `${relFile} [controls[${idx}].framework]: '${ctrl.framework}' does not match manifest.yaml framework '${manifestFramework}'.`,
+              );
+            }
+          }
           controlCount += 1;
         }
       }
       if (controlCount === 0) {
-        warnings.push("controls/: no controls found in *.yaml files");
+        errors.push("controls/: no controls found in *.yaml files");
       }
       metadata.control_count = controlCount;
     }
@@ -401,7 +488,23 @@ const KNOWN_LICENSES = new Set([
 const SPOOF_REVIEWER_RE = /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a)$/i;
 const PLACEHOLDER_DESC_RE = /^(replace with|todo|tbd|example plugin)/i;
 
-function validateMarketplaceListingInternal(obj: unknown, file: string): ValidationReport {
+function loadMaintainerAllowlist(marketplaceRoot: string): Set<string> | null {
+  const path = join(marketplaceRoot, "maintainers.json");
+  if (!existsSync(path)) return null;
+  const parsed = JSON.parse(readFileSync(path, "utf8")) as { maintainers?: unknown };
+  if (!Array.isArray(parsed.maintainers)) return null;
+  return new Set(
+    parsed.maintainers
+      .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
+      .map((m) => m.trim().toLowerCase()),
+  );
+}
+
+function validateMarketplaceListingInternal(
+  obj: unknown,
+  file: string,
+  maintainers: Set<string> | null = null,
+): ValidationReport {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
     return {
       valid: false,
@@ -481,6 +584,10 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
           errors.push(
             `${file} [${verPath}.verification.reviewed_by]: self-claimed verification ('${reviewer}') is rejected. Hint: only independent maintainers may mark a release verified.`,
           );
+        } else if (maintainers && !maintainers.has(reviewer.toLowerCase())) {
+          errors.push(
+            `${file} [${verPath}.verification.reviewed_by]: '${reviewer}' is not listed in marketplace/maintainers.json. Hint: only listed maintainers may mark a release verified.`,
+          );
         } else if (listing.plugin_type === "compliance" && !ver.verification.notes) {
           errors.push(
             `${file} [${verPath}.verification.notes]: verified compliance packs must document legal-review scope and citations in 'notes'.`,
@@ -516,6 +623,7 @@ export function validateMarketplaceListing(obj: unknown): ValidationReport {
 
 export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegistry {
   const pluginsDir = join(marketplaceRoot, "plugins");
+  const maintainers = loadMaintainerAllowlist(marketplaceRoot);
   const listings: MarketplaceListing[] = [];
 
   if (existsSync(pluginsDir) && statSync(pluginsDir).isDirectory()) {
@@ -524,7 +632,7 @@ export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegis
       if (!existsSync(listingPath)) continue;
       const relListing = `plugins/${dirName}/listing.json`;
       const listing = JSON.parse(readFileSync(listingPath, "utf8")) as MarketplaceListing;
-      const report = validateMarketplaceListingInternal(listing, relListing);
+      const report = validateMarketplaceListingInternal(listing, relListing, maintainers);
       if (!report.valid) {
         throw new Error(`Invalid listing in ${listingPath}: ${report.errors.join("; ")}`);
       }
@@ -744,6 +852,12 @@ export function validateMarketplaceDirectory(
   const warnings: string[] = [];
   const pluginsDir = join(marketplaceRoot, "plugins");
   const registryPath = join(marketplaceRoot, "registry.json");
+  let maintainers: Set<string> | null = null;
+  try {
+    maintainers = loadMaintainerAllowlist(marketplaceRoot);
+  } catch (err) {
+    errors.push(formatJsonError("maintainers.json", err));
+  }
 
   let listingCount = 0;
   let verifiedPluginCount = 0;
@@ -778,7 +892,7 @@ export function validateMarketplaceDirectory(
         continue;
       }
 
-      const rep = validateMarketplaceListingInternal(obj, relListing);
+      const rep = validateMarketplaceListingInternal(obj, relListing, maintainers);
       warnings.push(...rep.warnings.map((w) => `${dirName}: ${w}`));
       if (!rep.valid) {
         errors.push(...rep.errors);

@@ -15,7 +15,7 @@ controls:
       quantifier: "all"
       all_of:
         - field: "mfa_enabled"
-          op: "equals"
+          op: "eq"
           value: true
     citations:
       - source: "Example Compliance Framework"
@@ -39,7 +39,7 @@ controls:
       quantifier: "all"
       all_of:
         - field: "encryption_at_rest"
-          op: "equals"
+          op: "eq"
           value: true
     citations:
       - source: "Example Compliance Framework"

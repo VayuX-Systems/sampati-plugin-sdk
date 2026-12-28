@@ -208,7 +208,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "mfa_enabled"
-          op: "equals"
+          op: "eq"
           value: true
     remediation: "Enable MFA."
 "#,
