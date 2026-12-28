@@ -10,14 +10,14 @@ We keep plugin submission **fast and friction-free** so community developers don
 
 ```bash
 # 1. Scaffold your plugin
-npx sampati-sdk init platform "My Platform"
-# or: npx sampati-sdk init compliance "My Framework"
+npx @sampati/sdk init platform "My Platform"
+# or: npx @sampati/sdk init compliance "My Framework"
 
 # 2. Build (TypeScript / Rust / YAML) and run local security + schema audit
 cd sampati-plugin-my-platform
 npm run build
-npx sampati-sdk validate .
-npx sampati-sdk marketplace audit .
+npx @sampati/sdk validate .
+npx @sampati/sdk marketplace audit .
 ```
 
 `marketplace audit` checks your plugin locally before you submit — catching missing schema fields, accidental secrets, `postinstall`/`preinstall` scripts, `eval()`, `child_process`, or unredacted environment reads.
@@ -35,7 +35,7 @@ git add -A && git commit -m "chore: release v0.1.0" && git push origin main
 Run `marketplace submit` from your plugin directory pointing at your fork/checkout of `sampati-sdk`:
 
 ```bash
-npx sampati-sdk marketplace submit . \
+npx @sampati/sdk marketplace submit . \
   --repo https://github.com/YOUR_ORG/sampati-plugin-my-platform \
   --out /path/to/sampati-sdk/marketplace
 ```
@@ -60,8 +60,8 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 
 ### Fast Verification Workflow
 
-1. **Manual CI / Local Validation Gate (`.github/workflows/marketplace-verify.yml`):**
-   - Trigger **Marketplace Verification** manually from GitHub Actions (`Run workflow`, or run locally with `node packages/js-sdk/dist/cli.js marketplace validate --strict`) to verify schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length. (Workflows are kept strictly manual so pushes/deployments never auto-trigger CI.)
+1. **Automated CI & Local Validation Gate (`.github/workflows/ci.yml`, `.github/workflows/marketplace-verify.yml`):**
+   - Pull requests and pushes to `Development` automatically run `ci.yml` (including strict marketplace validation), and **Marketplace Verification** can also be run manually (`Run workflow`, or locally with `node packages/js-sdk/dist/cli.js marketplace validate --strict`) to verify schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length.
 2. **Pull PR & Audit Locally (Never Trust Bare PR Metadata):**
 
    ```bash
@@ -102,4 +102,4 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 
 ### Emergency Revocation (`status: "revoked"`)
 
-If an issue is discovered after acceptance, mark that version `"revoked"` (and reset `latest_verified_version` if needed), run `marketplace build`, and push to `main`. Sampati CE refuses installation of revoked versions and immediately shows a red warning alert on instances already running that `(plugin_id, version)`.
+If an issue is discovered after acceptance, mark that version `"revoked"` (and reset `latest_verified_version` if needed), run `marketplace build`, and open an expedited PR into `Development` (then promote to `main`) so CI/DCO validates the revocation. Sampati CE refuses installation of revoked versions and immediately shows a red warning alert on instances already running that `(plugin_id, version)`.

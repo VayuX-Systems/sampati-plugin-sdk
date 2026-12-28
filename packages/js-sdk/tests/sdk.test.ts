@@ -330,6 +330,10 @@ test("sampati-sdk CLI init, validate, and marketplace commands enforce commit-SH
 
   const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-mkt-"));
   try {
+    writeFileSync(
+      join(tmp, "maintainers.json"),
+      JSON.stringify({ schema_version: "1.0.0", maintainers: ["maintainer-team"] }),
+    );
     execFileSync("node", [
       cliJs,
       "marketplace",
@@ -744,11 +748,19 @@ test("marketplace listing validation skips dependent checks on invalid listings"
 
     const arrayRegDir = join(tmp, "array-registry");
     mkdirSync(arrayRegDir, { recursive: true });
+    writeFileSync(
+      join(arrayRegDir, "maintainers.json"),
+      JSON.stringify({ schema_version: "1.0.0", maintainers: ["test-maintainer"] }),
+    );
     writeFileSync(join(arrayRegDir, "registry.json"), "[]\n");
     assert.equal(validateMarketplaceDirectory(arrayRegDir).valid, true);
 
     const nullRegDir = join(tmp, "null-registry");
     mkdirSync(nullRegDir, { recursive: true });
+    writeFileSync(
+      join(nullRegDir, "maintainers.json"),
+      JSON.stringify({ schema_version: "1.0.0", maintainers: ["test-maintainer"] }),
+    );
     writeFileSync(join(nullRegDir, "registry.json"), "null\n");
     assert.equal(validateMarketplaceDirectory(nullRegDir).valid, false);
     const nullRegReport = validateMarketplaceDirectory(nullRegDir, { strictRegistryParity: true });

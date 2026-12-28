@@ -26,7 +26,7 @@ This guide covers building, validating, testing, installing, running, and cleanl
 
 ### Supported Deterministic Rule Operators (YAML)
 
-`equals`, `not_equals`, `in`, `not_in`, `exists`, `gt`, `gte`, `lt`, `lte`, `regex`, `contains`, `len_gte`, `len_lte` — composed under `all_of`, `any_of`, `none_of`, with `quantifier: all | any`.
+`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `not_in`, `contains`, `not_contains`, `regex`, `exists`, `not_exists` — composed under `all_of`, `any_of`, `none_of`, with `quantifier: all | any`.
 
 **Non-negotiable evaluator invariant:** Missing, stale (`collected_at` older than `max_evidence_age_hours`), `partial`, or `error` evidence **always** evaluates to `unknown` — never `pass`.
 
@@ -61,4 +61,4 @@ Copy or mount your built plugin directory (containing `manifest.yaml`, `dist/` o
 
 ## Security Policy
 
-Platform plugins and custom compliance check executables run as isolated child processes (`env_clear()`, timeout enforced, zero access to core database or encryption keys). Even with process isolation, review third-party plugin code carefully until cryptographic plugin signing and container sandboxing ship.
+Platform plugins and custom compliance check executables run as child processes (`env_clear()`, timeout enforced, stdin/stdout JSON). Sampati CE does **not** enforce an OS-level sandbox yet — plugins run with the host backend's OS user privileges, so review third-party plugin code carefully before installing.

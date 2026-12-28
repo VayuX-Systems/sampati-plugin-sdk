@@ -2,7 +2,7 @@
 
 ## Permission Model
 
-Plugins run as isolated subprocesses (`env_clear()`, stdin/stdout JSON, timeout enforced). Permissions declare:
+Plugins run as subprocesses (`env_clear()`, stdin/stdout JSON, timeout enforced) with the host backend's OS user privileges (no OS-level sandbox yet). Permissions declare:
 - **Credentials / API scopes** (strictly `read_only: true` in v1)
 - **Outbound network allowlist** (`allowed_hosts`, optional backwards-compatible field)
 - **Install-time consent**: Sampati CE renders declared scopes and hosts before enabling a plugin, and requires re-consent whenever an update adds permissions (see `diffPermissions` in `packages/js-sdk/src/updates.ts`).

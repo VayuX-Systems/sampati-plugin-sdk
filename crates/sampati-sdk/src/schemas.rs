@@ -115,6 +115,8 @@ pub struct PluginManifest {
     #[serde(default)]
     pub permissions: Vec<PermissionDecl>,
     #[serde(default)]
+    pub allowed_hosts: Vec<String>,
+    #[serde(default)]
     pub provides_evidence_types: Vec<String>,
     #[serde(default)]
     pub requires_evidence_types: Vec<String>,

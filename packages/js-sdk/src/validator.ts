@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
@@ -272,12 +272,46 @@ export function validateEvidenceObject(obj: unknown): ValidationReport {
   return validateEvidenceInternal(obj, "evidence.json");
 }
 
+const ALLOWED_RULE_OPS = new Set([
+  "eq",
+  "neq",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "in",
+  "not_in",
+  "contains",
+  "not_contains",
+  "regex",
+  "exists",
+  "not_exists",
+]);
+
 function validateControlInternal(obj: unknown, file: string, fieldPrefix = ""): ValidationReport {
   const valid = controlValidator(obj);
   const errors =
     !valid && controlValidator.errors
       ? formatSchemaErrors(controlValidator.errors, file, fieldPrefix)
       : [];
+  if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+    const rule = (obj as { rule?: { all_of?: unknown[]; any_of?: unknown[]; none_of?: unknown[] } }).rule;
+    if (rule && typeof rule === "object") {
+      for (const bucket of ["all_of", "any_of", "none_of"] as const) {
+        const clauses = rule[bucket];
+        if (!Array.isArray(clauses)) continue;
+        for (const [cIdx, clause] of clauses.entries()) {
+          const op = (clause as { op?: unknown })?.op;
+          if (typeof op === "string" && !ALLOWED_RULE_OPS.has(op)) {
+            const field = joinField(fieldPrefix, `rule.${bucket}[${cIdx}].op`);
+            errors.push(
+              `${file} [${field}]: unsupported operator '${op}'. Allowed: ${[...ALLOWED_RULE_OPS].join(", ")}.`,
+            );
+          }
+        }
+      }
+    }
+  }
   return { valid: errors.length === 0, errors, warnings: [], metadata: {} };
 }
 
@@ -330,6 +364,28 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   errors.push(...mReport.errors);
   Object.assign(metadata, mReport.metadata);
 
+  if (manifestObj?.entrypoint && typeof manifestObj.entrypoint === "string") {
+    const ep = manifestObj.entrypoint.replace(/\\/g, "/");
+    if (ep.startsWith("/") || /^[a-zA-Z]:/.test(ep) || ep.split("/").includes("..")) {
+      errors.push(
+        `manifest.yaml [entrypoint]: '${manifestObj.entrypoint}' must be a relative path inside the plugin directory (no leading slash or '..').`,
+      );
+    } else {
+      const epPath = resolve(pluginDir, ep);
+      if (!existsSync(epPath)) {
+        if (manifestObj.runtime === "node" && ep.startsWith("dist/")) {
+          warnings.push(
+            `manifest.yaml [entrypoint]: '${ep}' not found yet (run build before packaging or running).`,
+          );
+        } else {
+          errors.push(
+            `manifest.yaml [entrypoint]: '${ep}' does not exist inside ${pluginDir}.`,
+          );
+        }
+      }
+    }
+  }
+
   if (manifestObj?.plugin_type === "compliance") {
     const controlsDir = join(pluginDir, "controls");
     if (!existsSync(controlsDir) || !statSync(controlsDir).isDirectory()) {
@@ -338,7 +394,10 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
       );
     } else {
       let controlCount = 0;
-      for (const name of readdirSync(controlsDir)) {
+      const seenControlIds = new Map<string, string>();
+      const manifestFramework =
+        typeof manifestObj.framework === "string" ? manifestObj.framework.trim() : "";
+      for (const name of readdirSync(controlsDir).sort()) {
         const ext = extname(name).toLowerCase();
         if (ext !== ".yaml" && ext !== ".yml") continue;
         const fullPath = join(controlsDir, name);
@@ -366,14 +425,42 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
           );
           continue;
         }
+        if (doc.controls.length === 0) {
+          errors.push(`${relFile} [controls]: must contain at least one control definition.`);
+          continue;
+        }
         for (const [idx, item] of doc.controls.entries()) {
           const cReport = validateControlInternal(item, relFile, `controls[${idx}]`);
           errors.push(...cReport.errors);
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            const ctrl = item as { control_id?: unknown; framework?: unknown };
+            if (typeof ctrl.control_id === "string" && ctrl.control_id.trim()) {
+              const cid = ctrl.control_id.trim();
+              const prev = seenControlIds.get(cid);
+              if (prev) {
+                errors.push(
+                  `${relFile} [controls[${idx}].control_id]: duplicate control_id '${cid}' (already defined in ${prev}).`,
+                );
+              } else {
+                seenControlIds.set(cid, relFile);
+              }
+            }
+            if (
+              manifestFramework &&
+              typeof ctrl.framework === "string" &&
+              ctrl.framework.trim() &&
+              ctrl.framework.trim() !== manifestFramework
+            ) {
+              errors.push(
+                `${relFile} [controls[${idx}].framework]: '${ctrl.framework}' does not match manifest.yaml framework '${manifestFramework}'.`,
+              );
+            }
+          }
           controlCount += 1;
         }
       }
       if (controlCount === 0) {
-        warnings.push("controls/: no controls found in *.yaml files");
+        errors.push("controls/: no controls found in *.yaml files");
       }
       metadata.control_count = controlCount;
     }
@@ -382,7 +469,8 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-const FORBIDDEN_HOST_RE = /^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|example\.com|example\.org)/i;
+const FORBIDDEN_HOST_RE =
+  /^https?:\/\/([^/]*@|(localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|\[::1\]|example\.com|example\.org)(:|\/|$))/i;
 const KNOWN_LICENSES = new Set([
   "MIT",
   "Apache-2.0",
@@ -401,7 +489,29 @@ const KNOWN_LICENSES = new Set([
 const SPOOF_REVIEWER_RE = /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a)$/i;
 const PLACEHOLDER_DESC_RE = /^(replace with|todo|tbd|example plugin)/i;
 
-function validateMarketplaceListingInternal(obj: unknown, file: string): ValidationReport {
+function loadMaintainerAllowlist(marketplaceRoot: string): Set<string> {
+  const path = join(marketplaceRoot, "maintainers.json");
+  if (!existsSync(path)) {
+    throw new Error(
+      `maintainers.json: missing required maintainer allowlist in ${marketplaceRoot}.`,
+    );
+  }
+  const parsed = JSON.parse(readFileSync(path, "utf8")) as { maintainers?: unknown };
+  if (!Array.isArray(parsed.maintainers) || parsed.maintainers.length === 0) {
+    throw new Error("maintainers.json: 'maintainers' must be a non-empty array of names.");
+  }
+  return new Set(
+    parsed.maintainers
+      .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
+      .map((m) => m.trim().toLowerCase()),
+  );
+}
+
+function validateMarketplaceListingInternal(
+  obj: unknown,
+  file: string,
+  maintainers: Set<string> | null = null,
+): ValidationReport {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
     return {
       valid: false,
@@ -421,9 +531,9 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
   const metadata: Record<string, unknown> = {};
   if (valid) {
     const listing = obj as MarketplaceListing;
-    if (FORBIDDEN_HOST_RE.test(listing.repository)) {
+    if (!listing.repository.startsWith("https://") || FORBIDDEN_HOST_RE.test(listing.repository)) {
       errors.push(
-        `${file} [repository]: must point to a real public HTTPS repository. Hint: replace localhost/example URLs with your GitHub repo URL.`,
+        `${file} [repository]: must point to a real public HTTPS repository (no userinfo, loopback, or private IPs). Hint: replace localhost/example URLs with your GitHub repo URL.`,
       );
     }
     if (!KNOWN_LICENSES.has(listing.license)) {
@@ -460,20 +570,30 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
         );
       }
       seenVersions.add(ver.version);
-      if (FORBIDDEN_HOST_RE.test(ver.archive_url)) {
+      if (!ver.archive_url.startsWith("https://") || FORBIDDEN_HOST_RE.test(ver.archive_url)) {
         errors.push(
-          `${file} [${verPath}.archive_url]: uses a placeholder host. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
+          `${file} [${verPath}.archive_url]: must be a public HTTPS URL without userinfo or private/loopback hosts. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
         );
       }
       if (ver.verification.status === "verified") {
         const reviewer = String(ver.verification.reviewed_by ?? "").trim();
-        if (!reviewer || !ver.verification.reviewed_at) {
+        const reviewedAt = String(ver.verification.reviewed_at ?? "").trim();
+        const reviewedAtMs = Date.parse(reviewedAt);
+        if (!reviewer || !reviewedAt) {
           errors.push(
             `${file} [${verPath}.verification]: verified status requires 'reviewed_by' and 'reviewed_at'. Hint: fill both fields or set status to 'pending'.`,
+          );
+        } else if (Number.isNaN(reviewedAtMs) || reviewedAtMs > Date.now() + 5 * 60 * 1000) {
+          errors.push(
+            `${file} [${verPath}.verification.reviewed_at]: '${reviewedAt}' must be a valid past/present ISO-8601 timestamp (future timestamps rejected).`,
           );
         } else if (SPOOF_REVIEWER_RE.test(reviewer) || reviewer.toLowerCase() === listing.author.name.trim().toLowerCase()) {
           errors.push(
             `${file} [${verPath}.verification.reviewed_by]: self-claimed verification ('${reviewer}') is rejected. Hint: only independent maintainers may mark a release verified.`,
+          );
+        } else if (maintainers && !maintainers.has(reviewer.toLowerCase())) {
+          errors.push(
+            `${file} [${verPath}.verification.reviewed_by]: '${reviewer}' is not listed in marketplace/maintainers.json. Hint: only listed maintainers may mark a release verified.`,
           );
         } else if (listing.plugin_type === "compliance" && !ver.verification.notes) {
           errors.push(
@@ -504,12 +624,24 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-export function validateMarketplaceListing(obj: unknown): ValidationReport {
-  return validateMarketplaceListingInternal(obj, "listing.json");
+const DEFAULT_MARKETPLACE_ROOT = resolve(HERE, "../../../marketplace");
+
+export function validateMarketplaceListing(
+  obj: unknown,
+  options: { maintainers?: string[] } = {},
+): ValidationReport {
+  let maintainers: Set<string> | null = null;
+  if (options.maintainers) {
+    maintainers = new Set(options.maintainers.map((m) => m.trim().toLowerCase()).filter(Boolean));
+  } else if (existsSync(join(DEFAULT_MARKETPLACE_ROOT, "maintainers.json"))) {
+    maintainers = loadMaintainerAllowlist(DEFAULT_MARKETPLACE_ROOT);
+  }
+  return validateMarketplaceListingInternal(obj, "listing.json", maintainers);
 }
 
 export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegistry {
   const pluginsDir = join(marketplaceRoot, "plugins");
+  const maintainers = loadMaintainerAllowlist(marketplaceRoot);
   const listings: MarketplaceListing[] = [];
 
   if (existsSync(pluginsDir) && statSync(pluginsDir).isDirectory()) {
@@ -518,7 +650,7 @@ export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegis
       if (!existsSync(listingPath)) continue;
       const relListing = `plugins/${dirName}/listing.json`;
       const listing = JSON.parse(readFileSync(listingPath, "utf8")) as MarketplaceListing;
-      const report = validateMarketplaceListingInternal(listing, relListing);
+      const report = validateMarketplaceListingInternal(listing, relListing, maintainers);
       if (!report.valid) {
         throw new Error(`Invalid listing in ${listingPath}: ${report.errors.join("; ")}`);
       }
@@ -567,15 +699,21 @@ const SUSPICIOUS_PATTERNS: Array<{
 }> = [
   {
     severity: "high",
-    re: /\b(eval|new\s+Function)\s*\(/,
+    re: /\b(eval|new\s+Function)\s*\(|import\s*\(/,
     message:
-      "Dynamic code execution (`eval` / `new Function`) detected. Hint: replace dynamic evaluation with static code.",
+      "Dynamic code execution (`eval` / `new Function` / dynamic `import()`) detected. Hint: replace dynamic evaluation with static code.",
   },
   {
     severity: "high",
-    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|subprocess\.run|subprocess\.Popen|os\.system)\b/,
+    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|spawn|exec|subprocess\.run|subprocess\.Popen|os\.system)\s*\(/,
     message:
       "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs.",
+  },
+  {
+    severity: "high",
+    re: /~\/\.ssh|\/\.ssh\/|id_rsa|id_ed25519/,
+    message:
+      "Reference to SSH key path detected. Hint: plugins must never access user SSH credentials.",
   },
   {
     severity: "high",
@@ -671,13 +809,33 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
     }
   }
 
+  const rootReal = existsSync(pluginDir) ? realpathSync(pluginDir) : resolve(pluginDir);
   const scanDir = (dir: string, relBase = ""): void => {
     for (const name of readdirSync(dir)) {
       if (name === "node_modules" || name === ".git") continue;
       const full = join(dir, name);
       const rel = relBase ? `${relBase}/${name}` : name;
-      const st = statSync(full);
-      if (st.isDirectory()) {
+      const lst = lstatSync(full);
+      if (lst.isSymbolicLink()) {
+        try {
+          const targetReal = realpathSync(full);
+          if (!targetReal.startsWith(rootReal + "/") && targetReal !== rootReal) {
+            findings.push({
+              severity: "high",
+              file: rel,
+              message: `${rel}: symlink escapes plugin directory (${targetReal}). Hint: remove external symlinks before publishing.`,
+            });
+          }
+        } catch {
+          findings.push({
+            severity: "high",
+            file: rel,
+            message: `${rel}: broken symlink detected inside plugin directory.`,
+          });
+        }
+        continue;
+      }
+      if (lst.isDirectory()) {
         scanDir(full, rel);
         continue;
       }
@@ -701,11 +859,11 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
       if (![".js", ".mjs", ".cjs", ".ts", ".rs", ".py", ".sh"].includes(ext)) {
         continue;
       }
-      if (st.size > 512 * 1024) {
+      if (lst.size > 512 * 1024) {
         findings.push({
-          severity: "medium",
+          severity: "high",
           file: rel,
-          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(st.size / 1024)} KB) and requires manual review.`,
+          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(lst.size / 1024)} KB) and fails automated audit pending manual review.`,
         });
         continue;
       }
@@ -738,6 +896,14 @@ export function validateMarketplaceDirectory(
   const warnings: string[] = [];
   const pluginsDir = join(marketplaceRoot, "plugins");
   const registryPath = join(marketplaceRoot, "registry.json");
+  let maintainers: Set<string> = new Set();
+  try {
+    maintainers = loadMaintainerAllowlist(marketplaceRoot);
+  } catch (err) {
+    errors.push(
+      err instanceof Error ? err.message : formatJsonError("maintainers.json", err),
+    );
+  }
 
   let listingCount = 0;
   let verifiedPluginCount = 0;
@@ -772,7 +938,7 @@ export function validateMarketplaceDirectory(
         continue;
       }
 
-      const rep = validateMarketplaceListingInternal(obj, relListing);
+      const rep = validateMarketplaceListingInternal(obj, relListing, maintainers);
       warnings.push(...rep.warnings.map((w) => `${dirName}: ${w}`));
       if (!rep.valid) {
         errors.push(...rep.errors);

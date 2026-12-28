@@ -15,10 +15,10 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 
 ---
 
-## Why Rust + JavaScript/TypeScript & Isolated Subprocesses?
+## Why Rust + JavaScript/TypeScript & Subprocess Protocol?
 
 - **Community-friendly authoring (`@sampati/sdk` in JS/TS & `sampati-sdk` in Rust):** Cloud and SaaS SDKs (AWS, GitHub, Google Workspace, Zoho) are first-class in Node.js/TypeScript and Rust, while compliance rules stay human-readable YAML.
-- **Process isolation by design:** Plugins execute as isolated child processes communicating over the frozen [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json) stdin/stdout JSON contract — plugins never share memory, database access, or encryption keys with the core engine.
+- **Subprocess protocol boundary:** Plugins execute as child processes with scrubbed env (`env_clear()`) communicating over the frozen [`plugin-protocol.v1.schema.json`](schemas/plugin-protocol.v1.schema.json) stdin/stdout JSON contract. Note: Sampati CE does **not** enforce an OS-level sandbox yet — plugins run with the host backend's OS user privileges, so install only trusted/reviewed code.
 - **MIT License:** Anyone — including commercial vendors and internal engineering teams — can write, distribute, or keep proprietary plugins built on this SDK without copyleft reaching into plugin packages.
 
 ---
@@ -46,6 +46,8 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 ---
 
 ## Quickstart
+
+**Prerequisites:** Node.js **≥ 22** (for JS/TS SDK & tests) and stable Rust (for `sampati-sdk` crate).
 
 ```bash
 # Install npm workspace & build JS/TS SDK + validate Marketplace

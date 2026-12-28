@@ -112,7 +112,42 @@ pub fn validate_control_value(value: &Value) -> (Option<ControlDefinition>, Vali
     let mut parsed = None;
     if errors.is_empty() {
         match serde_json::from_value::<ControlDefinition>(value.clone()) {
-            Ok(ctrl) => parsed = Some(ctrl),
+            Ok(ctrl) => {
+                const ALLOWED_OPS: &[&str] = &[
+                    "eq",
+                    "neq",
+                    "gt",
+                    "gte",
+                    "lt",
+                    "lte",
+                    "in",
+                    "not_in",
+                    "contains",
+                    "not_contains",
+                    "regex",
+                    "exists",
+                    "not_exists",
+                ];
+                for (bucket, clauses) in [
+                    ("all_of", &ctrl.rule.all_of),
+                    ("any_of", &ctrl.rule.any_of),
+                    ("none_of", &ctrl.rule.none_of),
+                ] {
+                    for (idx, clause) in clauses.iter().enumerate() {
+                        if !ALLOWED_OPS.contains(&clause.op.as_str()) {
+                            errors.push(format!(
+                                "Control '{}' rule.{bucket}[{idx}].op '{}' is unsupported; allowed: {}",
+                                ctrl.control_id,
+                                clause.op,
+                                ALLOWED_OPS.join(", ")
+                            ));
+                        }
+                    }
+                }
+                if errors.is_empty() {
+                    parsed = Some(ctrl);
+                }
+            }
             Err(e) => errors.push(format!("Control deserialization error: {e}")),
         }
     }
@@ -333,10 +368,69 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
     }
 }
 
+fn is_forbidden_marketplace_url(raw: &str) -> bool {
+    let Some(rest) = raw
+        .strip_prefix("https://")
+        .or_else(|| raw.strip_prefix("HTTPS://"))
+    else {
+        return true;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return true;
+    }
+    let host_raw = if let Some(inner) = authority.strip_prefix('[') {
+        inner.split(']').next().unwrap_or("")
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    let h = host_raw.to_ascii_lowercase();
+    if h.is_empty()
+        || h == "localhost"
+        || h == "example.com"
+        || h == "example.org"
+        || h == "0.0.0.0"
+        || h == "::1"
+    {
+        return true;
+    }
+    if let Ok(ip) = h.parse::<std::net::Ipv4Addr>() {
+        return ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified();
+    }
+    if let Ok(ip) = h.parse::<std::net::Ipv6Addr>() {
+        return ip.is_loopback() || ip.is_unspecified();
+    }
+    false
+}
+
+const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../../../marketplace/maintainers.json");
+
+fn parse_default_maintainers() -> HashSet<String> {
+    serde_json::from_str::<Value>(DEFAULT_MAINTAINERS_JSON)
+        .ok()
+        .and_then(|v| v.get("maintainers").and_then(Value::as_array).cloned())
+        .map(|arr| {
+            arr.into_iter()
+                .filter_map(|item| item.as_str().map(|s| s.trim().to_ascii_lowercase()))
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 pub fn validate_marketplace_listing_value(
     value: &Value,
 ) -> (Option<MarketplaceListing>, ValidationReport) {
+    let allowlist = parse_default_maintainers();
+    validate_marketplace_listing_value_with_maintainers(value, &allowlist)
+}
+
+pub fn validate_marketplace_listing_value_with_maintainers(
+    value: &Value,
+    maintainers: &HashSet<String>,
+) -> (Option<MarketplaceListing>, ValidationReport) {
     let mut errors = validate_against_schema(MARKETPLACE_LISTING_SCHEMA_JSON, value);
+    let mut warnings = Vec::new();
     let mut parsed: Option<MarketplaceListing> = None;
     let mut meta = HashMap::new();
 
@@ -355,17 +449,37 @@ pub fn validate_marketplace_listing_value(
                             .to_string(),
                     );
                 }
-                let forbidden_hosts = [
-                    "https://localhost",
-                    "https://127.0.0.1",
-                    "https://0.0.0.0",
-                    "https://example.com",
-                    "https://example.org",
-                ];
-                let repo_lower = listing.repository.to_ascii_lowercase();
-                if forbidden_hosts.iter().any(|h| repo_lower.starts_with(h)) {
+                if is_forbidden_marketplace_url(&listing.repository) {
                     errors.push(
-                        "repository must point to a real public HTTPS repository".to_string(),
+                        "repository must point to a real public HTTPS repository (no userinfo, loopback, or private IPs)".to_string(),
+                    );
+                }
+                const KNOWN_LICENSES: &[&str] = &[
+                    "MIT",
+                    "Apache-2.0",
+                    "BSD-2-Clause",
+                    "BSD-3-Clause",
+                    "ISC",
+                    "MPL-2.0",
+                    "LGPL-3.0",
+                    "LGPL-3.0-only",
+                    "GPL-3.0",
+                    "GPL-3.0-only",
+                    "AGPL-3.0",
+                    "AGPL-3.0-only",
+                    "Proprietary",
+                ];
+                if !KNOWN_LICENSES.contains(&listing.license.as_str()) {
+                    warnings.push(format!(
+                        "license '{}' is not in the standard SPDX allowlist; verify license compatibility before publishing.",
+                        listing.license
+                    ));
+                }
+                if listing.plugin_type == PluginType::Compliance
+                    && listing.framework.as_deref().unwrap_or("").trim().is_empty()
+                {
+                    errors.push(
+                        "framework is required for compliance marketplace listings".to_string(),
                     );
                 }
                 if listing.plugin_type == PluginType::Platform
@@ -394,10 +508,9 @@ pub fn validate_marketplace_listing_value(
                     if !seen.insert(entry.version.clone()) {
                         errors.push(format!("Duplicate version '{}'", entry.version));
                     }
-                    let arch_lower = entry.archive_url.to_ascii_lowercase();
-                    if forbidden_hosts.iter().any(|h| arch_lower.starts_with(h)) {
+                    if is_forbidden_marketplace_url(&entry.archive_url) {
                         errors.push(format!(
-                            "archive_url for '{}' uses a placeholder host",
+                            "archive_url for '{}' must be a public HTTPS URL without userinfo or private/loopback hosts",
                             entry.version
                         ));
                     }
@@ -414,11 +527,23 @@ pub fn validate_marketplace_listing_value(
                                 "Verified version '{}' requires reviewed_by and reviewed_at",
                                 entry.version
                             ));
+                        } else if entry.verification.reviewed_at.is_some_and(|dt| {
+                            dt > chrono::Utc::now() + chrono::Duration::minutes(5)
+                        }) {
+                            errors.push(format!(
+                                "reviewed_at for '{}' cannot be in the future",
+                                entry.version
+                            ));
                         } else if spoof_reviewers.contains(&reviewer_lower.as_str())
                             || reviewer_lower == listing.author.name.trim().to_ascii_lowercase()
                         {
                             errors.push(format!(
                                 "Self-claimed verification ('{reviewer}') is rejected for '{}'",
+                                entry.version
+                            ));
+                        } else if maintainers.is_empty() || !maintainers.contains(&reviewer_lower) {
+                            errors.push(format!(
+                                "Reviewer '{reviewer}' is not listed in marketplace/maintainers.json for '{}'",
                                 entry.version
                             ));
                         } else if listing.plugin_type == PluginType::Compliance
@@ -463,7 +588,7 @@ pub fn validate_marketplace_listing_value(
     let report = ValidationReport {
         valid: errors.is_empty(),
         errors,
-        warnings: Vec::new(),
+        warnings,
         metadata: meta,
     };
     (parsed, report)
