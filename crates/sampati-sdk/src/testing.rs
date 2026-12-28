@@ -343,18 +343,95 @@ pub fn validate_marketplace_listing_value(
     if errors.is_empty() {
         match serde_json::from_value::<MarketplaceListing>(value.clone()) {
             Ok(listing) => {
+                let desc_trim = listing.description.trim().to_ascii_lowercase();
+                if desc_trim.len() < 20
+                    || desc_trim.starts_with("replace with")
+                    || desc_trim.starts_with("todo")
+                    || desc_trim.starts_with("tbd")
+                    || desc_trim.starts_with("example plugin")
+                {
+                    errors.push(
+                        "description must be at least 20 characters and not placeholder text"
+                            .to_string(),
+                    );
+                }
+                let forbidden_hosts = [
+                    "https://localhost",
+                    "https://127.0.0.1",
+                    "https://0.0.0.0",
+                    "https://example.com",
+                    "https://example.org",
+                ];
+                let repo_lower = listing.repository.to_ascii_lowercase();
+                if forbidden_hosts.iter().any(|h| repo_lower.starts_with(h)) {
+                    errors.push(
+                        "repository must point to a real public HTTPS repository".to_string(),
+                    );
+                }
+                if listing.plugin_type == PluginType::Platform
+                    && listing.provides_evidence_types.is_empty()
+                {
+                    errors.push(
+                        "provides_evidence_types is required for platform marketplace listings"
+                            .to_string(),
+                    );
+                }
+                let spoof_reviewers = [
+                    "self",
+                    "author",
+                    "me",
+                    "owner",
+                    "publisher",
+                    "admin",
+                    "pending",
+                    "tbd",
+                    "none",
+                    "n/a",
+                ];
                 let mut seen = HashSet::new();
                 let mut verified = HashSet::new();
                 for entry in &listing.versions {
                     if !seen.insert(entry.version.clone()) {
                         errors.push(format!("Duplicate version '{}'", entry.version));
                     }
+                    let arch_lower = entry.archive_url.to_ascii_lowercase();
+                    if forbidden_hosts.iter().any(|h| arch_lower.starts_with(h)) {
+                        errors.push(format!(
+                            "archive_url for '{}' uses a placeholder host",
+                            entry.version
+                        ));
+                    }
                     if entry.verification.status == MarketplaceVerificationStatus::Verified {
-                        if entry.verification.reviewed_by.is_none()
-                            || entry.verification.reviewed_at.is_none()
-                        {
+                        let reviewer = entry
+                            .verification
+                            .reviewed_by
+                            .as_deref()
+                            .unwrap_or("")
+                            .trim();
+                        let reviewer_lower = reviewer.to_ascii_lowercase();
+                        if reviewer.is_empty() || entry.verification.reviewed_at.is_none() {
                             errors.push(format!(
                                 "Verified version '{}' requires reviewed_by and reviewed_at",
+                                entry.version
+                            ));
+                        } else if spoof_reviewers.contains(&reviewer_lower.as_str())
+                            || reviewer_lower == listing.author.name.trim().to_ascii_lowercase()
+                        {
+                            errors.push(format!(
+                                "Self-claimed verification ('{reviewer}') is rejected for '{}'",
+                                entry.version
+                            ));
+                        } else if listing.plugin_type == PluginType::Compliance
+                            && entry
+                                .verification
+                                .notes
+                                .as_deref()
+                                .unwrap_or("")
+                                .trim()
+                                .is_empty()
+                        {
+                            errors.push(format!(
+                                "Verified compliance pack '{}' must document legal-review scope in verification.notes",
                                 entry.version
                             ));
                         } else {

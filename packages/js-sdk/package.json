@@ -4,6 +4,12 @@
   "description": "MIT-licensed JavaScript/TypeScript SDK and CLI for building Sampati platform and compliance plugins.",
   "license": "MIT",
   "author": "VayuX Systems LLP <contact@vayuxsystems.com>",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VayuX-Systems/sampati-plugin-sdk.git"
+  },
+  "keywords": ["sampati", "compliance", "plugin-sdk", "dpdp", "iso27001"],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,6 +27,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"const fs=require('node:fs'); fs.chmodSync('dist/cli.js', 0o755); fs.cpSync('../../schemas','./schemas',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "npm run build && node --test tests/sdk.test.ts tests/sdk-v011.test.ts"
   },
