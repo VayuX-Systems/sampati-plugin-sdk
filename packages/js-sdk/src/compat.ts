@@ -61,8 +61,8 @@ const CE_TO_SDK_VERSION: Record<string, string> = {
   "0.1.1-beta": "0.1.1-beta",
 };
 
-export function resolveSdkVersionForCe(ceVersion: string): string {
-  return CE_TO_SDK_VERSION[ceVersion.trim()] ?? "0.1.1-beta";
+export function resolveSdkVersionForCe(ceVersion: string): string | null {
+  return CE_TO_SDK_VERSION[ceVersion.trim()] ?? null;
 }
 
 export function satisfiesSimpleRange(version: string, range: string): boolean {
@@ -106,8 +106,9 @@ export function checkPluginCompatibility(
   options: { targetCeVersion?: string; supportedSdkVersion?: string } = {},
 ): CompatReport {
   const targetCeVersion = options.targetCeVersion ?? "0.1.1-beta";
-  const supportedSdkVersion =
+  const resolvedSdk =
     options.supportedSdkVersion ?? resolveSdkVersionForCe(targetCeVersion);
+  const supportedSdkVersion = resolvedSdk ?? "unknown";
   const schemaVersion = manifest.schema_version ?? "1.0.0";
   const sdkRange = manifest.sdk_version ?? ">=0.1.0,<0.2.0";
 
@@ -122,10 +123,13 @@ export function checkPluginCompatibility(
     },
     {
       name: "sdk_version",
-      ok: satisfiesSimpleRange(supportedSdkVersion, sdkRange),
-      detail: satisfiesSimpleRange(supportedSdkVersion, sdkRange)
-        ? `SDK ${supportedSdkVersion} satisfies '${sdkRange}'.`
-        : `SDK ${supportedSdkVersion} does not satisfy '${sdkRange}'.`,
+      ok: resolvedSdk !== null && satisfiesSimpleRange(resolvedSdk, sdkRange),
+      detail:
+        resolvedSdk === null
+          ? `Unknown Sampati CE version '${targetCeVersion}'; pass --sdk-version explicitly or use a mapped CE version (${Object.keys(CE_TO_SDK_VERSION).join(", ")}).`
+          : satisfiesSimpleRange(resolvedSdk, sdkRange)
+            ? `SDK ${supportedSdkVersion} satisfies '${sdkRange}'.`
+            : `SDK ${supportedSdkVersion} does not satisfy '${sdkRange}'.`,
     },
     {
       name: "runtime",

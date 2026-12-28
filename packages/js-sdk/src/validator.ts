@@ -489,11 +489,17 @@ const KNOWN_LICENSES = new Set([
 const SPOOF_REVIEWER_RE = /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a)$/i;
 const PLACEHOLDER_DESC_RE = /^(replace with|todo|tbd|example plugin)/i;
 
-function loadMaintainerAllowlist(marketplaceRoot: string): Set<string> | null {
+function loadMaintainerAllowlist(marketplaceRoot: string): Set<string> {
   const path = join(marketplaceRoot, "maintainers.json");
-  if (!existsSync(path)) return null;
+  if (!existsSync(path)) {
+    throw new Error(
+      `maintainers.json: missing required maintainer allowlist in ${marketplaceRoot}.`,
+    );
+  }
   const parsed = JSON.parse(readFileSync(path, "utf8")) as { maintainers?: unknown };
-  if (!Array.isArray(parsed.maintainers)) return null;
+  if (!Array.isArray(parsed.maintainers) || parsed.maintainers.length === 0) {
+    throw new Error("maintainers.json: 'maintainers' must be a non-empty array of names.");
+  }
   return new Set(
     parsed.maintainers
       .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
@@ -879,11 +885,13 @@ export function validateMarketplaceDirectory(
   const warnings: string[] = [];
   const pluginsDir = join(marketplaceRoot, "plugins");
   const registryPath = join(marketplaceRoot, "registry.json");
-  let maintainers: Set<string> | null = null;
+  let maintainers: Set<string> = new Set();
   try {
     maintainers = loadMaintainerAllowlist(marketplaceRoot);
   } catch (err) {
-    errors.push(formatJsonError("maintainers.json", err));
+    errors.push(
+      err instanceof Error ? err.message : formatJsonError("maintainers.json", err),
+    );
   }
 
   let listingCount = 0;
