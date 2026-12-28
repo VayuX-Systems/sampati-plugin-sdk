@@ -2,8 +2,14 @@ name: DCO Sign-off Check
 
 on:
   push:
+    branches:
+      - Development
     tags:
       - "v*"
+  pull_request:
+    branches:
+      - Development
+      - main
   workflow_dispatch:
 
 permissions:
