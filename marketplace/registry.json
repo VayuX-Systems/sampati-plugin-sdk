@@ -1,11 +1,577 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-26T00:00:00Z",
+  "generated_at": "2026-12-28T12:00:00Z",
   "security_policy": {
     "requires_maintainer_review": false,
     "requires_commit_sha_pin": true,
     "requires_sha256_integrity": true,
     "update_policy": "Every version MUST pin an exact SemVer version, 40-char Git commit_sha, and SHA-256 digests. Unverified submissions display with a security warning until maintainer review; revoked versions are blocked and flagged automatically."
   },
-  "plugins": []
+  "plugins": [
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "aws.account",
+      "name": "Amazon Web Services (AWS)",
+      "description": "Official Sampati platform plugin for AWS \u2014 collects read-only IAM, S3, CloudTrail, and KMS encryption evidence using least-privilege SigV4 requests.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-aws",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-aws",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "sts:GetCallerIdentity",
+          "reason": "Verify credentials and identify the target AWS account.",
+          "read_only": true
+        },
+        {
+          "scope": "iam:GetAccountSummary",
+          "reason": "Check root account MFA status and IAM summary counts.",
+          "read_only": true
+        },
+        {
+          "scope": "iam:GetAccountPasswordPolicy",
+          "reason": "Inspect IAM password length, complexity, and rotation settings.",
+          "read_only": true
+        },
+        {
+          "scope": "iam:ListUsers",
+          "reason": "List IAM users to measure MFA and access key hygiene.",
+          "read_only": true
+        },
+        {
+          "scope": "iam:ListMFADevices",
+          "reason": "Check whether each IAM user has MFA enabled.",
+          "read_only": true
+        },
+        {
+          "scope": "iam:ListAccessKeys",
+          "reason": "Check age and status of IAM user access keys.",
+          "read_only": true
+        },
+        {
+          "scope": "s3:ListAllMyBuckets",
+          "reason": "Discover S3 buckets in the account.",
+          "read_only": true
+        },
+        {
+          "scope": "s3:GetEncryptionConfiguration",
+          "reason": "Check default server-side encryption configuration per bucket.",
+          "read_only": true
+        },
+        {
+          "scope": "s3:GetBucketPublicAccessBlock",
+          "reason": "Check public access block settings per bucket.",
+          "read_only": true
+        },
+        {
+          "scope": "s3:GetBucketVersioning",
+          "reason": "Check object versioning status per bucket.",
+          "read_only": true
+        },
+        {
+          "scope": "cloudtrail:DescribeTrails",
+          "reason": "Inspect CloudTrail multi-region and log file validation configuration.",
+          "read_only": true
+        },
+        {
+          "scope": "cloudtrail:GetTrailStatus",
+          "reason": "Verify CloudTrail logging is actively running.",
+          "read_only": true
+        },
+        {
+          "scope": "kms:ListKeys",
+          "reason": "List KMS keys to evaluate customer-managed key rotation.",
+          "read_only": true
+        },
+        {
+          "scope": "kms:DescribeKey",
+          "reason": "Identify customer-managed enabled KMS keys.",
+          "read_only": true
+        },
+        {
+          "scope": "kms:GetKeyRotationStatus",
+          "reason": "Check automatic key rotation status on customer-managed KMS keys.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "encryption_config",
+        "logging_config",
+        "log_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "242ae4a320c140457f69bf452f4da058d21df7d2",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
+          "artifact_sha256": "cad382272885a98a0fef99cd1b31f4da8291fbc6324fa11ab63ae1c0e2d5ecc0",
+          "manifest_sha256": "7a4e7db515bfebb3b7e3648df06388f047bf37a11da2f3adcb2d14651be294c9",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of Amazon Web Services (AWS) platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "github.org",
+      "name": "GitHub",
+      "description": "Official Sampati platform plugin for GitHub \u2014 collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-github",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-github",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "metadata:read",
+          "reason": "List organization repositories and default branch metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "administration:read",
+          "reason": "Read branch protection rules and automated security fix settings.",
+          "read_only": true
+        },
+        {
+          "scope": "vulnerability_alerts:read",
+          "reason": "Read open Dependabot vulnerability alert counts per repository.",
+          "read_only": true
+        },
+        {
+          "scope": "secret_scanning_alerts:read",
+          "reason": "Read open secret scanning alert counts per repository.",
+          "read_only": true
+        },
+        {
+          "scope": "members:read",
+          "reason": "Read organization two-factor authentication enforcement and member compliance.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "change_record",
+        "vulnerability_scan"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
+          "artifact_sha256": "213eaa389d8e141757797175632da286133ea927b2525442deaf41bd79be66aa",
+          "manifest_sha256": "86c3e37e9f709b8b6004059b66756159f478a5fee47b99670747635a3ed28d34",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of GitHub platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "google.workspace",
+      "name": "Google Workspace",
+      "description": "Official Sampati platform plugin for Google Workspace \u2014 collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "https://www.googleapis.com/auth/admin.directory.user.readonly",
+          "reason": "Inventory users, admin flags, 2SV enrollment/enforcement, and last login timestamps.",
+          "read_only": true
+        },
+        {
+          "scope": "https://www.googleapis.com/auth/admin.directory.group.readonly",
+          "reason": "Count directory groups for access control visibility.",
+          "read_only": true
+        },
+        {
+          "scope": "https://www.googleapis.com/auth/admin.reports.audit.readonly",
+          "reason": "Read admin and Drive external sharing audit event metadata.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "logging_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "95ec8f46d4d3281ee31d4c6617d710f55576dfdf",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.1.0/google.workspace-v0.1.0.tgz",
+          "artifact_sha256": "420e7b02732cebdfe4d772de6eaa7d0844f121c701908106b2bfa23bde6ffa82",
+          "manifest_sha256": "5e930fe7d65902df6cbdbd8677b1859ddcdb620bd5e30839f253b79c75c04bf0",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of Google Workspace platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "microsoft.m365",
+      "name": "Microsoft 365",
+      "description": "Official Sampati platform plugin for Microsoft 365 \u2014 collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "Organization.Read.All",
+          "reason": "Read tenant metadata for health check and scoping.",
+          "read_only": true
+        },
+        {
+          "scope": "User.Read.All",
+          "reason": "Inventory users, account status, guest accounts, and sign-in recency.",
+          "read_only": true
+        },
+        {
+          "scope": "UserAuthenticationMethod.Read.All",
+          "reason": "Read MFA registration details for users and admins.",
+          "read_only": true
+        },
+        {
+          "scope": "Policy.Read.All",
+          "reason": "Inspect Conditional Access policies for MFA and access controls.",
+          "read_only": true
+        },
+        {
+          "scope": "AuditLog.Read.All",
+          "reason": "Verify directory audit logging and collect recent event metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "SharePointTenantSettings.Read.All",
+          "reason": "Inspect external sharing configuration in SharePoint Online.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "logging_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
+          "artifact_sha256": "c8e1743d6b04921d2365f4bbb15778642847c0db361cde957ef1c574b6c6c01d",
+          "manifest_sha256": "6cd707d7f912dcda16876ae2b4aa08a7d1c41a2b9b0d0cc90c6410c02f10ac8f",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of Microsoft 365 platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "msg91.comms",
+      "name": "MSG91",
+      "description": "Official Sampati platform plugin for MSG91 \u2014 collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "account:read_status",
+          "reason": "Verify authkey validity via read-only account balance/status endpoint without sending messages.",
+          "read_only": true
+        },
+        {
+          "scope": "sms:sender_and_templates_read",
+          "reason": "List DLT sender IDs and template approval metadata without storing message bodies or phone numbers.",
+          "read_only": true
+        },
+        {
+          "scope": "whatsapp:templates_read",
+          "reason": "Optionally list approved WhatsApp template metadata when enabled.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "consent_record",
+        "retention_schedule",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "6e21ac19cfd24f4b7e6313130b0763f0a522bfe3",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
+          "artifact_sha256": "048fc5e4a9110d35cabb9967a4ba47b626e8e61fc2208776845d8b0f6d44bbaa",
+          "manifest_sha256": "385f77bde33b8eb91a846afeff674be3f7080559098176c609e7baf23f0fa122",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of MSG91 platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "razorpay.payments",
+      "name": "Razorpay",
+      "description": "Official Sampati platform plugin for Razorpay \u2014 collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "webhooks:read",
+          "reason": "Inspect webhook endpoint URLs, active status, HTTPS enforcement, and whether signing secrets are configured (without storing secret values).",
+          "read_only": true
+        },
+        {
+          "scope": "payments:read_count_only",
+          "reason": "Perform a minimal count=1 health check to confirm API key validity without retaining any payment or customer data.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "access_control_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "5c6a8ffa416f8bc289f20d752eddf1b5e1c0bb49",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
+          "artifact_sha256": "5d5106c1ad40775800550a2addcb0206db8ff605d51e9e64873c64e15cf7c718",
+          "manifest_sha256": "6581e095879acec95cb110fb302cb0b6ccb88d02ad07aba6151a68b9ea91ba1b",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of Razorpay platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "tally.accounting",
+      "name": "TallyPrime",
+      "description": "Official Sampati platform plugin for TallyPrime \u2014 collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "xml_gateway:company_metadata_read",
+          "reason": "Export company security control, Edit Log (audit trail), and backup configuration flags ONLY. Zero voucher or ledger amounts are queried or stored.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "logging_config",
+        "log_config",
+        "backup_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "10a8b1d16c09a0ac663ce614cb83dbf83c5edae3",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
+          "artifact_sha256": "15bbea33000d8d4701c2040c704b5a56df9625e9003ccc98fcfd474cf5bc1200",
+          "manifest_sha256": "c1ce1238aeac82dd2dda4bbe73eaf19382785e07615d585c9e82dc7a28ecc32a",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of TallyPrime platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "zoho.org",
+      "name": "Zoho",
+      "description": "Official Sampati platform plugin for Zoho \u2014 collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "ZohoCRM.users.READ",
+          "reason": "Inventory Zoho organization users, status, and profiles.",
+          "read_only": true
+        },
+        {
+          "scope": "ZohoCRM.settings.roles.READ",
+          "reason": "Inspect Zoho role hierarchy and least-privilege indicators.",
+          "read_only": true
+        },
+        {
+          "scope": "ZohoCRM.settings.data_backup.READ",
+          "reason": "Read scheduled data backup configuration metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "ZohoCRM.settings.READ",
+          "reason": "Verify audit log export availability and org security metadata.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "logging_config",
+        "backup_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
+          "artifact_sha256": "00ea54365af90b72cc6cf0a5665c9137ffaa8337b8b0bffd2dcaed1e7bda82cd",
+          "manifest_sha256": "5a2a32461c629b9bb23c59b6c41e7d620fd7ee24e40cd1f018be6cee78e685d3",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "node",
+          "release_notes": "Initial official v0.1.0 release of Zoho platform plugin.",
+          "published_at": "2026-12-28T12:00:00Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "VayuX Systems Maintainers",
+            "reviewed_at": "2026-12-28T12:00:00Z",
+            "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+          }
+        }
+      ]
+    }
+  ]
 }

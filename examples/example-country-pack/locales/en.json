@@ -1,0 +1,8 @@
+{
+  "locale": "en",
+  "country": "IN",
+  "counting_rules": "unique_obligations",
+  "notices": [
+    "This example pack provides technical readiness checks only, not legal advice."
+  ]
+}

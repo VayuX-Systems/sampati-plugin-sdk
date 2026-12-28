@@ -163,3 +163,36 @@ export function buildEvidenceRecord(
   record.content_hash = computeEvidenceHash(record);
   return record;
 }
+
+export class NetworkSandboxError extends Error {
+  constructor(host: string) {
+    super(`Blocked undeclared outbound network host '${host}' (not in manifest allowed_hosts)`);
+    this.name = "NetworkSandboxError";
+  }
+}
+
+export class NetworkSandbox {
+  private readonly allowedHosts: Set<string>;
+
+  constructor(allowedHosts: Iterable<string>) {
+    this.allowedHosts = new Set(Array.from(allowedHosts, (h) => h.trim().toLowerCase()).filter(Boolean));
+  }
+
+  assertAllowed(url: string): void {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    for (const pattern of this.allowedHosts) {
+      if (pattern === host) return;
+      if (pattern.startsWith("*.") && host.endsWith(pattern.slice(1))) return;
+    }
+    throw new NetworkSandboxError(host);
+  }
+
+  wrapFetch(fetchImpl: typeof globalThis.fetch = globalThis.fetch): typeof globalThis.fetch {
+    return (input, init) => {
+      const targetUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      this.assertAllowed(targetUrl);
+      return fetchImpl(input, init);
+    };
+  }
+}
