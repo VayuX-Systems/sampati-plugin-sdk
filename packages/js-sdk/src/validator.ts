@@ -537,7 +537,7 @@ export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegis
     schema_version: "1.0.0",
     generated_at: "2026-12-26T00:00:00Z",
     security_policy: {
-      requires_maintainer_review: false,
+      requires_maintainer_review: true,
       requires_commit_sha_pin: true,
       requires_sha256_integrity: true,
       update_policy:
@@ -808,11 +808,19 @@ export function validateMarketplaceDirectory(
     } else {
       try {
         const expected = buildMarketplaceIndex(marketplaceRoot);
-        const actualPlugins = JSON.stringify((actualRaw as MarketplaceRegistry).plugins);
+        const actualReg = actualRaw as MarketplaceRegistry;
+        const actualPlugins = JSON.stringify(actualReg.plugins);
         const expectedPlugins = JSON.stringify(expected.plugins);
+        const actualPolicy = JSON.stringify(actualReg.security_policy);
+        const expectedPolicy = JSON.stringify(expected.security_policy);
         if (options.strictRegistryParity && actualPlugins !== expectedPlugins) {
           errors.push(
             "registry.json: out of sync with plugins/*/listing.json. Hint: run 'sampati-sdk marketplace build'.",
+          );
+        }
+        if (options.strictRegistryParity && actualPolicy !== expectedPolicy) {
+          errors.push(
+            "registry.json [security_policy]: does not match enforced SDK security policy. Hint: run 'sampati-sdk marketplace build'.",
           );
         }
       } catch (err) {

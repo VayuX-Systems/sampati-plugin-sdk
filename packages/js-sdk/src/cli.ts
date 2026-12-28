@@ -510,17 +510,10 @@ function submitMarketplacePlugin(args: string[]): void {
   ) as PluginManifest;
 
   let repoUrl = argValue(args, "--repo") ?? manifest.homepage ?? "";
-  if (!repoUrl) {
-    try {
-      const origin = execFileSync("git", ["-C", pluginDir, "remote", "get-url", "origin"], {
-        encoding: "utf8",
-      }).trim();
-      repoUrl = origin
-        .replace(/^git@github\.com:/, "https://github.com/")
-        .replace(/\.git$/, "");
-    } catch {
-      repoUrl = "https://github.com/YOUR_ORG/YOUR_PLUGIN_REPO";
-    }
+  if (!repoUrl || /YOUR_ORG|YOUR_PLUGIN_REPO/i.test(repoUrl)) {
+    throw new Error(
+      "Repository URL is required. Pass --repo https://github.com/OWNER/REPO or configure git remote origin.",
+    );
   }
 
   let commitSha = argValue(args, "--commit");
@@ -530,8 +523,13 @@ function submitMarketplacePlugin(args: string[]): void {
         encoding: "utf8",
       }).trim();
     } catch {
-      commitSha = "0000000000000000000000000000000000000000";
+      throw new Error(
+        "Unable to determine Git commit SHA. Commit your plugin changes or pass --commit <40-hex>.",
+      );
     }
+  }
+  if (!/^[0-9a-f]{40}$/.test(commitSha)) {
+    throw new Error(`Invalid commit SHA '${commitSha}': must be 40 lowercase hex characters.`);
   }
 
   let archivePath = argValue(args, "--archive");
@@ -539,8 +537,18 @@ function submitMarketplacePlugin(args: string[]): void {
   if (!archivePath) {
     const outArchive = join(dirname(pluginDir), `${manifest.id}-v${manifest.version}.tgz`);
     execFileSync("tar", [
-      "--exclude=node_modules/.cache",
+      "--sort=name",
+      "--owner=0",
+      "--group=0",
+      "--numeric-owner",
+      "--mtime=@0",
+      "--exclude=node_modules",
       "--exclude=.git",
+      "--exclude=.env",
+      "--exclude=.env.*",
+      "--exclude=__pycache__",
+      "--exclude=*.tgz",
+      "--exclude=*.log",
       "-C",
       dirname(pluginDir),
       "-czf",
@@ -561,9 +569,16 @@ function submitMarketplacePlugin(args: string[]): void {
   const existing = existsSync(listingPath)
     ? (JSON.parse(readFileSync(listingPath, "utf8")) as {
         latest_verified_version?: string | null;
+        author?: { name?: string; url?: string | null; contact?: string | null };
         versions?: Array<Record<string, unknown>>;
       })
     : null;
+
+  if (existing?.versions?.some((v) => v.version === manifest.version)) {
+    throw new Error(
+      `Version '${manifest.version}' already exists in ${listingPath}. Bump manifest.yaml version before submitting a new release.`,
+    );
+  }
 
   const newEntry = {
     version: manifest.version,
@@ -596,8 +611,9 @@ function submitMarketplacePlugin(args: string[]): void {
     repository: repoUrl,
     homepage: manifest.homepage ?? null,
     author: {
-      name: manifest.author ?? "Community Contributor",
-      url: repoUrl,
+      name: manifest.author ?? existing?.author?.name ?? "Community Contributor",
+      url: existing?.author?.url ?? repoUrl,
+      ...(existing?.author?.contact ? { contact: existing.author.contact } : {}),
     },
     latest_verified_version: existing?.latest_verified_version ?? null,
     permissions: manifest.permissions ?? [],
