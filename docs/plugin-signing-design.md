@@ -1,5 +1,7 @@
 # Plugin Signing & Provenance Verification Design
 
+> **Status note:** `packages/js-sdk/src/signing.ts` is currently a **library prototype**. Detached Ed25519 signatures are **not yet** wired into `marketplace-listing.v1.schema.json`, CLI `sign`/`verify` commands, or CE install-time enforcement. Today, marketplace integrity relies on exact 40-char `commit_sha` pinning and SHA-256 checksums.
+
 This design extends SHA-256 commit pinning with cryptographic **Ed25519** artifact signing (`packages/js-sdk/src/signing.ts`).
 
 ## Signing Flow
