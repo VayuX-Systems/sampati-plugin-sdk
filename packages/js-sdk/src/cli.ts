@@ -30,7 +30,33 @@ function slugify(name: string): string {
   return slug;
 }
 
+function safeLiteral(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, "\\r")
+    .replace(/\n/g, "\\n")
+    .replace(/\t/g, "\\t");
+}
+
+function loadStringRecordFile(pathRaw: string | undefined, flag: string): Record<string, string> {
+  if (!pathRaw) return {};
+  const parsed = JSON.parse(readFileSync(resolve(pathRaw), "utf8")) as unknown;
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${flag} must point to a JSON object mapping string keys to string values`);
+  }
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(parsed)) {
+    if (typeof v !== "string") {
+      throw new Error(`${flag} value for key '${k}' must be a string`);
+    }
+    out[k] = v;
+  }
+  return out;
+}
+
 function initPlugin(kind: string, name: string, outRoot: string): void {
+  const escapedName = safeLiteral(name);
   if (kind === "python") {
     const slug = slugify(name);
     const kebab = slug.replace(/_/g, "-");
@@ -41,14 +67,14 @@ function initPlugin(kind: string, name: string, outRoot: string): void {
       join(target, "manifest.yaml"),
       `schema_version: "1.0.0"
 id: "custom.${slug}"
-name: "${name}"
+name: "${escapedName}"
 version: "0.1.0"
 plugin_type: "platform"
 sdk_version: ">=0.1.0,<0.2.0"
 runtime: "binary"
 entrypoint: "plugin.py"
 command: ["python3", "plugin.py"]
-description: "Python platform evidence collector for ${name}."
+description: "Python platform evidence collector for ${escapedName}."
 license: "MIT"
 permissions:
   - scope: "read_only"
@@ -78,14 +104,14 @@ def manifest():
     return {
         "schema_version": "1.0.0",
         "id": PLUGIN_ID,
-        "name": "${name}",
+        "name": "${escapedName}",
         "version": "0.1.0",
         "plugin_type": "platform",
         "sdk_version": ">=0.1.0,<0.2.0",
         "runtime": "binary",
         "entrypoint": "plugin.py",
         "command": ["python3", "plugin.py"],
-        "description": "Python platform evidence collector for ${name}.",
+        "description": "Python platform evidence collector for ${escapedName}.",
         "license": "MIT",
         "permissions": [{"scope": "read_only", "reason": "Collect read-only configuration metadata.", "read_only": True}],
         "provides_evidence_types": ["${slug}.settings"],
@@ -110,7 +136,7 @@ def main():
             "schema_version": "1.0.0",
             "evidence_type": "${slug}.settings",
             "resource_id": "default",
-            "resource_name": "${name} default",
+            "resource_name": "${escapedName} default",
             "source_plugin_id": PLUGIN_ID,
             "collection_status": "complete",
             "collected_at": datetime.now(timezone.utc).isoformat(),
@@ -142,13 +168,13 @@ if __name__ == "__main__":
       join(target, "manifest.yaml"),
       `schema_version: "1.0.0"
 id: "country.${slug}"
-name: "${name} Country Pack"
+name: "${escapedName} Country Pack"
 version: "0.1.0"
 plugin_type: "compliance"
 sdk_version: ">=0.1.0,<0.2.0"
 runtime: "yaml"
 entrypoint: "controls/controls.yaml"
-description: "Country compliance pack template for ${name}."
+description: "Country compliance pack template for ${escapedName}."
 license: "MIT"
 framework: "${slug.toUpperCase()}"
 framework_version: "2026.1"
@@ -179,7 +205,7 @@ requires_evidence_types:
           op: "equals"
           value: true
     citations:
-      - source: "${name} Privacy Framework"
+      - source: "${escapedName} Privacy Framework"
         clause: "Section 1"
         excerpt: "Replace with legal-reviewed citation before requesting verified status."
     remediation: "Enable MFA for all privileged user accounts."
@@ -260,14 +286,14 @@ requires_evidence_types:
       join(target, "manifest.yaml"),
       `schema_version: "1.0.0"
 id: "${pluginId}"
-name: "${name}"
+name: "${escapedName}"
 version: "0.1.0"
 plugin_type: "platform"
 sdk_version: ">=0.1.0,<0.2.0"
 runtime: "node"
 entrypoint: "dist/plugin.js"
 command: ["node", "dist/plugin.js"]
-description: "Platform evidence collector for ${name}."
+description: "Platform evidence collector for ${escapedName}."
 license: "MIT"
 permissions:
   - scope: "read_only"
@@ -319,7 +345,7 @@ export const plugin: PlatformPlugin = {
         buildEvidenceRecord({
           evidence_type: "${slug}.settings",
           resource_id: "default",
-          resource_name: "${name} default",
+          resource_name: "${escapedName} default",
           source_plugin_id: "${pluginId}",
           collection_status: "complete",
           raw: clean,
@@ -344,13 +370,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       join(target, "manifest.yaml"),
       `schema_version: "1.0.0"
 id: "${pluginId}"
-name: "${name}"
+name: "${escapedName}"
 version: "0.1.0"
 plugin_type: "compliance"
 sdk_version: ">=0.1.0,<0.2.0"
 runtime: "yaml"
 entrypoint: "controls/controls.yaml"
-description: "Compliance framework package for ${name}."
+description: "Compliance framework package for ${escapedName}."
 license: "MIT"
 framework: "${frameworkId}"
 framework_version: "2026.1"
@@ -381,7 +407,7 @@ requires_evidence_types:
           op: "equals"
           value: true
     citations:
-      - source: "${name}"
+      - source: "${escapedName}"
         clause: "Section 1"
         excerpt: "Replace with lawyer-reviewed legal citation."
     remediation: "Configure the target system and re-run collection."
@@ -727,9 +753,9 @@ Commands:
       Validate manifest.yaml and controls/*.yaml against frozen v1 schemas.
   check <plugin-dir> [--ce-version 0.1.0]
       Check plugin compatibility against target Sampati CE / SDK versions.
-  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json]
+  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json]
       Run a plugin once in a scrubbed local playground with schema/leak checks.
-  dev <plugin-dir> [--method manifest|health_check|collect] [--once]
+  dev <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] [--once]
       Watch a plugin directory and reload/validate on changes.
   mock-evidence <evidence-type> [--count N] [--status complete|partial|error] [--out file.json]
       Generate deterministic schema-valid evidence fixtures for testing.
@@ -818,13 +844,14 @@ function main(): void {
   if (cmd === "run") {
     const dir = args[1];
     if (!dir) {
-      console.error("Usage: sampati-sdk run <plugin-dir> [--method manifest|health_check|collect] [--config file.json]");
+      console.error("Usage: sampati-sdk run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json]");
       process.exit(1);
     }
     const method = (argValue(args, "--method") ?? "collect") as "manifest" | "health_check" | "collect";
     const cfgPath = argValue(args, "--config");
     const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
-    const res = runPluginPlayground({ pluginDir: dir, method, config });
+    const secrets = loadStringRecordFile(argValue(args, "--secrets-file"), "--secrets-file");
+    const res = runPluginPlayground({ pluginDir: dir, method, config, secrets });
     console.log(res.summary);
     console.log(JSON.stringify(res, null, 2));
     if (!res.ok) process.exit(1);
@@ -833,12 +860,15 @@ function main(): void {
   if (cmd === "dev") {
     const dir = args[1];
     if (!dir) {
-      console.error("Usage: sampati-sdk dev <plugin-dir> [--method manifest|health_check|collect] [--once]");
+      console.error("Usage: sampati-sdk dev <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] [--once]");
       process.exit(1);
     }
     const method = (argValue(args, "--method") ?? "manifest") as "manifest" | "health_check" | "collect";
+    const cfgPath = argValue(args, "--config");
+    const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
+    const secrets = loadStringRecordFile(argValue(args, "--secrets-file"), "--secrets-file");
     if (args.includes("--once")) {
-      const ev = runDevOnce({ pluginDir: dir, method });
+      const ev = runDevOnce({ pluginDir: dir, method, config, secrets });
       console.log(JSON.stringify(ev, null, 2));
       if (!ev.validationOk || (ev.runResult && !ev.runResult.ok)) process.exit(1);
       return;
@@ -847,6 +877,8 @@ function main(): void {
     watchPluginDev({
       pluginDir: dir,
       method,
+      config,
+      secrets,
       onEvent: (ev) => console.log(`[${ev.timestamp}] ${ev.triggerFile ?? "initial"}: ${ev.runResult?.summary ?? ev.validationErrors.join("; ")}`),
     });
     return;
