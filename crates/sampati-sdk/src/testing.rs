@@ -368,6 +368,41 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
     }
 }
 
+fn is_forbidden_marketplace_url(raw: &str) -> bool {
+    let Some(rest) = raw
+        .strip_prefix("https://")
+        .or_else(|| raw.strip_prefix("HTTPS://"))
+    else {
+        return true;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return true;
+    }
+    let host_raw = if let Some(inner) = authority.strip_prefix('[') {
+        inner.split(']').next().unwrap_or("")
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    let h = host_raw.to_ascii_lowercase();
+    if h.is_empty()
+        || h == "localhost"
+        || h == "example.com"
+        || h == "example.org"
+        || h == "0.0.0.0"
+        || h == "::1"
+    {
+        return true;
+    }
+    if let Ok(ip) = h.parse::<std::net::Ipv4Addr>() {
+        return ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified();
+    }
+    if let Ok(ip) = h.parse::<std::net::Ipv6Addr>() {
+        return ip.is_loopback() || ip.is_unspecified();
+    }
+    false
+}
+
 pub fn validate_marketplace_listing_value(
     value: &Value,
 ) -> (Option<MarketplaceListing>, ValidationReport) {
@@ -391,17 +426,9 @@ pub fn validate_marketplace_listing_value(
                             .to_string(),
                     );
                 }
-                let forbidden_hosts = [
-                    "https://localhost",
-                    "https://127.0.0.1",
-                    "https://0.0.0.0",
-                    "https://example.com",
-                    "https://example.org",
-                ];
-                let repo_lower = listing.repository.to_ascii_lowercase();
-                if forbidden_hosts.iter().any(|h| repo_lower.starts_with(h)) {
+                if is_forbidden_marketplace_url(&listing.repository) {
                     errors.push(
-                        "repository must point to a real public HTTPS repository".to_string(),
+                        "repository must point to a real public HTTPS repository (no userinfo, loopback, or private IPs)".to_string(),
                     );
                 }
                 const KNOWN_LICENSES: &[&str] = &[
@@ -458,10 +485,9 @@ pub fn validate_marketplace_listing_value(
                     if !seen.insert(entry.version.clone()) {
                         errors.push(format!("Duplicate version '{}'", entry.version));
                     }
-                    let arch_lower = entry.archive_url.to_ascii_lowercase();
-                    if forbidden_hosts.iter().any(|h| arch_lower.starts_with(h)) {
+                    if is_forbidden_marketplace_url(&entry.archive_url) {
                         errors.push(format!(
-                            "archive_url for '{}' uses a placeholder host",
+                            "archive_url for '{}' must be a public HTTPS URL without userinfo or private/loopback hosts",
                             entry.version
                         ));
                     }
