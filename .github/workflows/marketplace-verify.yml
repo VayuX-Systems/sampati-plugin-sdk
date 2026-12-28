@@ -1,14 +1,9 @@
 name: Marketplace Verification
 
 on:
-  pull_request:
-    branches:
-      - Development
-      - main
-    paths:
-      - "marketplace/**"
-      - "schemas/**"
-      - "packages/js-sdk/**"
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       strict:

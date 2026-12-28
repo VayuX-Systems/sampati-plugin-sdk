@@ -1,13 +1,7 @@
 name: CI
 
 on:
-  pull_request:
-    branches:
-      - Development
-      - main
   push:
-    branches:
-      - Development
     tags:
       - "v*"
   workflow_dispatch:
