@@ -286,5 +286,5 @@ requires_evidence_types:
     let reg: sampati_sdk::MarketplaceRegistry = serde_json::from_str(&reg_raw).unwrap();
     assert_eq!(reg.schema_version, "1.0.0");
     assert!(reg.security_policy.requires_commit_sha_pin);
-    assert!(reg.plugins.is_empty());
+    assert!(!reg.plugins.is_empty());
 }
