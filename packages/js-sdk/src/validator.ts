@@ -535,7 +535,7 @@ export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegis
 
   return {
     schema_version: "1.0.0",
-    generated_at: "2026-12-26T00:00:00Z",
+    generated_at: new Date().toISOString(),
     security_policy: {
       requires_maintainer_review: true,
       requires_commit_sha_pin: true,

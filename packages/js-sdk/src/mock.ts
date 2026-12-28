@@ -75,7 +75,7 @@ export function generateMockEvidence(options: {
         resource_name: `Mock ${options.evidenceType} #${i}`,
         source_plugin_id: sourcePluginId,
         collection_status: status,
-        collected_at: options.collectedAt ?? "2026-12-28T00:00:00.000Z",
+        collected_at: options.collectedAt ?? new Date().toISOString(),
         raw: payload,
         normalized: status === "error" ? {} : payload,
         collection_error: status === "error" ? "Simulated mock collection failure" : status === "partial" ? "Simulated partial API response" : null,
