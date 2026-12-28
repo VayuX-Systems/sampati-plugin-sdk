@@ -98,3 +98,9 @@ See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Gui
 - **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Support:** [SUPPORT.md](SUPPORT.md)
+
+## Contributors
+
+Thanks to everyone whose pull request has been merged into this project.
+
+[![Contributors](https://contrib.rocks/image?repo=VayuX-Systems/sampati-plugin-sdk)](https://github.com/VayuX-Systems/sampati-plugin-sdk/graphs/contributors)
