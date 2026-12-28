@@ -330,6 +330,10 @@ test("sampati-sdk CLI init, validate, and marketplace commands enforce commit-SH
 
   const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-mkt-"));
   try {
+    writeFileSync(
+      join(tmp, "maintainers.json"),
+      JSON.stringify({ schema_version: "1.0.0", maintainers: ["maintainer-team"] }),
+    );
     execFileSync("node", [
       cliJs,
       "marketplace",
