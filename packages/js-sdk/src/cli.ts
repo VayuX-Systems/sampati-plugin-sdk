@@ -10,6 +10,7 @@ import { analyzePluginMigration } from "./migrate.js";
 import { generateMockEvidence } from "./mock.js";
 import { runPluginPlayground } from "./playground.js";
 import type { CollectionStatus, MarketplaceRegistry, PluginManifest } from "./types.js";
+import { SDK_VERSION } from "./types.js";
 import { checkPluginUpdates } from "./updates.js";
 import {
   auditPluginDirectory,
@@ -175,7 +176,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "mfa_enabled_for_admins"
-          op: "eq"
+          op: "equals"
           value: true
     citations:
       - source: "${name} Privacy Framework"
@@ -377,7 +378,7 @@ requires_evidence_types:
       quantifier: "all"
       all_of:
         - field: "configured"
-          op: "eq"
+          op: "equals"
           value: true
     citations:
       - source: "${name}"
@@ -705,9 +706,49 @@ function handleMarketplaceCommand(args: string[]): void {
   process.exit(1);
 }
 
+function printHelp(): void {
+  console.log(`sampati-sdk v${SDK_VERSION} — CLI for Sampati platform & compliance plugins
+
+Usage:
+  sampati-sdk <command> [options]
+
+Commands:
+  init <platform|compliance|python|country> <name> [--out dir]
+      Scaffold a new plugin or country compliance pack.
+  validate <plugin-dir>
+      Validate manifest.yaml and controls/*.yaml against frozen v1 schemas.
+  check <plugin-dir> [--ce-version 0.1.0]
+      Check plugin compatibility against target Sampati CE / SDK versions.
+  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json]
+      Run a plugin once in a scrubbed local playground with schema/leak checks.
+  dev <plugin-dir> [--method manifest|health_check|collect] [--once]
+      Watch a plugin directory and reload/validate on changes.
+  mock-evidence <evidence-type> [--count N] [--status complete|partial|error] [--out file.json]
+      Generate deterministic schema-valid evidence fixtures for testing.
+  migrate <plugin-dir> [--to 1.0.0]
+      Analyze required changes and warnings for target schema version.
+  updates <registry.json> --installed id@ver,...
+      Check installed plugins for verified updates, security fixes, and permission diffs.
+  marketplace <init|submit|audit|validate|build> ...
+      Scaffold, audit, submit, validate, and index marketplace listings.
+
+Options:
+  -h, --help      Show this help message
+  -v, --version   Show SDK version
+`);
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const cmd = args[0];
+  if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") {
+    printHelp();
+    return;
+  }
+  if (cmd === "--version" || cmd === "-v") {
+    console.log(SDK_VERSION);
+    return;
+  }
   if (cmd === "validate") {
     const dir = args[1];
     if (!dir) {
@@ -813,6 +854,7 @@ function main(): void {
     ) as PluginManifest;
     const report = analyzePluginMigration(manifest, argValue(args, "--to") ?? "1.0.0");
     console.log(JSON.stringify(report, null, 2));
+    if (report.required_changes.length > 0) process.exit(1);
     return;
   }
   if (cmd === "updates") {
@@ -840,4 +882,10 @@ function main(): void {
   process.exit(1);
 }
 
-main();
+try {
+  main();
+} catch (err) {
+  const msg = err instanceof Error ? err.message : String(err);
+  console.error(`ERROR: ${msg}\nRun 'sampati-sdk --help' for usage.`);
+  process.exit(1);
+}

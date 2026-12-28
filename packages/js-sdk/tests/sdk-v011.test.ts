@@ -94,7 +94,7 @@ test("checkPluginUpdates detects outdated, security-fix, revoked, and permission
       { scope: "members:read", reason: "r", read_only: true },
     ],
   );
-  assert.deepEqual(diff.added, ["members:read"]);
+  assert.deepEqual(diff.added, ["members:read:ro"]);
 
   const notices = checkPluginUpdates(
     {

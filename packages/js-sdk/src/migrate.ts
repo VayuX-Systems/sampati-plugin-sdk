@@ -1,3 +1,4 @@
+import { computeEvidenceHash } from "./security.js";
 import type { EvidenceRecord } from "./types.js";
 
 export interface MigrationReport {
@@ -38,12 +39,15 @@ export function migrateEvidenceRecord(
     changes.push(`Updated schema_version ${record.schema_version} -> ${targetSchemaVersion}`);
   }
 
+  const updated: EvidenceRecord = {
+    ...record,
+    schema_version: targetSchemaVersion,
+    normalized: nextNormalized,
+  };
+  updated.content_hash = computeEvidenceHash(updated);
+
   return {
-    record: {
-      ...record,
-      schema_version: targetSchemaVersion,
-      normalized: nextNormalized,
-    },
+    record: updated,
     warnings,
     changes,
   };

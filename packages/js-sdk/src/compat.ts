@@ -27,10 +27,11 @@ export function satisfiesSimpleRange(version: string, range: string): boolean {
   const target = parseSemver(version);
   if (!target) return false;
   const clauses = range.split(",").map((s) => s.trim()).filter(Boolean);
+  if (clauses.length === 0) return false;
   for (const clause of clauses) {
-    const m = /^(>=|<=|>|<|==|=)?\s*(\d+\.\d+\.\d+)/.exec(clause);
-    if (!m) continue;
-    const op = m[1] || ">=";
+    const m = /^(>=|<=|>|<|==|=)?\s*(\d+\.\d+\.\d+)$/.exec(clause);
+    if (!m) return false;
+    const op = m[1] || "==";
     const bound = parseSemver(m[2]);
     if (!bound) return false;
     const cmp = compareSemver(target, bound);
