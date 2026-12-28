@@ -10,17 +10,59 @@ export interface CompatReport {
   checks: Array<{ name: string; ok: boolean; detail: string }>;
 }
 
-function parseSemver(v: string): [number, number, number] | null {
-  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(v.trim());
-  if (!m) return null;
-  return [Number(m[1]), Number(m[2]), Number(m[3])];
+interface ParsedSemver {
+  major: number;
+  minor: number;
+  patch: number;
+  prerelease: string[];
 }
 
-function compareSemver(a: [number, number, number], b: [number, number, number]): number {
-  for (let i = 0; i < 3; i += 1) {
-    if (a[i] !== b[i]) return a[i] - b[i];
+function parseSemver(v: string): ParsedSemver | null {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v.trim());
+  if (!m) return null;
+  return {
+    major: Number(m[1]),
+    minor: Number(m[2]),
+    patch: Number(m[3]),
+    prerelease: m[4] ? m[4].split(".") : [],
+  };
+}
+
+function compareSemver(a: ParsedSemver, b: ParsedSemver): number {
+  if (a.major !== b.major) return a.major - b.major;
+  if (a.minor !== b.minor) return a.minor - b.minor;
+  if (a.patch !== b.patch) return a.patch - b.patch;
+  // Release version is greater than prerelease of same major.minor.patch.
+  if (a.prerelease.length === 0 && b.prerelease.length > 0) return 1;
+  if (a.prerelease.length > 0 && b.prerelease.length === 0) return -1;
+  const len = Math.max(a.prerelease.length, b.prerelease.length);
+  for (let i = 0; i < len; i += 1) {
+    const ai = a.prerelease[i];
+    const bi = b.prerelease[i];
+    if (ai === undefined) return -1;
+    if (bi === undefined) return 1;
+    const aNum = /^\d+$/.test(ai);
+    const bNum = /^\d+$/.test(bi);
+    if (aNum && bNum) {
+      const diff = Number(ai) - Number(bi);
+      if (diff !== 0) return diff;
+    } else if (aNum !== bNum) {
+      return aNum ? -1 : 1;
+    } else if (ai !== bi) {
+      return ai < bi ? -1 : 1;
+    }
   }
   return 0;
+}
+
+const CE_TO_SDK_VERSION: Record<string, string> = {
+  "0.1.0": "0.1.0",
+  "0.1.1": "0.1.1",
+  "0.1.1-beta": "0.1.1-beta",
+};
+
+export function resolveSdkVersionForCe(ceVersion: string): string {
+  return CE_TO_SDK_VERSION[ceVersion.trim()] ?? "0.1.1-beta";
 }
 
 export function satisfiesSimpleRange(version: string, range: string): boolean {
@@ -29,7 +71,7 @@ export function satisfiesSimpleRange(version: string, range: string): boolean {
   const clauses = range.split(",").map((s) => s.trim()).filter(Boolean);
   if (clauses.length === 0) return false;
   for (const clause of clauses) {
-    const m = /^(>=|<=|>|<|==|=)?\s*(\d+\.\d+\.\d+)$/.exec(clause);
+    const m = /^(>=|<=|>|<|==|=|\^|~)?\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(clause);
     if (!m) return false;
     const op = m[1] || "==";
     const bound = parseSemver(m[2]);
@@ -40,6 +82,21 @@ export function satisfiesSimpleRange(version: string, range: string): boolean {
     if (op === "<=" && cmp > 0) return false;
     if (op === "<" && cmp >= 0) return false;
     if ((op === "=" || op === "==") && cmp !== 0) return false;
+    if (op === "^") {
+      if (cmp < 0) return false;
+      const upper: ParsedSemver =
+        bound.major > 0
+          ? { major: bound.major + 1, minor: 0, patch: 0, prerelease: [] }
+          : bound.minor > 0
+            ? { major: 0, minor: bound.minor + 1, patch: 0, prerelease: [] }
+            : { major: 0, minor: 0, patch: bound.patch + 1, prerelease: [] };
+      if (compareSemver(target, upper) >= 0) return false;
+    }
+    if (op === "~") {
+      if (cmp < 0) return false;
+      const upper: ParsedSemver = { major: bound.major, minor: bound.minor + 1, patch: 0, prerelease: [] };
+      if (compareSemver(target, upper) >= 0) return false;
+    }
   }
   return true;
 }
@@ -48,8 +105,9 @@ export function checkPluginCompatibility(
   manifest: PluginManifest,
   options: { targetCeVersion?: string; supportedSdkVersion?: string } = {},
 ): CompatReport {
-  const targetCeVersion = options.targetCeVersion ?? "0.1.0";
-  const supportedSdkVersion = options.supportedSdkVersion ?? "0.1.1";
+  const targetCeVersion = options.targetCeVersion ?? "0.1.1-beta";
+  const supportedSdkVersion =
+    options.supportedSdkVersion ?? resolveSdkVersionForCe(targetCeVersion);
   const schemaVersion = manifest.schema_version ?? "1.0.0";
   const sdkRange = manifest.sdk_version ?? ">=0.1.0,<0.2.0";
 

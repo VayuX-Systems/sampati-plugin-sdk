@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
@@ -682,15 +682,21 @@ const SUSPICIOUS_PATTERNS: Array<{
 }> = [
   {
     severity: "high",
-    re: /\b(eval|new\s+Function)\s*\(/,
+    re: /\b(eval|new\s+Function)\s*\(|import\s*\(/,
     message:
-      "Dynamic code execution (`eval` / `new Function`) detected. Hint: replace dynamic evaluation with static code.",
+      "Dynamic code execution (`eval` / `new Function` / dynamic `import()`) detected. Hint: replace dynamic evaluation with static code.",
   },
   {
     severity: "high",
-    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|subprocess\.run|subprocess\.Popen|os\.system)\b/,
+    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|spawn|exec|subprocess\.run|subprocess\.Popen|os\.system)\s*\(/,
     message:
       "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs.",
+  },
+  {
+    severity: "high",
+    re: /~\/\.ssh|\/\.ssh\/|id_rsa|id_ed25519/,
+    message:
+      "Reference to SSH key path detected. Hint: plugins must never access user SSH credentials.",
   },
   {
     severity: "high",
@@ -786,13 +792,33 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
     }
   }
 
+  const rootReal = existsSync(pluginDir) ? realpathSync(pluginDir) : resolve(pluginDir);
   const scanDir = (dir: string, relBase = ""): void => {
     for (const name of readdirSync(dir)) {
       if (name === "node_modules" || name === ".git") continue;
       const full = join(dir, name);
       const rel = relBase ? `${relBase}/${name}` : name;
-      const st = statSync(full);
-      if (st.isDirectory()) {
+      const lst = lstatSync(full);
+      if (lst.isSymbolicLink()) {
+        try {
+          const targetReal = realpathSync(full);
+          if (!targetReal.startsWith(rootReal + "/") && targetReal !== rootReal) {
+            findings.push({
+              severity: "high",
+              file: rel,
+              message: `${rel}: symlink escapes plugin directory (${targetReal}). Hint: remove external symlinks before publishing.`,
+            });
+          }
+        } catch {
+          findings.push({
+            severity: "high",
+            file: rel,
+            message: `${rel}: broken symlink detected inside plugin directory.`,
+          });
+        }
+        continue;
+      }
+      if (lst.isDirectory()) {
         scanDir(full, rel);
         continue;
       }
@@ -816,11 +842,11 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
       if (![".js", ".mjs", ".cjs", ".ts", ".rs", ".py", ".sh"].includes(ext)) {
         continue;
       }
-      if (st.size > 512 * 1024) {
+      if (lst.size > 512 * 1024) {
         findings.push({
-          severity: "medium",
+          severity: "high",
           file: rel,
-          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(st.size / 1024)} KB) and requires manual review.`,
+          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(lst.size / 1024)} KB) and fails automated audit pending manual review.`,
         });
         continue;
       }
