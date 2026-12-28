@@ -559,6 +559,12 @@ function submitMarketplacePlugin(args: string[]): void {
     throw new Error(`Invalid commit SHA '${commitSha}': must be 40 lowercase hex characters.`);
   }
 
+  if (!/^https:\/\/(?!([^/]*@|(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|\[::1\]|example\.(com|org))(:|\/|$)))/i.test(repoUrl)) {
+    throw new Error(
+      `Invalid repository URL '${repoUrl}': must be a public HTTPS URL without userinfo or private/loopback hosts.`,
+    );
+  }
+
   let archivePath = argValue(args, "--archive");
   let archiveSha256: string;
   if (!archivePath) {
@@ -591,6 +597,25 @@ function submitMarketplacePlugin(args: string[]): void {
       { env: { ...process.env, GZIP: "-n" } },
     );
     archivePath = outArchive;
+  } else {
+    const entries = execFileSync("tar", ["-tzf", resolve(archivePath)], {
+      encoding: "utf8",
+      maxBuffer: 4 * 1024 * 1024,
+    })
+      .split(/\r?\n/)
+      .filter(Boolean);
+    const forbiddenEntryRe =
+      /(^|\/)(\.git|node_modules|\.env(\..*)?|[^/]*\.(pem|key)|credentials[^/]*|\.cache)(\/|$)/i;
+    for (const entry of entries) {
+      if (entry.startsWith("/") || entry.split("/").includes("..")) {
+        throw new Error(`Refusing archive '${archivePath}': unsafe entry path '${entry}'.`);
+      }
+      if (forbiddenEntryRe.test(entry)) {
+        throw new Error(
+          `Refusing archive '${archivePath}': forbidden sensitive/excluded entry '${entry}'.`,
+        );
+      }
+    }
   }
   archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
 
