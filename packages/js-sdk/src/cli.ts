@@ -4,7 +4,13 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import yaml from "js-yaml";
-import type { PluginManifest } from "./types.js";
+import { checkPluginCompatibility } from "./compat.js";
+import { runDevOnce, watchPluginDev } from "./dev.js";
+import { analyzePluginMigration } from "./migrate.js";
+import { generateMockEvidence } from "./mock.js";
+import { runPluginPlayground } from "./playground.js";
+import type { CollectionStatus, MarketplaceRegistry, PluginManifest } from "./types.js";
+import { checkPluginUpdates } from "./updates.js";
 import {
   auditPluginDirectory,
   buildMarketplaceIndex,
@@ -24,8 +30,171 @@ function slugify(name: string): string {
 }
 
 function initPlugin(kind: string, name: string, outRoot: string): void {
+  if (kind === "python") {
+    const slug = slugify(name);
+    const kebab = slug.replace(/_/g, "-");
+    const target = resolve(outRoot, `sampati-plugin-${kebab}`);
+    if (existsSync(target)) throw new Error(`Target directory already exists: ${target}`);
+    mkdirSync(target, { recursive: true });
+    writeFileSync(
+      join(target, "manifest.yaml"),
+      `schema_version: "1.0.0"
+id: "custom.${slug}"
+name: "${name}"
+version: "0.1.0"
+plugin_type: "platform"
+sdk_version: ">=0.1.0,<0.2.0"
+runtime: "binary"
+entrypoint: "plugin.py"
+command: ["python3", "plugin.py"]
+description: "Python platform evidence collector for ${name}."
+license: "MIT"
+permissions:
+  - scope: "read_only"
+    reason: "Collect read-only configuration metadata for compliance checks."
+    read_only: true
+provides_evidence_types:
+  - "${slug}.settings"
+config_schema:
+  - name: "api_token"
+    label: "Read-only API Token"
+    type: "secret"
+    required: true
+    secret: true
+`,
+      "utf8",
+    );
+    writeFileSync(
+      join(target, "plugin.py"),
+      `#!/usr/bin/env python3
+"""Minimal zero-dependency Python plugin implementing Sampati protocol v1."""
+import hashlib, json, sys
+from datetime import datetime, timezone
+
+PLUGIN_ID = "custom.${slug}"
+
+def manifest():
+    return {
+        "schema_version": "1.0.0",
+        "id": PLUGIN_ID,
+        "name": "${name}",
+        "version": "0.1.0",
+        "plugin_type": "platform",
+        "sdk_version": ">=0.1.0,<0.2.0",
+        "runtime": "binary",
+        "entrypoint": "plugin.py",
+        "command": ["python3", "plugin.py"],
+        "description": "Python platform evidence collector for ${name}.",
+        "license": "MIT",
+        "permissions": [{"scope": "read_only", "reason": "Collect read-only configuration metadata.", "read_only": True}],
+        "provides_evidence_types": ["${slug}.settings"],
+        "config_schema": [{"name": "api_token", "label": "Read-only API Token", "type": "secret", "required": True, "secret": True}],
+    }
+
+def main():
+    req = json.loads(sys.stdin.read() or "{}")
+    if req.get("protocol_version") != "1.0.0":
+        print(json.dumps({"ok": False, "error": "Unsupported protocol_version"}))
+        return
+    method = req.get("method")
+    if method == "manifest":
+        print(json.dumps({"ok": True, "result": manifest()}))
+    elif method == "health_check":
+        token = (req.get("context") or {}).get("secrets", {}).get("api_token", "")
+        print(json.dumps({"ok": True, "result": {"ok": bool(token), "message": "Python plugin ready"}}))
+    elif method == "collect":
+        payload = {"configured": True}
+        canonical = json.dumps({"collection_status": "complete", "evidence_type": "${slug}.settings", "normalized": payload, "raw": payload, "resource_id": "default", "source_plugin_id": PLUGIN_ID}, sort_keys=True, separators=(",", ":"))
+        rec = {
+            "schema_version": "1.0.0",
+            "evidence_type": "${slug}.settings",
+            "resource_id": "default",
+            "resource_name": "${name} default",
+            "source_plugin_id": PLUGIN_ID,
+            "collection_status": "complete",
+            "collected_at": datetime.now(timezone.utc).isoformat(),
+            "raw": payload,
+            "normalized": payload,
+            "collection_error": None,
+            "content_hash": hashlib.sha256(canonical.encode()).hexdigest(),
+        }
+        print(json.dumps({"ok": True, "result": {"status": "complete", "records": [rec], "errors": []}}))
+    else:
+        print(json.dumps({"ok": False, "error": f"Unsupported method '{method}'"}))
+
+if __name__ == "__main__":
+    main()
+`,
+      "utf8",
+    );
+    console.log(`Scaffolded python plugin at ${target}`);
+    return;
+  }
+  if (kind === "country") {
+    const slug = slugify(name);
+    const kebab = slug.replace(/_/g, "-");
+    const target = resolve(outRoot, `sampati-country-pack-${kebab}`);
+    if (existsSync(target)) throw new Error(`Target directory already exists: ${target}`);
+    mkdirSync(join(target, "controls"), { recursive: true });
+    mkdirSync(join(target, "locales"), { recursive: true });
+    writeFileSync(
+      join(target, "manifest.yaml"),
+      `schema_version: "1.0.0"
+id: "country.${slug}"
+name: "${name} Country Pack"
+version: "0.1.0"
+plugin_type: "compliance"
+sdk_version: ">=0.1.0,<0.2.0"
+runtime: "yaml"
+entrypoint: "controls/controls.yaml"
+description: "Country compliance pack template for ${name}."
+license: "MIT"
+framework: "${slug.toUpperCase()}"
+framework_version: "2026.1"
+requires_evidence_types:
+  - "identity_config"
+`,
+      "utf8",
+    );
+    writeFileSync(
+      join(target, "controls", "controls.yaml"),
+      `controls:
+  - schema_version: "1.0.0"
+    control_id: "${slug.toUpperCase()}-001"
+    framework: "${slug.toUpperCase()}"
+    framework_version: "2026.1"
+    title: "Multi-factor authentication for privileged accounts"
+    description: "Ensure administrative accounts enforce MFA."
+    category: "identity"
+    severity: "high"
+    requires:
+      - "identity_config"
+    max_evidence_age_hours: 168
+    rule:
+      engine: "yaml"
+      quantifier: "all"
+      all_of:
+        - field: "mfa_enabled_for_admins"
+          op: "eq"
+          value: true
+    citations:
+      - source: "${name} Privacy Framework"
+        clause: "Section 1"
+        excerpt: "Replace with legal-reviewed citation before requesting verified status."
+    remediation: "Enable MFA for all privileged user accounts."
+`,
+      "utf8",
+    );
+    writeFileSync(
+      join(target, "locales", "en.json"),
+      JSON.stringify({ locale: "en", pack: name, notices: ["Not legal advice."] }, null, 2) + "\n",
+      "utf8",
+    );
+    console.log(`Scaffolded country pack at ${target}`);
+    return;
+  }
   if (kind !== "platform" && kind !== "compliance") {
-    throw new Error("Usage: sampati-sdk init <platform|compliance> <name> [--out dir]");
+    throw new Error("Usage: sampati-sdk init <platform|compliance|python|country> <name> [--out dir]");
   }
   const slug = slugify(name);
   const kebab = slug.replace(/_/g, "-");
@@ -550,11 +719,108 @@ function main(): void {
     initPlugin(kind, name, outDir);
     return;
   }
+  if (cmd === "mock-evidence") {
+    const evType = args[1] ?? "identity_config";
+    const count = Number(argValue(args, "--count") ?? "1");
+    const status = (argValue(args, "--status") ?? "complete") as CollectionStatus;
+    const outPath = argValue(args, "--out");
+    const records = generateMockEvidence({ evidenceType: evType, count, status });
+    const json = JSON.stringify({ status, records }, null, 2) + "\n";
+    if (outPath) {
+      writeFileSync(resolve(outPath), json, "utf8");
+      console.log(`Wrote ${records.length} mock evidence record(s) to ${resolve(outPath)}`);
+    } else {
+      console.log(json);
+    }
+    return;
+  }
+  if (cmd === "check") {
+    const dir = args[1];
+    if (!dir) {
+      console.error("Usage: sampati-sdk check <plugin-dir> [--ce-version 0.1.0]");
+      process.exit(1);
+    }
+    const manifest = yaml.load(
+      readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
+    ) as PluginManifest;
+    const report = checkPluginCompatibility(manifest, {
+      targetCeVersion: argValue(args, "--ce-version") ?? "0.1.0",
+    });
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.compatible) process.exit(1);
+    return;
+  }
+  if (cmd === "run") {
+    const dir = args[1];
+    if (!dir) {
+      console.error("Usage: sampati-sdk run <plugin-dir> [--method manifest|health_check|collect] [--config file.json]");
+      process.exit(1);
+    }
+    const method = (argValue(args, "--method") ?? "collect") as "manifest" | "health_check" | "collect";
+    const cfgPath = argValue(args, "--config");
+    const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
+    const res = runPluginPlayground({ pluginDir: dir, method, config });
+    console.log(res.summary);
+    console.log(JSON.stringify(res, null, 2));
+    if (!res.ok) process.exit(1);
+    return;
+  }
+  if (cmd === "dev") {
+    const dir = args[1];
+    if (!dir) {
+      console.error("Usage: sampati-sdk dev <plugin-dir> [--method manifest|health_check|collect] [--once]");
+      process.exit(1);
+    }
+    const method = (argValue(args, "--method") ?? "manifest") as "manifest" | "health_check" | "collect";
+    if (args.includes("--once")) {
+      const ev = runDevOnce({ pluginDir: dir, method });
+      console.log(JSON.stringify(ev, null, 2));
+      if (!ev.validationOk || (ev.runResult && !ev.runResult.ok)) process.exit(1);
+      return;
+    }
+    console.log(`Watching ${resolve(dir)} (Ctrl+C to exit)...`);
+    watchPluginDev({
+      pluginDir: dir,
+      method,
+      onEvent: (ev) => console.log(`[${ev.timestamp}] ${ev.triggerFile ?? "initial"}: ${ev.runResult?.summary ?? ev.validationErrors.join("; ")}`),
+    });
+    return;
+  }
+  if (cmd === "migrate") {
+    const dir = args[1];
+    if (!dir) {
+      console.error("Usage: sampati-sdk migrate <plugin-dir> [--to 1.0.0]");
+      process.exit(1);
+    }
+    const manifest = yaml.load(
+      readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
+    ) as PluginManifest;
+    const report = analyzePluginMigration(manifest, argValue(args, "--to") ?? "1.0.0");
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+  if (cmd === "updates") {
+    const regPath = args[1] ?? "marketplace/registry.json";
+    const installedRaw = argValue(args, "--installed") ?? "";
+    const registry = JSON.parse(readFileSync(resolve(regPath), "utf8")) as MarketplaceRegistry;
+    const installed = installedRaw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((pair) => {
+        const [plugin_id, version] = pair.split("@");
+        return { plugin_id, version: version || "0.0.0" };
+      });
+    console.log(JSON.stringify(checkPluginUpdates(registry, installed), null, 2));
+    return;
+  }
   if (cmd === "marketplace") {
     handleMarketplaceCommand(args.slice(1));
     return;
   }
-  console.error("Usage: sampati-sdk <init|validate|marketplace> ...");
+  console.error(
+    "Usage: sampati-sdk <init|validate|check|run|dev|mock-evidence|migrate|updates|marketplace> ...",
+  );
   process.exit(1);
 }
 

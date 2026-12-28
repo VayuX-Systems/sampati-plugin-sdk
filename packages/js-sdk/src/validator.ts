@@ -383,6 +383,23 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
 }
 
 const FORBIDDEN_HOST_RE = /^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|example\.com|example\.org)/i;
+const KNOWN_LICENSES = new Set([
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MPL-2.0",
+  "LGPL-3.0",
+  "LGPL-3.0-only",
+  "GPL-3.0",
+  "GPL-3.0-only",
+  "AGPL-3.0",
+  "AGPL-3.0-only",
+  "Proprietary",
+]);
+const SPOOF_REVIEWER_RE = /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a)$/i;
+const PLACEHOLDER_DESC_RE = /^(replace with|todo|tbd|example plugin)/i;
 
 function validateMarketplaceListingInternal(obj: unknown, file: string): ValidationReport {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
@@ -407,6 +424,16 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
     if (FORBIDDEN_HOST_RE.test(listing.repository)) {
       errors.push(
         `${file} [repository]: must point to a real public HTTPS repository. Hint: replace localhost/example URLs with your GitHub repo URL.`,
+      );
+    }
+    if (!KNOWN_LICENSES.has(listing.license)) {
+      warnings.push(
+        `license '${listing.license}' is not in the standard SPDX allowlist; verify license compatibility before publishing.`,
+      );
+    }
+    if (listing.description.trim().length < 20 || PLACEHOLDER_DESC_RE.test(listing.description.trim())) {
+      errors.push(
+        `${file} [description]: description must be at least 20 characters and must not use placeholder text. Hint: describe what this plugin collects or checks.`,
       );
     }
     if (listing.plugin_type === "compliance" && !listing.framework) {
@@ -439,9 +466,18 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
         );
       }
       if (ver.verification.status === "verified") {
-        if (!ver.verification.reviewed_by || !ver.verification.reviewed_at) {
+        const reviewer = String(ver.verification.reviewed_by ?? "").trim();
+        if (!reviewer || !ver.verification.reviewed_at) {
           errors.push(
             `${file} [${verPath}.verification]: verified status requires 'reviewed_by' and 'reviewed_at'. Hint: fill both fields or set status to 'pending'.`,
+          );
+        } else if (SPOOF_REVIEWER_RE.test(reviewer) || reviewer.toLowerCase() === listing.author.name.trim().toLowerCase()) {
+          errors.push(
+            `${file} [${verPath}.verification.reviewed_by]: self-claimed verification ('${reviewer}') is rejected. Hint: only independent maintainers may mark a release verified.`,
+          );
+        } else if (listing.plugin_type === "compliance" && !ver.verification.notes) {
+          errors.push(
+            `${file} [${verPath}.verification.notes]: verified compliance packs must document legal-review scope and citations in 'notes'.`,
           );
         } else {
           verifiedVersions.add(ver.version);

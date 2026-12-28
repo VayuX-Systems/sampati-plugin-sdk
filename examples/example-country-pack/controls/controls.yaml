@@ -1,0 +1,24 @@
+controls:
+  - schema_version: "1.0.0"
+    control_id: "IN-EX-001"
+    framework: "IN-EXAMPLE"
+    framework_version: "2026.1"
+    title: "Multi-factor authentication for privileged accounts"
+    description: "Ensure administrative accounts have MFA enforced."
+    category: "identity"
+    severity: "high"
+    requires:
+      - "identity_config"
+    max_evidence_age_hours: 168
+    rule:
+      engine: "yaml"
+      quantifier: "all"
+      all_of:
+        - field: "mfa_enabled_for_admins"
+          op: "eq"
+          value: true
+    citations:
+      - source: "Example India Compliance Pack"
+        clause: "Section 1"
+        excerpt: "Illustrative example citation — replace with lawyer-reviewed text."
+    remediation: "Enable MFA for all administrator accounts and re-run collection."

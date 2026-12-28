@@ -1,6 +1,6 @@
 {
   "name": "@sampati/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1-beta",
   "description": "MIT-licensed JavaScript/TypeScript SDK and CLI for building Sampati platform and compliance plugins.",
   "license": "MIT",
   "author": "VayuX Systems LLP <contact@vayuxsystems.com>",

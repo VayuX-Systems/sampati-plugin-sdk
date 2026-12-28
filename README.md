@@ -70,7 +70,20 @@ node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-platfor
 node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-framework
 ```
 
-See [Plugin Architecture](docs/architecture.md) and the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md).
+See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md), and the [30-Minute First Plugin Tutorial](docs/tutorial-first-plugin.md).
+
+### Guides & Design Docs
+
+- [Build Your First Plugin (30-min tutorial)](docs/tutorial-first-plugin.md)
+- [Country Pack Authoring Guide](docs/country-pack-guide.md) & [example-country-pack](examples/example-country-pack/)
+- [Compliance Pack Guide & Legal-Review Gate](docs/compliance-pack-guide.md)
+- [Python Platform Plugin Template](examples/example-python-platform-plugin/)
+- [Plugin Signing & Provenance Design](docs/plugin-signing-design.md)
+- [Permissions Manifest & Sandbox Design](docs/permissions-sandbox-design.md)
+- [Verified Publisher Identity Policy](docs/verified-publisher-policy.md)
+- [Schema Deprecation & Migration Policy](docs/schema-deprecation-policy.md)
+- [Changelog Format & Update Checks](docs/changelog-format.md)
+- [Marketplace Submission & PR Checks](docs/marketplace-pr-checks.md)
 
 ---
 
