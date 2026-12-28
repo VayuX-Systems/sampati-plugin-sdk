@@ -1,6 +1,14 @@
 name: Marketplace Verification
 
 on:
+  pull_request:
+    branches:
+      - Development
+      - main
+    paths:
+      - "marketplace/**"
+      - "schemas/**"
+      - "packages/js-sdk/**"
   workflow_dispatch:
     inputs:
       strict:
@@ -27,8 +35,8 @@ jobs:
       - run: npm run build
       - name: Strict schema, commit-SHA, SHA-256 & registry parity validation
         run: |
-          if [ "${{ inputs.strict }}" = "true" ]; then
-            node packages/js-sdk/dist/cli.js marketplace validate --strict
-          else
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.strict }}" = "false" ]; then
             node packages/js-sdk/dist/cli.js marketplace validate
+          else
+            node packages/js-sdk/dist/cli.js marketplace validate --strict
           fi
