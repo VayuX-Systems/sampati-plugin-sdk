@@ -18,6 +18,8 @@ import {
   auditPluginDirectory,
   buildEvidenceRecord,
   buildMarketplaceIndex,
+  checkPluginCompatibility,
+  checkSemverRange,
   createCollectContext,
   findSecretLeaks,
   loadControlsYaml,
@@ -841,6 +843,136 @@ framework: "TEST"
     assert.ok(spacedFinding);
     assert.equal(spacedFinding.file, "controls/Team A (v2).yaml");
     assert.match(spacedFinding.message, /Hint:/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("checkSemverRange handles ranges, prereleases, and invalid inputs", () => {
+  assert.equal(checkSemverRange("0.1.0", ">=0.1.0,<0.2.0").ok, true);
+  assert.equal(checkSemverRange("0.2.0", ">=0.1.0,<0.2.0").ok, false);
+  assert.equal(checkSemverRange("1.5.0", "^1.2.3").ok, true);
+  assert.equal(checkSemverRange("2.0.0", "^1.2.3").ok, false);
+  assert.equal(checkSemverRange("0.2.5", "^0.2.3").ok, true);
+  assert.equal(checkSemverRange("0.3.0", "^0.2.3").ok, false);
+  assert.equal(checkSemverRange("1.2.9", "~1.2.3").ok, true);
+  assert.equal(checkSemverRange("1.3.0", "~1.2.3").ok, false);
+  assert.equal(checkSemverRange("0.2.0-alpha.1", ">=0.1.0,<0.2.0").ok, false);
+  assert.equal(checkSemverRange("2.0.0-beta.1", "^1.2.3-alpha.1").ok, false);
+  assert.equal(checkSemverRange("2.0.0-beta.1", "^1.2.3-alpha.1,>=2.0.0-alpha.1").ok, false);
+  assert.equal(checkSemverRange("1.3.0-alpha.1", "~1.2.3-alpha.1,>=1.3.0-alpha.1").ok, false);
+  assert.equal(checkSemverRange("1.2.3-beta.1", "^1.2.3-alpha.1").ok, true);
+  assert.equal(checkSemverRange("0.1.0-alpha.2", ">=0.1.0-alpha.1,<0.2.0").ok, true);
+  assert.equal(
+    checkSemverRange("99999999999999999999.0.0", ">99999999999999999998.0.0").ok,
+    true,
+  );
+  assert.equal(checkSemverRange("not-semver", ">=0.1.0").ok, false);
+  assert.equal(checkSemverRange("0.1.0", ">=0.1.0,").ok, false);
+  assert.equal(checkSemverRange("0.1.0", "").ok, false);
+});
+
+test("checkPluginCompatibility and check CLI report pass and fail cleanly", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "sampati-sdk-compat-"));
+  const cliJs = join(SDK_ROOT, "packages", "js-sdk", "dist", "cli.js");
+  try {
+    execFileSync("node", [cliJs, "init", "platform", "Compat Test", "--out", tmp]);
+    const pluginDir = join(tmp, "sampati-plugin-compat-test");
+
+    const okReport = checkPluginCompatibility(pluginDir, { sdkVersion: "0.1.0", ceVersion: "0.1.0" });
+    assert.equal(okReport.compatible, true);
+    assert.ok(okReport.checks.every((c) => c.status === "pass"));
+
+    const explicitOverride = checkPluginCompatibility(pluginDir, {
+      sdkVersion: "0.1.0",
+      ceVersion: "0.3.0",
+    });
+    assert.equal(explicitOverride.compatible, true);
+    assert.equal(explicitOverride.checks.find((c) => c.name === "ce_version")?.status, "pass");
+
+    const failReport = checkPluginCompatibility(pluginDir, { sdkVersion: "0.2.0", ceVersion: "0.2.0" });
+    assert.equal(failReport.compatible, false);
+    assert.equal(failReport.checks.find((c) => c.name === "sdk_version")?.status, "fail");
+    assert.equal(failReport.checks.find((c) => c.name === "ce_version")?.status, "fail");
+
+    const badExplicitSdk = checkPluginCompatibility(pluginDir, {
+      sdkVersion: "bad",
+      ceVersion: "0.3.0",
+    });
+    assert.equal(badExplicitSdk.compatible, false);
+    assert.equal(badExplicitSdk.checks.find((c) => c.name === "sdk_version")?.status, "fail");
+    assert.equal(badExplicitSdk.checks.find((c) => c.name === "ce_version")?.status, "fail");
+
+    const provisionalCeFail = checkPluginCompatibility(pluginDir, { ceVersion: "0.3.0" });
+    assert.equal(provisionalCeFail.compatible, false);
+    assert.equal(provisionalCeFail.checks.find((c) => c.name === "ce_version")?.status, "fail");
+
+    const cliOk = spawnSync("node", [cliJs, "check", pluginDir, "--sdk-version", "0.1.0"], {
+      encoding: "utf8",
+    });
+    assert.equal(cliOk.status, 0, cliOk.stderr);
+    assert.equal((JSON.parse(cliOk.stdout) as { compatible: boolean }).compatible, true);
+
+    const cliEqFail = spawnSync("node", [cliJs, "check", pluginDir, "--ce-version=0.3.0"], {
+      encoding: "utf8",
+    });
+    assert.equal(cliEqFail.status, 1);
+    const eqParsed = JSON.parse(cliEqFail.stdout) as {
+      compatible: boolean;
+      target_ce_version: string | null;
+    };
+    assert.equal(eqParsed.compatible, false);
+    assert.equal(eqParsed.target_ce_version, "0.3.0");
+
+    const cliFail = spawnSync("node", [cliJs, "check", pluginDir, "--ce-version", "0.3.0"], {
+      encoding: "utf8",
+    });
+    assert.equal(cliFail.status, 1);
+    assert.equal((JSON.parse(cliFail.stdout) as { compatible: boolean }).compatible, false);
+
+    const cliMissingFlag = spawnSync("node", [cliJs, "check", pluginDir, "--sdk-version"], {
+      encoding: "utf8",
+    });
+    assert.equal(cliMissingFlag.status, 1);
+    assert.match(cliMissingFlag.stderr, /Missing value for --sdk-version/);
+
+    const cliUnknownFlag = spawnSync("node", [cliJs, "check", pluginDir, "--bogus"], {
+      encoding: "utf8",
+    });
+    assert.equal(cliUnknownFlag.status, 1);
+    assert.match(cliUnknownFlag.stderr, /Unknown argument: --bogus/);
+
+    const cliDupFlag = spawnSync(
+      "node",
+      [cliJs, "check", pluginDir, "--sdk-version", "0.1.0", "--sdk-version=0.1.0"],
+      { encoding: "utf8" },
+    );
+    assert.equal(cliDupFlag.status, 1);
+    assert.match(cliDupFlag.stderr, /Duplicate flag: --sdk-version/);
+
+    const badSchemaDir = join(tmp, "bad-schema");
+    mkdirSync(badSchemaDir, { recursive: true });
+    writeFileSync(
+      join(badSchemaDir, "manifest.yaml"),
+      `schema_version: "2.0.0"
+id: "acme.bad_schema"
+name: "Bad Schema"
+version: "0.1.0"
+plugin_type: "platform"
+sdk_version: ">=0.1.0,<0.2.0"
+entrypoint: "dist/plugin.js"
+runtime: "node"
+description: "Tests incompatible schema major version."
+provides_evidence_types: ["acme.ev"]
+`,
+    );
+    const badSchema = checkPluginCompatibility(badSchemaDir);
+    assert.equal(badSchema.compatible, false);
+    assert.equal(badSchema.checks.find((c) => c.name === "schema_version")?.status, "fail");
+
+    const missing = checkPluginCompatibility(join(tmp, "nope"));
+    assert.equal(missing.compatible, false);
+    assert.equal(missing.checks[0].name, "manifest");
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

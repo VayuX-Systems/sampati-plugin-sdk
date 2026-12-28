@@ -36,7 +36,7 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
   - `redactSecrets`, `redactString`, `findSecretLeaks`, `computeEvidenceHash`, `buildEvidenceRecord`
   - `retryAsync`, `AsyncRateLimiter`, `paginateCursor` (loop detection)
   - Contract test harness (`runPlatformContractTest`, `runComplianceContractTest`, `validatePluginDirectory`, `validateMarketplaceDirectory`)
-  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`, `sampati-sdk marketplace init|submit|audit|validate|build`)
+  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`, `sampati-sdk check <dir> [--sdk-version <ver>] [--ce-version <ver>]`, `sampati-sdk marketplace init|submit|audit|validate|build`)
 - **Rust SDK Crate ([`crates/sampati-sdk/`](crates/sampati-sdk/)):**
   - Native Rust schemas, secret redaction, async retry/rate-limiter/pagination, stdio server helpers (`serve_platform_plugin`, `serve_compliance_plugin`), and contract test harness
 - **Community Plugin Marketplace ([`marketplace/`](marketplace/)):**
@@ -68,7 +68,10 @@ node packages/js-sdk/dist/cli.js init platform "My Platform" --out ./my-plugins
 node packages/js-sdk/dist/cli.js init compliance "My Framework" --out ./my-plugins
 node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-platform
 node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-framework
+node packages/js-sdk/dist/cli.js check ./my-plugins/sampati-plugin-my-platform --sdk-version 0.1.0 --ce-version 0.1.0
 ```
+
+`sampati-sdk check` defaults `--sdk-version` to the installed SDK version (`0.1.0`), supports `>=`, `<=`, `>`, `<`, `=`, `==`, `^`, `~`, and comma-separated AND ranges, and exits `0` when compatible or `1` when incompatible or given invalid arguments. Because v1 has no CE-to-SDK matrix yet, `--ce-version` runs a provisional check against `sdk_version` unless `--sdk-version` is passed explicitly.
 
 See [Plugin Architecture](docs/architecture.md) and the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md).
 

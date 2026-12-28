@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import yaml from "js-yaml";
 import type { PluginManifest } from "./types.js";
+import { checkPluginCompatibility } from "./compat.js";
 import {
   auditPluginDirectory,
   buildMarketplaceIndex,
@@ -550,11 +551,65 @@ function main(): void {
     initPlugin(kind, name, outDir);
     return;
   }
+  if (cmd === "check") {
+    const dir = args[1];
+    if (!dir || dir.startsWith("--")) {
+      console.error("Usage: sampati-sdk check <plugin-dir> [--sdk-version <ver>] [--ce-version <ver>]");
+      process.exit(1);
+    }
+    const rest = args.slice(2);
+    let sdkVersion: string | undefined;
+    let ceVersion: string | undefined;
+    for (let i = 0; i < rest.length; i += 1) {
+      const token = rest[i];
+      let flag = token;
+      let val: string | undefined;
+      const eq = token.indexOf("=");
+      if (eq >= 0) {
+        flag = token.slice(0, eq);
+        val = token.slice(eq + 1);
+      } else {
+        val = rest[i + 1];
+        i += 1;
+      }
+      if (flag !== "--sdk-version" && flag !== "--ce-version") {
+        console.error(`Unknown argument: ${token}`);
+        process.exit(1);
+      }
+      if (!val || val.startsWith("--")) {
+        console.error(`Missing value for ${flag}`);
+        process.exit(1);
+      }
+      if (flag === "--sdk-version") {
+        if (sdkVersion !== undefined) {
+          console.error("Duplicate flag: --sdk-version");
+          process.exit(1);
+        }
+        sdkVersion = val;
+      } else {
+        if (ceVersion !== undefined) {
+          console.error("Duplicate flag: --ce-version");
+          process.exit(1);
+        }
+        ceVersion = val;
+      }
+    }
+    const report = checkPluginCompatibility(resolve(dir), {
+      sdkVersion,
+      ceVersion,
+      explicitSdkVersion: sdkVersion !== undefined,
+    });
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.compatible) {
+      process.exit(1);
+    }
+    return;
+  }
   if (cmd === "marketplace") {
     handleMarketplaceCommand(args.slice(1));
     return;
   }
-  console.error("Usage: sampati-sdk <init|validate|marketplace> ...");
+  console.error("Usage: sampati-sdk <init|validate|check|marketplace> ...");
   process.exit(1);
 }
 
