@@ -467,9 +467,15 @@ function validateMarketplaceListingInternal(obj: unknown, file: string): Validat
       }
       if (ver.verification.status === "verified") {
         const reviewer = String(ver.verification.reviewed_by ?? "").trim();
-        if (!reviewer || !ver.verification.reviewed_at) {
+        const reviewedAt = String(ver.verification.reviewed_at ?? "").trim();
+        const reviewedAtMs = Date.parse(reviewedAt);
+        if (!reviewer || !reviewedAt) {
           errors.push(
             `${file} [${verPath}.verification]: verified status requires 'reviewed_by' and 'reviewed_at'. Hint: fill both fields or set status to 'pending'.`,
+          );
+        } else if (Number.isNaN(reviewedAtMs) || reviewedAtMs > Date.now() + 5 * 60 * 1000) {
+          errors.push(
+            `${file} [${verPath}.verification.reviewed_at]: '${reviewedAt}' must be a valid past/present ISO-8601 timestamp (future timestamps rejected).`,
           );
         } else if (SPOOF_REVIEWER_RE.test(reviewer) || reviewer.toLowerCase() === listing.author.name.trim().toLowerCase()) {
           errors.push(
