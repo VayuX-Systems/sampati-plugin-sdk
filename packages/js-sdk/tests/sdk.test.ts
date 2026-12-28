@@ -845,6 +845,8 @@ framework: "TEST"
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
 test("example compliance plugin validates and passes compliance contract test", () => {
   const exampleDir = join(SDK_ROOT, "examples", "example-compliance-plugin");
   const dirReport = validatePluginDirectory(exampleDir);
