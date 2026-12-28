@@ -35,8 +35,9 @@ export function diffPermissions(
   oldPerms: PermissionDecl[] = [],
   newPerms: PermissionDecl[] = [],
 ): { added: string[]; removed: string[] } {
-  const oldSet = new Set(oldPerms.map((p) => p.scope));
-  const newSet = new Set(newPerms.map((p) => p.scope));
+  const key = (p: PermissionDecl) => `${p.scope}:${p.read_only === false ? "rw" : "ro"}`;
+  const oldSet = new Set(oldPerms.map(key));
+  const newSet = new Set(newPerms.map(key));
   const added = [...newSet].filter((s) => !oldSet.has(s)).sort();
   const removed = [...oldSet].filter((s) => !newSet.has(s)).sort();
   return { added, removed };
@@ -58,7 +59,8 @@ export function checkPluginUpdates(
 
     const currentEntry = listing.versions.find((v) => v.version === item.version);
     const sorted = [...listing.versions].sort((a, b) => compareSemver(b.version, a.version));
-    const latest = sorted.find((v) => v.verification.status !== "revoked") ?? sorted[0];
+    const latest = sorted.find((v) => v.verification.status === "verified");
+    if (!latest) continue;
 
     const isRevoked = currentEntry?.verification.status === "revoked";
     const isOutdated = compareSemver(latest.version, item.version) > 0;

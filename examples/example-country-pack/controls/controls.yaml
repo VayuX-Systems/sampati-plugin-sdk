@@ -15,7 +15,7 @@ controls:
       quantifier: "all"
       all_of:
         - field: "mfa_enabled_for_admins"
-          op: "eq"
+          op: "equals"
           value: true
     citations:
       - source: "Example India Compliance Pack"

@@ -535,9 +535,9 @@ export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegis
 
   return {
     schema_version: "1.0.0",
-    generated_at: "2026-12-26T00:00:00Z",
+    generated_at: new Date().toISOString(),
     security_policy: {
-      requires_maintainer_review: false,
+      requires_maintainer_review: true,
       requires_commit_sha_pin: true,
       requires_sha256_integrity: true,
       update_policy:
@@ -573,9 +573,15 @@ const SUSPICIOUS_PATTERNS: Array<{
   },
   {
     severity: "high",
-    re: /node:child_process|["']child_process["']|\bexecSync\b|\bspawnSync\b/,
+    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|subprocess\.run|subprocess\.Popen|os\.system)\b/,
     message:
-      "Subprocess spawning (`child_process`) inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs.",
+      "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs.",
+  },
+  {
+    severity: "high",
+    re: /AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}/,
+    message:
+      "Possible hardcoded secret literal detected. Hint: remove credentials from plugin source and read them from context.secrets.",
   },
   {
     severity: "high",
@@ -675,6 +681,14 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
         scanDir(full, rel);
         continue;
       }
+      if (name === ".env" || name.startsWith(".env.")) {
+        findings.push({
+          severity: "high",
+          file: rel,
+          message: `${rel}: environment secret file found inside plugin directory. Hint: delete or exclude '${name}' before publishing.`,
+        });
+        continue;
+      }
       const ext = extname(name).toLowerCase();
       if (ext === ".node") {
         findings.push({
@@ -684,7 +698,15 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
         });
         continue;
       }
-      if (![".js", ".mjs", ".cjs", ".ts", ".rs"].includes(ext) || st.size > 512 * 1024) {
+      if (![".js", ".mjs", ".cjs", ".ts", ".rs", ".py", ".sh"].includes(ext)) {
+        continue;
+      }
+      if (st.size > 512 * 1024) {
+        findings.push({
+          severity: "medium",
+          file: rel,
+          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(st.size / 1024)} KB) and requires manual review.`,
+        });
         continue;
       }
       const content = readFileSync(full, "utf8");
@@ -808,11 +830,19 @@ export function validateMarketplaceDirectory(
     } else {
       try {
         const expected = buildMarketplaceIndex(marketplaceRoot);
-        const actualPlugins = JSON.stringify((actualRaw as MarketplaceRegistry).plugins);
+        const actualReg = actualRaw as MarketplaceRegistry;
+        const actualPlugins = JSON.stringify(actualReg.plugins);
         const expectedPlugins = JSON.stringify(expected.plugins);
+        const actualPolicy = JSON.stringify(actualReg.security_policy);
+        const expectedPolicy = JSON.stringify(expected.security_policy);
         if (options.strictRegistryParity && actualPlugins !== expectedPlugins) {
           errors.push(
             "registry.json: out of sync with plugins/*/listing.json. Hint: run 'sampati-sdk marketplace build'.",
+          );
+        }
+        if (options.strictRegistryParity && actualPolicy !== expectedPolicy) {
+          errors.push(
+            "registry.json [security_policy]: does not match enforced SDK security policy. Hint: run 'sampati-sdk marketplace build'.",
           );
         }
       } catch (err) {

@@ -54,6 +54,7 @@ export interface PluginManifest {
   homepage?: string | null;
   is_reference_fixture?: boolean;
   permissions?: PermissionDecl[];
+  allowed_hosts?: string[];
   provides_evidence_types?: string[];
   requires_evidence_types?: string[];
   framework?: string | null;

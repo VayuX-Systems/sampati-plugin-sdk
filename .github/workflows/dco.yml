@@ -1,0 +1,30 @@
+name: DCO Sign-off Check
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: Verify DCO Signed-off-by trailer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check every commit in PR carries Signed-off-by
+        if: github.event_name == 'pull_request'
+        run: |
+          MISSING=0
+          for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..HEAD"); do
+            if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing a valid Signed-off-by trailer (use git commit -s)"
+              MISSING=1
+            fi
+          done
+          exit "$MISSING"

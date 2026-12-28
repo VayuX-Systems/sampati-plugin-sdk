@@ -1,0 +1,7 @@
+# Default owner for all SDK changes
+* @VayuX-Systems/maintainers
+
+# Marketplace listings, schemas, and CI workflows require maintainer review
+/marketplace/ @VayuX-Systems/maintainers
+/schemas/ @VayuX-Systems/maintainers
+/.github/ @VayuX-Systems/maintainers

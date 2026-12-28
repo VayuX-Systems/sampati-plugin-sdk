@@ -63,6 +63,11 @@ export function runPluginPlayground(options: {
       input: JSON.stringify(req),
       encoding: "utf8",
       timeout: options.timeoutMs ?? 15_000,
+      maxBuffer: 10 * 1024 * 1024,
+      env: {
+        PATH: process.env.PATH ?? "",
+        ...(process.env.NODE_PATH ? { NODE_PATH: process.env.NODE_PATH } : {}),
+      },
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -94,17 +99,41 @@ export function runPluginPlayground(options: {
     };
   }
 
-  const resp = JSON.parse(lastLine) as { ok: boolean; result?: unknown; error?: string };
+  let resp: { ok: boolean; result?: unknown; error?: string };
+  try {
+    resp = JSON.parse(lastLine) as { ok: boolean; result?: unknown; error?: string };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      method,
+      plugin_id: manifest.id,
+      error: `Invalid JSON response from plugin: ${msg}`,
+      validation_errors: [],
+      secret_leaks: [],
+      summary: `FAIL ${manifest.id} (${method}): invalid JSON`,
+    };
+  }
   const validationErrors: string[] = [];
   const secretLeaks: string[] = [];
   const knownSecrets = Object.values(options.secrets ?? {});
 
-  if (resp.ok && method === "collect" && resp.result) {
-    const batch = resp.result as EvidenceBatch;
-    for (const rec of batch.records ?? []) {
-      const rep = validateEvidenceObject(rec);
-      validationErrors.push(...rep.errors);
-      secretLeaks.push(...findSecretLeaks(rec, knownSecrets));
+  if (resp.ok && method === "health_check") {
+    const hc = resp.result as { ok?: boolean; message?: string } | null;
+    if (!hc || typeof hc.ok !== "boolean" || !hc.ok) {
+      validationErrors.push(`health_check reported ok=${String(hc?.ok)}: ${hc?.message ?? "unhealthy"}`);
+    }
+  }
+  if (resp.ok && method === "collect") {
+    const batch = resp.result as EvidenceBatch | null;
+    if (!batch || !Array.isArray(batch.records)) {
+      validationErrors.push("collect result must be an EvidenceBatch object with a 'records' array.");
+    } else {
+      for (const rec of batch.records) {
+        const rep = validateEvidenceObject(rec);
+        validationErrors.push(...rep.errors);
+        secretLeaks.push(...findSecretLeaks(rec, knownSecrets));
+      }
     }
   }
 

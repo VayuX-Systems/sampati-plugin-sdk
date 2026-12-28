@@ -150,6 +150,17 @@
   "additionalProperties": false,
   "description": "Canonical v1 manifest shipped with every Sampati platform or compliance plugin.",
   "properties": {
+    "allowed_hosts": {
+      "description": "Optional allowlist of outbound hostnames or '*.suffix' patterns declared by the plugin.",
+      "items": {
+        "maxLength": 253,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Allowed Hosts",
+      "type": "array",
+      "uniqueItems": true
+    },
     "author": {
       "default": "Community",
       "maxLength": 120,
