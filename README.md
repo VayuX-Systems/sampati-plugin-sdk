@@ -47,6 +47,8 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 
 ## Quickstart
 
+**Prerequisites:** Node.js **≥ 22** (for JS/TS SDK & tests) and stable Rust (for `sampati-sdk` crate).
+
 ```bash
 # Install npm workspace & build JS/TS SDK + validate Marketplace
 npm install
