@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "msg91.comms",
+  "name": "MSG91",
+  "description": "Official Sampati platform plugin for MSG91 \u2014 collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "account:read_status",
+      "reason": "Verify authkey validity via read-only account balance/status endpoint without sending messages.",
+      "read_only": true
+    },
+    {
+      "scope": "sms:sender_and_templates_read",
+      "reason": "List DLT sender IDs and template approval metadata without storing message bodies or phone numbers.",
+      "read_only": true
+    },
+    {
+      "scope": "whatsapp:templates_read",
+      "reason": "Optionally list approved WhatsApp template metadata when enabled.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "consent_record",
+    "retention_schedule",
+    "identity_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "6e21ac19cfd24f4b7e6313130b0763f0a522bfe3",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
+      "artifact_sha256": "048fc5e4a9110d35cabb9967a4ba47b626e8e61fc2208776845d8b0f6d44bbaa",
+      "manifest_sha256": "385f77bde33b8eb91a846afeff674be3f7080559098176c609e7baf23f0fa122",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of MSG91 platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

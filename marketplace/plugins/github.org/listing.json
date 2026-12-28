@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "github.org",
+  "name": "GitHub",
+  "description": "Official Sampati platform plugin for GitHub \u2014 collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-github",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-github",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "metadata:read",
+      "reason": "List organization repositories and default branch metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "administration:read",
+      "reason": "Read branch protection rules and automated security fix settings.",
+      "read_only": true
+    },
+    {
+      "scope": "vulnerability_alerts:read",
+      "reason": "Read open Dependabot vulnerability alert counts per repository.",
+      "read_only": true
+    },
+    {
+      "scope": "secret_scanning_alerts:read",
+      "reason": "Read open secret scanning alert counts per repository.",
+      "read_only": true
+    },
+    {
+      "scope": "members:read",
+      "reason": "Read organization two-factor authentication enforcement and member compliance.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "change_record",
+    "vulnerability_scan"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
+      "artifact_sha256": "213eaa389d8e141757797175632da286133ea927b2525442deaf41bd79be66aa",
+      "manifest_sha256": "86c3e37e9f709b8b6004059b66756159f478a5fee47b99670747635a3ed28d34",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of GitHub platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

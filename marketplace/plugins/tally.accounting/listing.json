@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "tally.accounting",
+  "name": "TallyPrime",
+  "description": "Official Sampati platform plugin for TallyPrime \u2014 collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "xml_gateway:company_metadata_read",
+      "reason": "Export company security control, Edit Log (audit trail), and backup configuration flags ONLY. Zero voucher or ledger amounts are queried or stored.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "access_control_config",
+    "logging_config",
+    "log_config",
+    "backup_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "10a8b1d16c09a0ac663ce614cb83dbf83c5edae3",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
+      "artifact_sha256": "15bbea33000d8d4701c2040c704b5a56df9625e9003ccc98fcfd474cf5bc1200",
+      "manifest_sha256": "c1ce1238aeac82dd2dda4bbe73eaf19382785e07615d585c9e82dc7a28ecc32a",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of TallyPrime platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

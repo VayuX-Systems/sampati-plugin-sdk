@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "google.workspace",
+  "name": "Google Workspace",
+  "description": "Official Sampati platform plugin for Google Workspace \u2014 collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "https://www.googleapis.com/auth/admin.directory.user.readonly",
+      "reason": "Inventory users, admin flags, 2SV enrollment/enforcement, and last login timestamps.",
+      "read_only": true
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/admin.directory.group.readonly",
+      "reason": "Count directory groups for access control visibility.",
+      "read_only": true
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/admin.reports.audit.readonly",
+      "reason": "Read admin and Drive external sharing audit event metadata.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "logging_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "95ec8f46d4d3281ee31d4c6617d710f55576dfdf",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.1.0/google.workspace-v0.1.0.tgz",
+      "artifact_sha256": "420e7b02732cebdfe4d772de6eaa7d0844f121c701908106b2bfa23bde6ffa82",
+      "manifest_sha256": "5e930fe7d65902df6cbdbd8677b1859ddcdb620bd5e30839f253b79c75c04bf0",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of Google Workspace platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

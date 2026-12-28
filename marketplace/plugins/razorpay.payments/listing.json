@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "razorpay.payments",
+  "name": "Razorpay",
+  "description": "Official Sampati platform plugin for Razorpay \u2014 collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "webhooks:read",
+      "reason": "Inspect webhook endpoint URLs, active status, HTTPS enforcement, and whether signing secrets are configured (without storing secret values).",
+      "read_only": true
+    },
+    {
+      "scope": "payments:read_count_only",
+      "reason": "Perform a minimal count=1 health check to confirm API key validity without retaining any payment or customer data.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "identity_config",
+    "access_control_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "5c6a8ffa416f8bc289f20d752eddf1b5e1c0bb49",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
+      "artifact_sha256": "5d5106c1ad40775800550a2addcb0206db8ff605d51e9e64873c64e15cf7c718",
+      "manifest_sha256": "6581e095879acec95cb110fb302cb0b6ccb88d02ad07aba6151a68b9ea91ba1b",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of Razorpay platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

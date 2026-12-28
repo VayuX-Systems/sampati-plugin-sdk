@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "zoho.org",
+  "name": "Zoho",
+  "description": "Official Sampati platform plugin for Zoho \u2014 collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "ZohoCRM.users.READ",
+      "reason": "Inventory Zoho organization users, status, and profiles.",
+      "read_only": true
+    },
+    {
+      "scope": "ZohoCRM.settings.roles.READ",
+      "reason": "Inspect Zoho role hierarchy and least-privilege indicators.",
+      "read_only": true
+    },
+    {
+      "scope": "ZohoCRM.settings.data_backup.READ",
+      "reason": "Read scheduled data backup configuration metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "ZohoCRM.settings.READ",
+      "reason": "Verify audit log export availability and org security metadata.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "logging_config",
+    "backup_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
+      "artifact_sha256": "00ea54365af90b72cc6cf0a5665c9137ffaa8337b8b0bffd2dcaed1e7bda82cd",
+      "manifest_sha256": "5a2a32461c629b9bb23c59b6c41e7d620fd7ee24e40cd1f018be6cee78e685d3",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of Zoho platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "microsoft.m365",
+  "name": "Microsoft 365",
+  "description": "Official Sampati platform plugin for Microsoft 365 \u2014 collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "Organization.Read.All",
+      "reason": "Read tenant metadata for health check and scoping.",
+      "read_only": true
+    },
+    {
+      "scope": "User.Read.All",
+      "reason": "Inventory users, account status, guest accounts, and sign-in recency.",
+      "read_only": true
+    },
+    {
+      "scope": "UserAuthenticationMethod.Read.All",
+      "reason": "Read MFA registration details for users and admins.",
+      "read_only": true
+    },
+    {
+      "scope": "Policy.Read.All",
+      "reason": "Inspect Conditional Access policies for MFA and access controls.",
+      "read_only": true
+    },
+    {
+      "scope": "AuditLog.Read.All",
+      "reason": "Verify directory audit logging and collect recent event metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "SharePointTenantSettings.Read.All",
+      "reason": "Inspect external sharing configuration in SharePoint Online.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "logging_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
+      "artifact_sha256": "c8e1743d6b04921d2365f4bbb15778642847c0db361cde957ef1c574b6c6c01d",
+      "manifest_sha256": "6cd707d7f912dcda16876ae2b4aa08a7d1c41a2b9b0d0cc90c6410c02f10ac8f",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "node",
+      "release_notes": "Initial official v0.1.0 release of Microsoft 365 platform plugin.",
+      "published_at": "2026-12-28T12:00:00Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "VayuX Systems Maintainers",
+        "reviewed_at": "2026-12-28T12:00:00Z",
+        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+      }
+    }
+  ]
+}
