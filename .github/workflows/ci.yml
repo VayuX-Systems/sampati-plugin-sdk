@@ -59,6 +59,7 @@ jobs:
           output-file: sbom-sdk.cdx.json
           artifact-name: sbom-sdk.cdx.json
           upload-artifact: true
+          upload-release-assets: false
       - name: Filesystem vulnerability scan (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
