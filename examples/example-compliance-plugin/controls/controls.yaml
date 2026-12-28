@@ -1,0 +1,48 @@
+controls:
+  - schema_version: "1.0.0"
+    control_id: "EXAMPLE-001"
+    framework: "EXAMPLE-BASE"
+    framework_version: "1.0.0"
+    title: "Require MFA enabled"
+    description: "Verify that synthetic identity configuration reports mfa_enabled equals true."
+    category: "identity"
+    severity: "high"
+    requires:
+      - "example.identity_mfa"
+    max_evidence_age_hours: 168
+    rule:
+      engine: "yaml"
+      quantifier: "all"
+      all_of:
+        - field: "mfa_enabled"
+          op: "equals"
+          value: true
+    citations:
+      - source: "Example Compliance Framework"
+        clause: "Section 1.1"
+        excerpt: "Synthetic citation placeholder: accounts should enforce multi-factor authentication."
+    remediation: "Enable multi-factor authentication and re-run evidence collection."
+
+  - schema_version: "1.0.0"
+    control_id: "EXAMPLE-002"
+    framework: "EXAMPLE-BASE"
+    framework_version: "1.0.0"
+    title: "Require encryption at rest"
+    description: "Verify that synthetic storage configuration reports encryption_at_rest equals true."
+    category: "data_protection"
+    severity: "medium"
+    requires:
+      - "example.encryption_settings"
+    max_evidence_age_hours: 168
+    rule:
+      engine: "yaml"
+      quantifier: "all"
+      all_of:
+        - field: "encryption_at_rest"
+          op: "equals"
+          value: true
+    citations:
+      - source: "Example Compliance Framework"
+        clause: "Section 2.1"
+        excerpt: "Synthetic citation placeholder: persistent storage should be encrypted at rest."
+    remediation: "Enable encryption at rest for the target resource and re-run evidence collection."

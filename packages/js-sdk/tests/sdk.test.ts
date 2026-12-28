@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import yaml from "js-yaml";
 import {
   AsyncRateLimiter,
   auditPluginDirectory,
@@ -844,4 +845,24 @@ framework: "TEST"
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+test("example compliance plugin validates and passes compliance contract test", () => {
+  const exampleDir = join(SDK_ROOT, "examples", "example-compliance-plugin");
+  const dirReport = validatePluginDirectory(exampleDir);
+  assert.ok(dirReport.valid, dirReport.errors.join("; "));
+  assert.equal(dirReport.metadata.plugin_id, "framework.example_compliance");
+  assert.equal(dirReport.metadata.plugin_type, "compliance");
+  assert.equal(dirReport.metadata.control_count, 2);
+
+  const manifest = yaml.load(
+    readFileSync(join(exampleDir, "manifest.yaml"), "utf8"),
+  ) as PluginManifest;
+  const controls = loadControlsYaml(join(exampleDir, "controls", "controls.yaml"));
+  const exampleCompliance: CompliancePlugin = {
+    manifest: () => manifest,
+    controls: () => controls,
+  };
+
+  const contractReport = runComplianceContractTest(exampleCompliance);
+  assert.ok(contractReport.valid, contractReport.errors.join("; "));
+  assert.equal(contractReport.metadata.control_count, 2);
 });
