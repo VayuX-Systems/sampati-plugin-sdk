@@ -61,4 +61,4 @@ Copy or mount your built plugin directory (containing `manifest.yaml`, `dist/` o
 
 ## Security Policy
 
-Platform plugins and custom compliance check executables run as isolated child processes (`env_clear()`, timeout enforced, zero access to core database or encryption keys). Even with process isolation, review third-party plugin code carefully until cryptographic plugin signing and container sandboxing ship.
+Platform plugins and custom compliance check executables run as child processes (`env_clear()`, timeout enforced, stdin/stdout JSON). Sampati CE does **not** enforce an OS-level sandbox yet — plugins run with the host backend's OS user privileges, so review third-party plugin code carefully before installing.
