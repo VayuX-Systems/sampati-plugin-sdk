@@ -624,8 +624,19 @@ function validateMarketplaceListingInternal(
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-export function validateMarketplaceListing(obj: unknown): ValidationReport {
-  return validateMarketplaceListingInternal(obj, "listing.json");
+const DEFAULT_MARKETPLACE_ROOT = resolve(HERE, "../../../marketplace");
+
+export function validateMarketplaceListing(
+  obj: unknown,
+  options: { maintainers?: string[] } = {},
+): ValidationReport {
+  let maintainers: Set<string> | null = null;
+  if (options.maintainers) {
+    maintainers = new Set(options.maintainers.map((m) => m.trim().toLowerCase()).filter(Boolean));
+  } else if (existsSync(join(DEFAULT_MARKETPLACE_ROOT, "maintainers.json"))) {
+    maintainers = loadMaintainerAllowlist(DEFAULT_MARKETPLACE_ROOT);
+  }
+  return validateMarketplaceListingInternal(obj, "listing.json", maintainers);
 }
 
 export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegistry {

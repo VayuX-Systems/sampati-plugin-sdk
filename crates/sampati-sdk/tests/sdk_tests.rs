@@ -267,7 +267,7 @@ requires_evidence_types:
             "published_at": "2026-12-26T00:00:00Z",
             "verification": {
                 "status": "verified",
-                "reviewed_by": "maintainer",
+                "reviewed_by": "maintainer-team",
                 "reviewed_at": "2026-12-26T01:00:00Z",
                 "notes": "Verified"
             }

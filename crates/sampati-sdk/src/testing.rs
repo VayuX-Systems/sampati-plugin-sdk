@@ -403,8 +403,31 @@ fn is_forbidden_marketplace_url(raw: &str) -> bool {
     false
 }
 
+const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../../../marketplace/maintainers.json");
+
+fn parse_default_maintainers() -> HashSet<String> {
+    serde_json::from_str::<Value>(DEFAULT_MAINTAINERS_JSON)
+        .ok()
+        .and_then(|v| v.get("maintainers").and_then(Value::as_array).cloned())
+        .map(|arr| {
+            arr.into_iter()
+                .filter_map(|item| item.as_str().map(|s| s.trim().to_ascii_lowercase()))
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 pub fn validate_marketplace_listing_value(
     value: &Value,
+) -> (Option<MarketplaceListing>, ValidationReport) {
+    let allowlist = parse_default_maintainers();
+    validate_marketplace_listing_value_with_maintainers(value, &allowlist)
+}
+
+pub fn validate_marketplace_listing_value_with_maintainers(
+    value: &Value,
+    maintainers: &HashSet<String>,
 ) -> (Option<MarketplaceListing>, ValidationReport) {
     let mut errors = validate_against_schema(MARKETPLACE_LISTING_SCHEMA_JSON, value);
     let mut warnings = Vec::new();
@@ -504,11 +527,23 @@ pub fn validate_marketplace_listing_value(
                                 "Verified version '{}' requires reviewed_by and reviewed_at",
                                 entry.version
                             ));
+                        } else if entry.verification.reviewed_at.is_some_and(|dt| {
+                            dt > chrono::Utc::now() + chrono::Duration::minutes(5)
+                        }) {
+                            errors.push(format!(
+                                "reviewed_at for '{}' cannot be in the future",
+                                entry.version
+                            ));
                         } else if spoof_reviewers.contains(&reviewer_lower.as_str())
                             || reviewer_lower == listing.author.name.trim().to_ascii_lowercase()
                         {
                             errors.push(format!(
                                 "Self-claimed verification ('{reviewer}') is rejected for '{}'",
+                                entry.version
+                            ));
+                        } else if maintainers.is_empty() || !maintainers.contains(&reviewer_lower) {
+                            errors.push(format!(
+                                "Reviewer '{reviewer}' is not listed in marketplace/maintainers.json for '{}'",
                                 entry.version
                             ));
                         } else if listing.plugin_type == PluginType::Compliance
