@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import yaml from "js-yaml";
 import { checkPluginCompatibility } from "./compat.js";
 import { runDevOnce, watchPluginDev } from "./dev.js";
 import { analyzePluginMigration } from "./migrate.js";
 import { generateMockEvidence } from "./mock.js";
-import { runPluginPlayground } from "./playground.js";
+import { PLAYGROUND_TRUST_WARNING, runPluginPlayground } from "./playground.js";
+import { validatePublicHttpsUrl } from "./security.js";
+import { generateSigningKeyPair, parseRevocationList, signArtifact, verifyArtifactSignature } from "./signing.js";
 import type { CollectionStatus, MarketplaceRegistry, PluginManifest } from "./types.js";
 import { SDK_VERSION } from "./types.js";
 import { checkPluginUpdates } from "./updates.js";
 import {
   auditPluginDirectory,
   buildMarketplaceIndex,
+  scanArchiveEntryName,
+  scanContentForAudit,
   validateMarketplaceDirectory,
   validatePluginDirectory,
 } from "./validator.js";
@@ -80,6 +85,9 @@ permissions:
   - scope: "read_only"
     reason: "Collect read-only configuration metadata for compliance checks."
     read_only: true
+# Declare exact outbound hosts before making network calls, e.g. ["api.example.com"].
+# Network calls fail validation until hosts are declared; "*" is never allowed.
+allowed_hosts: []
 provides_evidence_types:
   - "${slug}.settings"
 config_schema:
@@ -299,6 +307,9 @@ permissions:
   - scope: "read_only"
     reason: "Collect configuration metadata for compliance checks."
     read_only: true
+# Declare exact outbound hosts before making network calls, e.g. ["api.example.com"].
+# Network calls fail validation until hosts are declared; "*" is never allowed.
+allowed_hosts: []
 provides_evidence_types:
   - "${slug}.settings"
 config_schema:
@@ -511,6 +522,79 @@ function argValue(args: string[], flag: string): string | undefined {
   return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith("--") ? args[idx + 1] : undefined;
 }
 
+
+/**
+ * Re-scan a generated/provided archive: entry types, link targets, names,
+ * and file contents (shared audit rules). Throws naming entry + rule;
+ * never prints secret values.
+ */
+function rescanArchive(archivePath: string): void {
+  const listing = execFileSync("tar", ["-tvzf", resolve(archivePath)], {
+    encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  const entries: string[] = [];
+  for (const line of listing.split(/\r?\n/).filter(Boolean)) {
+    const type = line[0];
+    // GNU tar -tv: mode owner/group size date time name [-> target|link to target]
+    const match = /^\S+\s+\S+\s+\d+\s+\S+\s+\S+\s+(.+)$/.exec(line);
+    const rawName = match ? match[1] : line;
+    const linkSplit = rawName.split(/ -> | link to /);
+    const entry = linkSplit[0];
+    entries.push(entry);
+    if (type === "l" || type === "h") {
+      throw new Error(
+        `Refusing archive '${archivePath}': entry '${entry}' is a ${type === "l" ? "symlink" : "hardlink"} to '${linkSplit[1] ?? "?"}'; links must not ship in a plugin archive.`,
+      );
+    }
+    if (type !== "-" && type !== "d") {
+      throw new Error(
+        `Refusing archive '${archivePath}': entry '${entry}' is a non-regular file (tar type '${type}').`,
+      );
+    }
+    const problem = scanArchiveEntryName(entry);
+    if (problem) {
+      throw new Error(`Refusing archive '${archivePath}': ${problem}.`);
+    }
+  }
+  // Content scan on what actually got packed.
+  const extractDir = mkdtempSync(join(tmpdir(), "sampati-rescan-"));
+  try {
+    execFileSync("tar", ["-xzf", resolve(archivePath), "-C", extractDir, "--no-same-owner", "--no-same-permissions"], {
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    for (const entry of entries) {
+      if (entry.endsWith("/")) continue;
+      const full = join(extractDir, entry);
+      if (!existsSync(full)) continue;
+      let content: string;
+      try {
+        content = readFileSync(full, "utf8");
+      } catch {
+        continue;
+      }
+      const { findings } = scanContentForAudit(entry, content);
+      const high = findings.filter((f) => f.severity === "high");
+      if (high.length > 0) {
+        throw new Error(
+          `Refusing archive '${archivePath}': ${high.map((f) => `${f.file} [${f.rule_id}]`).join("; ")} (secret values are not printed).`,
+        );
+      }
+    }
+  } finally {
+    rmSync(extractDir, { recursive: true, force: true });
+  }
+}
+
+function validateArchiveUrl(archiveUrl: string): void {
+  const problem = validatePublicHttpsUrl(archiveUrl, "--archive-url");
+  if (problem) throw new Error(problem);
+  const path = new URL(archiveUrl).pathname.toLowerCase();
+  if (!path.endsWith(".tgz") && !path.endsWith(".tar.gz")) {
+    throw new Error(`--archive-url path must end with .tgz or .tar.gz (got '${path}')`);
+  }
+}
+
 function submitMarketplacePlugin(args: string[]): void {
   const pluginDirRaw = args.find((a) => !a.startsWith("--"));
   if (!pluginDirRaw) {
@@ -559,11 +643,10 @@ function submitMarketplacePlugin(args: string[]): void {
     throw new Error(`Invalid commit SHA '${commitSha}': must be 40 lowercase hex characters.`);
   }
 
-  if (!/^https:\/\/(?!([^/]*@|(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|\[::1\]|example\.(com|org))(:|\/|$)))/i.test(repoUrl)) {
-    throw new Error(
-      `Invalid repository URL '${repoUrl}': must be a public HTTPS URL without userinfo or private/loopback hosts.`,
-    );
-  }
+  const repoProblem = validatePublicHttpsUrl(repoUrl, "--repo");
+  if (repoProblem) throw new Error(repoProblem);
+  const providedArchiveUrl = argValue(args, "--archive-url");
+  if (providedArchiveUrl) validateArchiveUrl(providedArchiveUrl);
 
   let archivePath = argValue(args, "--archive");
   let archiveSha256: string;
@@ -577,6 +660,7 @@ function submitMarketplacePlugin(args: string[]): void {
         "--group=0",
         "--numeric-owner",
         "--mtime=@0",
+        "--mode=a+rX",
         "--exclude=node_modules",
         "--exclude=.git",
         "--exclude=.env",
@@ -597,31 +681,22 @@ function submitMarketplacePlugin(args: string[]): void {
       { env: { ...process.env, GZIP: "-n" } },
     );
     archivePath = outArchive;
-  } else {
-    const entries = execFileSync("tar", ["-tzf", resolve(archivePath)], {
-      encoding: "utf8",
-      maxBuffer: 4 * 1024 * 1024,
-    })
-      .split(/\r?\n/)
-      .filter(Boolean);
-    const forbiddenEntryRe =
-      /(^|\/)(\.git|node_modules|\.env(\..*)?|[^/]*\.(pem|key)|credentials[^/]*|\.cache)(\/|$)/i;
-    for (const entry of entries) {
-      if (entry.startsWith("/") || entry.split("/").includes("..")) {
-        throw new Error(`Refusing archive '${archivePath}': unsafe entry path '${entry}'.`);
-      }
-      if (forbiddenEntryRe.test(entry)) {
-        throw new Error(
-          `Refusing archive '${archivePath}': forbidden sensitive/excluded entry '${entry}'.`,
-        );
-      }
+    try {
+      rescanArchive(archivePath);
+    } catch (err) {
+      // A rejected submit must not leave a half-built, submittable archive.
+      rmSync(resolve(archivePath), { force: true });
+      throw err;
     }
+  } else {
+    rescanArchive(archivePath);
   }
   archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
 
   const archiveUrl =
     argValue(args, "--archive-url") ??
     `${repoUrl.replace(/\/$/, "")}/releases/download/v${manifest.version}/${basename(archivePath)}`;
+  validateArchiveUrl(archiveUrl);
 
   const targetDir = join(outRoot, "plugins", manifest.id);
   mkdirSync(targetDir, { recursive: true });
@@ -765,6 +840,83 @@ function handleMarketplaceCommand(args: string[]): void {
   process.exit(1);
 }
 
+
+function handleSignCommand(args: string[]): void {
+  if (args.includes("--generate-keypair")) {
+    const outPrefix = argValue(args, "--out-prefix") ?? "sampati-signing-key";
+    const keys = generateSigningKeyPair();
+    writeFileSync(resolve(`${outPrefix}.private.pem`), keys.privateKeyPem, { encoding: "utf8", mode: 0o600 });
+    writeFileSync(resolve(`${outPrefix}.public.pem`), keys.publicKeyPem, "utf8");
+    console.log(JSON.stringify({ public_key: `${outPrefix}.public.pem`, private_key: `${outPrefix}.private.pem`, key_id: keys.keyFingerprintSha256 }, null, 2));
+    console.error("Keep the private key secret; never commit it or pass it as a command-line value.");
+    return;
+  }
+  const archive = args.find((a) => !a.startsWith("--"));
+  const pluginId = argValue(args, "--plugin-id");
+  const version = argValue(args, "--version");
+  const publisherId = argValue(args, "--publisher") ?? "publisher";
+  const privateKeyFile = argValue(args, "--private-key-file") ?? process.env.SAMPATI_SIGNING_KEY_FILE;
+  const publicKeyFile = argValue(args, "--public-key-file");
+  if (!archive || !pluginId || !version || !privateKeyFile || !publicKeyFile) {
+    console.error(
+      "Usage: sampati-sdk sign <archive.tgz> --plugin-id <id> --version <x.y.z> --publisher <id> --private-key-file <pem> --public-key-file <pem> [--out signature.json]\n" +
+        "       sampati-sdk sign --generate-keypair [--out-prefix sampati-signing-key]\n" +
+        "Private keys are read from a file (or SAMPATI_SIGNING_KEY_FILE), never from argv.",
+    );
+    process.exit(1);
+  }
+  const signature = signArtifact({
+    artifactBytes: readFileSync(resolve(archive)),
+    privateKeyPem: readFileSync(resolve(privateKeyFile), "utf8"),
+    publicKeyPem: readFileSync(resolve(publicKeyFile), "utf8"),
+    publisherId,
+    pluginId,
+    version,
+  });
+  const out = argValue(args, "--out");
+  const json = JSON.stringify(signature, null, 2) + "\n";
+  if (out) writeFileSync(resolve(out), json, "utf8");
+  console.log(json.trim());
+}
+
+function handleVerifyCommand(args: string[]): void {
+  const archive = args.find((a) => !a.startsWith("--"));
+  const signatureFile = argValue(args, "--signature");
+  const publicKeyFile = argValue(args, "--public-key-file");
+  const pluginId = argValue(args, "--plugin-id");
+  const version = argValue(args, "--version");
+  if (!archive || !signatureFile || !publicKeyFile || !pluginId || !version) {
+    console.error(
+      "Usage: sampati-sdk verify <archive.tgz> --signature <signature.json> --public-key-file <pem> --plugin-id <id> --version <x.y.z> [--revocations <revocations.json>]",
+    );
+    process.exit(1);
+  }
+  let signature: Record<string, unknown>;
+  try {
+    signature = JSON.parse(readFileSync(resolve(signatureFile), "utf8")) as Record<string, unknown>;
+  } catch {
+    console.error("ERROR: signature file is not valid JSON (malformed signature metadata)");
+    process.exit(1);
+  }
+  let revocationList;
+  const revocationsFile = argValue(args, "--revocations");
+  if (revocationsFile) {
+    // Fail closed: a configured but unreadable/malformed revocation list
+    // must never silently skip revocation checks.
+    revocationList = parseRevocationList(readFileSync(resolve(revocationsFile), "utf8"));
+  }
+  const result = verifyArtifactSignature({
+    artifactBytes: readFileSync(resolve(archive)),
+    signature,
+    trustedPublicKeyPem: readFileSync(resolve(publicKeyFile), "utf8"),
+    pluginId,
+    version,
+    revocationList,
+  });
+  console.log(JSON.stringify(result, null, 2));
+  if (!result.verified) process.exit(1);
+}
+
 function printHelp(): void {
   console.log(`sampati-sdk v${SDK_VERSION} — CLI for Sampati platform & compliance plugins
 
@@ -776,10 +928,19 @@ Commands:
       Scaffold a new plugin or country compliance pack.
   validate <plugin-dir>
       Validate manifest.yaml and controls/*.yaml against frozen v1 schemas.
-  check <plugin-dir> [--ce-version 0.1.1-beta] [--sdk-version 0.1.1-beta]
-      Check plugin compatibility against target Sampati CE / SDK versions.
-  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json]
-      Run a plugin once in a scrubbed local playground with schema/leak checks.
+  check <plugin-dir> [--ce-version <version>] [--sdk-version <version>]
+      Check plugin compatibility. SDK 0.1.x supports CE >=0.1.0 <0.2.0
+      (see README "Compatibility" release-coupling table). Default SDK
+      version is this package's version.
+  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] --trust-local-code
+      Run a plugin once in a local playground (child process, stripped env,
+      timeout/caps, redacted output). Executes plugin code with your
+      privileges: only run plugins you trust. Non-interactive runs require
+      --trust-local-code.
+  sign <archive.tgz> --plugin-id <id> --version <x.y.z> --publisher <id> --private-key-file <pem> --public-key-file <pem> [--out signature.json]
+      Sign an archive; signature is bound to plugin_id + version + SHA-256.
+  verify <archive.tgz> --signature <signature.json> --public-key-file <pem> --plugin-id <id> --version <x.y.z> [--revocations <file.json>]
+      Verify a signature against the exact plugin/version/archive.
   dev <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] [--once]
       Watch a plugin directory and reload/validate on changes.
   mock-evidence <evidence-type> [--count N] [--status complete|partial|error] [--out file.json]
@@ -853,14 +1014,14 @@ function main(): void {
   if (cmd === "check") {
     const dir = args[1];
     if (!dir) {
-      console.error("Usage: sampati-sdk check <plugin-dir> [--ce-version 0.1.1-beta] [--sdk-version 0.1.1-beta]");
+      console.error(`Usage: sampati-sdk check <plugin-dir> [--ce-version ${SDK_VERSION}] [--sdk-version ${SDK_VERSION}]`);
       process.exit(1);
     }
     const manifest = yaml.load(
       readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
     ) as PluginManifest;
     const report = checkPluginCompatibility(manifest, {
-      targetCeVersion: argValue(args, "--ce-version") ?? "0.1.1-beta",
+      targetCeVersion: argValue(args, "--ce-version") ?? SDK_VERSION,
       supportedSdkVersion: argValue(args, "--sdk-version"),
     });
     console.log(JSON.stringify(report, null, 2));
@@ -877,7 +1038,21 @@ function main(): void {
     const cfgPath = argValue(args, "--config");
     const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
     const secrets = loadStringRecordFile(argValue(args, "--secrets-file"), "--secrets-file");
-    const res = runPluginPlayground({ pluginDir: dir, method, config, secrets });
+    console.error(`WARNING: ${PLAYGROUND_TRUST_WARNING}`);
+    const trusted = args.includes("--trust-local-code");
+    if (!trusted && !process.stdin.isTTY) {
+      console.error(
+        "ERROR: non-interactive playground runs require --trust-local-code (explicit confirmation that you trust this plugin code).",
+      );
+      process.exit(1);
+    }
+    const res = runPluginPlayground({
+      pluginDir: dir,
+      method,
+      config,
+      secrets,
+      trustLocalCode: trusted || Boolean(process.stdin.isTTY),
+    });
     console.log(res.summary);
     console.log(JSON.stringify(res, null, 2));
     if (!res.ok) process.exit(1);
@@ -938,12 +1113,20 @@ function main(): void {
     console.log(JSON.stringify(checkPluginUpdates(registry, installed), null, 2));
     return;
   }
+  if (cmd === "sign") {
+    handleSignCommand(args.slice(1));
+    return;
+  }
+  if (cmd === "verify") {
+    handleVerifyCommand(args.slice(1));
+    return;
+  }
   if (cmd === "marketplace") {
     handleMarketplaceCommand(args.slice(1));
     return;
   }
   console.error(
-    "Usage: sampati-sdk <init|validate|check|run|dev|mock-evidence|migrate|updates|marketplace> ...",
+    "Usage: sampati-sdk <init|validate|check|run|dev|mock-evidence|migrate|updates|sign|verify|marketplace> ...",
   );
   process.exit(1);
 }

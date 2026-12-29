@@ -1,0 +1,78 @@
+{
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/plugin-signature.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Detached Ed25519 plugin signature metadata, bound to plugin_id, version and artifact SHA-256. Legacy unbound signatures (no format_version/plugin_id/version) are rejected and must be re-signed.",
+  "properties": {
+    "format_version": {
+      "const": "1",
+      "type": "string"
+    },
+    "plugin_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+      "type": "string"
+    },
+    "version": {
+      "maxLength": 64,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "publisher_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "algorithm": {
+      "enum": [
+        "ed25519"
+      ],
+      "type": "string"
+    },
+    "key_id": {
+      "description": "SHA-256 fingerprint (64 hex) of the signer public key.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "key_fingerprint_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "signature_base64": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "type": "string"
+    },
+    "signature": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "type": "string"
+    },
+    "signed_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format_version",
+    "plugin_id",
+    "version",
+    "publisher_id",
+    "algorithm",
+    "key_id",
+    "artifact_sha256",
+    "signature_base64",
+    "signed_at"
+  ],
+  "title": "PluginSignature",
+  "type": "object"
+}

@@ -23,12 +23,16 @@ test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked c
     privateKeyPem: keys.privateKeyPem,
     publicKeyPem: keys.publicKeyPem,
     publisherId: "vayux-systems",
+    pluginId: "github.org",
+    version: "0.1.0",
   });
 
   const ok = verifyArtifactSignature({
     artifactBytes: payload,
     signature: sig,
     trustedPublicKeyPem: keys.publicKeyPem,
+    pluginId: "github.org",
+    version: "0.1.0",
   });
   assert.equal(ok.verified, true);
   assert.equal(ok.status, "signed-verified");
@@ -37,6 +41,8 @@ test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked c
     artifactBytes: payload,
     signature: null,
     trustedPublicKeyPem: keys.publicKeyPem,
+    pluginId: "github.org",
+    version: "0.1.0",
   });
   assert.equal(unsigned.status, "unsigned");
 
@@ -44,6 +50,8 @@ test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked c
     artifactBytes: Buffer.from("tampered"),
     signature: sig,
     trustedPublicKeyPem: keys.publicKeyPem,
+    pluginId: "github.org",
+    version: "0.1.0",
   });
   assert.equal(tampered.status, "hash-mismatch");
 
@@ -51,6 +59,8 @@ test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked c
     artifactBytes: payload,
     signature: sig,
     trustedPublicKeyPem: keys.publicKeyPem,
+    pluginId: "github.org",
+    version: "0.1.0",
     revokedKeyFingerprints: [keys.keyFingerprintSha256],
   });
   assert.equal(revoked.status, "revoked-key");
@@ -59,7 +69,9 @@ test("Ed25519 artifact signing verifies valid, unsigned, tampered, and revoked c
 test("NetworkSandbox blocks undeclared outbound hosts (#23)", async () => {
   const sandbox = new NetworkSandbox(["api.github.com", "*.amazonaws.com"]);
   assert.doesNotThrow(() => sandbox.assertAllowed("https://api.github.com/orgs/acme"));
-  assert.doesNotThrow(() => sandbox.assertAllowed("https://sts.ap-south-1.amazonaws.com/"));
+  // Single-label wildcard: *.amazonaws.com does not cover two labels.
+  assert.throws(() => sandbox.assertAllowed("https://sts.ap-south-1.amazonaws.com/"), NetworkSandboxError);
+  assert.doesNotThrow(() => sandbox.assertAllowed("https://sts.amazonaws.com/"));
   assert.throws(() => sandbox.assertAllowed("https://evil.example.net/steal"), NetworkSandboxError);
 });
 

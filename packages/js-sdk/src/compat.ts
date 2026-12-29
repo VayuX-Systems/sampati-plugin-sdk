@@ -1,4 +1,5 @@
 import type { PluginManifest } from "./types.js";
+import { SDK_VERSION } from "./types.js";
 
 export interface CompatReport {
   compatible: boolean;
@@ -18,7 +19,7 @@ interface ParsedSemver {
 }
 
 function parseSemver(v: string): ParsedSemver | null {
-  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v.trim());
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(v.trim());
   if (!m) return null;
   return {
     major: Number(m[1]),
@@ -55,14 +56,26 @@ function compareSemver(a: ParsedSemver, b: ParsedSemver): number {
   return 0;
 }
 
-const CE_TO_SDK_VERSION: Record<string, string> = {
-  "0.1.0": "0.1.0",
-  "0.1.1": "0.1.1",
-  "0.1.1-beta": "0.1.1-beta",
-};
+/**
+ * Release coupling (see README "Compatibility"): during the 0.x beta line,
+ * SDK 0.1.x supports Sampati CE >=0.1.0 <0.2.0. Compatibility is a range
+ * rule, not a closed list: a future CE release inside the range is
+ * supported without an SDK update; outside the range it fails by name.
+ */
+export const SUPPORTED_CE_RANGE = ">=0.1.0,<0.2.0";
+export const DEFAULT_SDK_VERSION = SDK_VERSION;
 
+export function isCeVersionSupported(ceVersion: string): boolean {
+  return satisfiesSimpleRange(ceVersion.trim(), SUPPORTED_CE_RANGE);
+}
+
+/**
+ * The SDK version a CE release is expected to pair with. In-range CE
+ * versions resolve to this SDK's own version; out-of-range or unparseable
+ * versions resolve to null (never a silent pass).
+ */
 export function resolveSdkVersionForCe(ceVersion: string): string | null {
-  return CE_TO_SDK_VERSION[ceVersion.trim()] ?? null;
+  return isCeVersionSupported(ceVersion) ? SDK_VERSION : null;
 }
 
 export function satisfiesSimpleRange(version: string, range: string): boolean {
@@ -105,7 +118,7 @@ export function checkPluginCompatibility(
   manifest: PluginManifest,
   options: { targetCeVersion?: string; supportedSdkVersion?: string } = {},
 ): CompatReport {
-  const targetCeVersion = options.targetCeVersion ?? "0.1.1-beta";
+  const targetCeVersion = options.targetCeVersion ?? SDK_VERSION;
   const resolvedSdk =
     options.supportedSdkVersion ?? resolveSdkVersionForCe(targetCeVersion);
   const supportedSdkVersion = resolvedSdk ?? "unknown";
@@ -126,15 +139,17 @@ export function checkPluginCompatibility(
       ok: resolvedSdk !== null && satisfiesSimpleRange(resolvedSdk, sdkRange),
       detail:
         resolvedSdk === null
-          ? `Unknown Sampati CE version '${targetCeVersion}'; pass --sdk-version explicitly or use a mapped CE version (${Object.keys(CE_TO_SDK_VERSION).join(", ")}).`
+          ? `Sampati CE ${targetCeVersion} is NOT supported (supported CE range ${SUPPORTED_CE_RANGE}; found ${targetCeVersion}). Pass --sdk-version explicitly only if you know this pairing is safe.`
           : satisfiesSimpleRange(resolvedSdk, sdkRange)
-            ? `SDK ${supportedSdkVersion} satisfies '${sdkRange}'.`
-            : `SDK ${supportedSdkVersion} does not satisfy '${sdkRange}'.`,
+            ? `Sampati CE ${targetCeVersion} is supported (supported CE range ${SUPPORTED_CE_RANGE}); SDK ${supportedSdkVersion} satisfies '${sdkRange}'.`
+            : `Sampati CE ${targetCeVersion} is NOT supported for this plugin: SDK ${supportedSdkVersion} does not satisfy '${sdkRange}' (supported CE range ${SUPPORTED_CE_RANGE}).`,
     },
     {
       name: "runtime",
       ok: ["node", "binary", "yaml", null, undefined].includes(manifest.runtime),
-      detail: `Runtime '${manifest.runtime ?? "default"}' is supported by Sampati CE ${targetCeVersion}.`,
+      detail: ["node", "binary", "yaml", null, undefined].includes(manifest.runtime)
+        ? `Runtime '${manifest.runtime ?? "default"}' is supported by Sampati CE ${targetCeVersion}.`
+        : `Runtime '${String(manifest.runtime)}' is NOT supported by Sampati CE ${targetCeVersion}.`,
     },
     {
       name: "read_only_permissions",

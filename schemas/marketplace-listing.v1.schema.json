@@ -10,17 +10,25 @@
           "maxLength": 120
         },
         "url": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^https://",
           "maxLength": 300
         },
         "contact": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 3,
           "maxLength": 200
         }
       },
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "type": "object"
     },
     "ListingPermission": {
@@ -41,7 +49,10 @@
           "default": true
         }
       },
-      "required": ["scope", "reason"],
+      "required": [
+        "scope",
+        "reason"
+      ],
       "type": "object"
     },
     "ListingVerification": {
@@ -49,24 +60,39 @@
       "description": "Maintainer verification status pinned strictly to this version + commit_sha + SHA-256 digest.",
       "properties": {
         "status": {
-          "enum": ["pending", "verified", "revoked"],
+          "enum": [
+            "pending",
+            "verified",
+            "revoked"
+          ],
           "type": "string"
         },
         "reviewed_by": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 2,
           "maxLength": 120
         },
         "reviewed_at": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "format": "date-time"
         },
         "notes": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "maxLength": 1000
         }
       },
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "type": "object"
     },
     "ListingVersionEntry": {
@@ -104,7 +130,12 @@
           "maxLength": 64
         },
         "runtime": {
-          "enum": ["node", "binary", "yaml", null],
+          "enum": [
+            "node",
+            "binary",
+            "yaml",
+            null
+          ],
           "default": null
         },
         "release_notes": {
@@ -118,6 +149,21 @@
         },
         "verification": {
           "$ref": "#/$defs/ListingVerification"
+        },
+        "update_type": {
+          "enum": [
+            "feature",
+            "bug_fix",
+            "security_fix",
+            "maintenance"
+          ],
+          "description": "Release classification. security_fix updates are surfaced as security severity by update checks and must not be treated as optional.",
+          "type": "string"
+        },
+        "security_fix": {
+          "default": false,
+          "description": "True when this release fixes a security issue; equivalent to update_type=security_fix.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -156,7 +202,10 @@
       "maxLength": 1000
     },
     "plugin_type": {
-      "enum": ["platform", "compliance"],
+      "enum": [
+        "platform",
+        "compliance"
+      ],
       "type": "string"
     },
     "license": {
@@ -170,7 +219,10 @@
       "maxLength": 300
     },
     "homepage": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^https://",
       "maxLength": 300
     },
@@ -178,7 +230,10 @@
       "$ref": "#/$defs/ListingAuthor"
     },
     "latest_verified_version": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
       "maxLength": 64
     },
@@ -190,22 +245,32 @@
       "default": []
     },
     "provides_evidence_types": {
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "type": "array",
       "default": []
     },
     "requires_evidence_types": {
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "type": "array",
       "default": []
     },
     "framework": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 64,
       "default": null
     },
     "framework_version": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 64,
       "default": null
     },

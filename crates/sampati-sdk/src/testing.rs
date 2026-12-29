@@ -9,7 +9,9 @@ use crate::schemas::{
     CollectContext, ControlDefinition, EvidenceRecord, MarketplaceListing,
     MarketplaceVerificationStatus, PluginManifest, PluginType, RuleEngine,
 };
-use crate::security::find_secret_leaks;
+use crate::security::{
+    find_secret_leaks, is_private_or_loopback_host, validate_allowed_host_entry,
+};
 
 const MANIFEST_SCHEMA_JSON: &str = include_str!("../../../schemas/plugin-manifest.v1.schema.json");
 const EVIDENCE_SCHEMA_JSON: &str = include_str!("../../../schemas/evidence-record.v1.schema.json");
@@ -64,6 +66,31 @@ pub fn validate_manifest_value(value: &Value) -> (Option<PluginManifest>, Valida
                 }
                 if manifest.plugin_type == PluginType::Compliance && manifest.framework.is_none() {
                     errors.push("Compliance plugin manifest must specify 'framework'".to_string());
+                }
+                for perm in &manifest.permissions {
+                    if !perm.read_only {
+                        errors.push(format!(
+                            "Permission '{}' declares read_only=false; Sampati v1 plugins are read-only",
+                            perm.scope
+                        ));
+                    }
+                    let scope_lower = perm.scope.to_ascii_lowercase();
+                    if (scope_lower.starts_with("network")
+                        || scope_lower.starts_with("http")
+                        || scope_lower.starts_with("egress")
+                        || scope_lower.starts_with("outbound"))
+                        && manifest.allowed_hosts.is_empty()
+                    {
+                        errors.push(format!(
+                            "Network permission '{}' requires allowed_hosts with specific hostnames",
+                            perm.scope
+                        ));
+                    }
+                }
+                for entry in &manifest.allowed_hosts {
+                    if let Err(e) = validate_allowed_host_entry(entry) {
+                        errors.push(e);
+                    }
                 }
                 meta.insert("plugin_id".to_string(), Value::String(manifest.id.clone()));
                 meta.insert(
@@ -214,22 +241,56 @@ pub fn validate_plugin_directory(plugin_dir: &Path) -> ValidationReport {
             errors.push("Compliance plugin requires a controls/ directory".to_string());
         } else {
             let mut control_count = 0usize;
-            if let Ok(entries) = std::fs::read_dir(&controls_dir) {
-                for entry in entries.flatten() {
-                    let p = entry.path();
-                    let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
-                    if ext != "yaml" && ext != "yml" {
-                        continue;
+            let mut seen_control_ids: HashSet<String> = HashSet::new();
+            // Recurse into nested controls/ subdirectories (never silently skip).
+            fn collect_control_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
+                if let Ok(entries) = std::fs::read_dir(dir) {
+                    let mut paths: Vec<_> = entries.flatten().map(|e| e.path()).collect();
+                    paths.sort();
+                    for p in paths {
+                        if p.is_dir() {
+                            collect_control_files(&p, out);
+                        } else {
+                            let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
+                            if ext == "yaml" || ext == "yml" {
+                                out.push(p);
+                            }
+                        }
                     }
-                    match std::fs::read_to_string(&p)
+                }
+            }
+            let mut control_files = Vec::new();
+            collect_control_files(&controls_dir, &mut control_files);
+            {
+                for p in &control_files {
+                    match std::fs::read_to_string(p)
                         .ok()
                         .and_then(|t| serde_yaml_ng::from_str::<Value>(&t).ok())
                     {
                         Some(doc) => {
                             if let Some(arr) = doc.get("controls").and_then(Value::as_array) {
                                 for item in arr {
-                                    let (_, c_rep) = validate_control_value(item);
+                                    let (ctrl_opt, c_rep) = validate_control_value(item);
                                     errors.extend(c_rep.errors);
+                                    if let Some(ctrl) = ctrl_opt {
+                                        if !seen_control_ids.insert(ctrl.control_id.clone()) {
+                                            errors.push(format!(
+                                                "Duplicate control_id '{}'",
+                                                ctrl.control_id
+                                            ));
+                                        }
+                                        for evidence_type in &ctrl.requires {
+                                            if !manifest
+                                                .requires_evidence_types
+                                                .contains(evidence_type)
+                                            {
+                                                errors.push(format!(
+                                                    "Control '{}' references evidence type '{}' not declared in manifest requires_evidence_types",
+                                                    ctrl.control_id, evidence_type
+                                                ));
+                                            }
+                                        }
+                                    }
                                     control_count += 1;
                                 }
                             } else {
@@ -248,6 +309,10 @@ pub fn validate_plugin_directory(plugin_dir: &Path) -> ValidationReport {
             }
             metadata.insert(
                 "control_count".to_string(),
+                Value::from(control_count as u64),
+            );
+            metadata.insert(
+                "controls_validated".to_string(),
                 Value::from(control_count as u64),
             );
         }
@@ -394,13 +459,7 @@ fn is_forbidden_marketplace_url(raw: &str) -> bool {
     {
         return true;
     }
-    if let Ok(ip) = h.parse::<std::net::Ipv4Addr>() {
-        return ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified();
-    }
-    if let Ok(ip) = h.parse::<std::net::Ipv6Addr>() {
-        return ip.is_loopback() || ip.is_unspecified();
-    }
-    false
+    is_private_or_loopback_host(&h)
 }
 
 const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../../../marketplace/maintainers.json");
@@ -412,7 +471,18 @@ fn parse_default_maintainers() -> HashSet<String> {
         .map(|arr| {
             arr.into_iter()
                 .filter_map(|item| item.as_str().map(|s| s.trim().to_ascii_lowercase()))
-                .filter(|s| !s.is_empty())
+                .filter(|s| {
+                    !s.is_empty()
+                        && !matches!(
+                            s.as_str(),
+                            "maintainer-team"
+                                | "maintainers"
+                                | "vayux systems maintainers"
+                                | "team"
+                                | "self"
+                                | "admin"
+                        )
+                })
                 .collect()
         })
         .unwrap_or_default()
@@ -498,6 +568,10 @@ pub fn validate_marketplace_listing_value_with_maintainers(
                     "publisher",
                     "admin",
                     "pending",
+                    "maintainer-team",
+                    "maintainers",
+                    "vayux systems maintainers",
+                    "team",
                     "tbd",
                     "none",
                     "n/a",

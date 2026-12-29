@@ -111,7 +111,9 @@
       "description": "Declared least-privilege permission required by a platform plugin.",
       "properties": {
         "read_only": {
+          "const": true,
           "default": true,
+          "description": "Sampati v1 plugins are read-only; read_only:false is rejected.",
           "title": "Read Only",
           "type": "boolean"
         },
@@ -122,8 +124,10 @@
           "type": "string"
         },
         "scope": {
+          "description": "Vendor permission scope string (namespaced, e.g. 'iam:ListUsers'). Write/admin scopes are rejected by the validator; vendor scopes cannot be centrally enumerated.",
           "maxLength": 200,
           "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$",
           "title": "Scope",
           "type": "string"
         }
@@ -151,10 +155,11 @@
   "description": "Canonical v1 manifest shipped with every Sampati platform or compliance plugin.",
   "properties": {
     "allowed_hosts": {
-      "description": "Optional allowlist of outbound hostnames or '*.suffix' patterns declared by the plugin.",
+      "description": "Outbound hostnames only (no scheme/port/path), optionally one leading '*.' single-label wildcard. Wildcards over a public suffix and private/loopback hosts are also rejected by the validator.",
       "items": {
         "maxLength": 253,
-        "minLength": 1,
+        "minLength": 4,
+        "pattern": "^(\\*\\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$",
         "type": "string"
       },
       "title": "Allowed Hosts",
@@ -188,8 +193,10 @@
       "type": "string"
     },
     "entrypoint": {
+      "description": "Relative path inside the plugin directory; no leading slash, drive letter, URL scheme, or '..' segment. Existence and symlink-escape are checked by the validator.",
       "maxLength": 200,
       "minLength": 3,
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+\\.(js|mjs|cjs|wasm|py|yaml|yml|json)$",
       "title": "Entrypoint",
       "type": "string"
     },

@@ -25,7 +25,7 @@ version: "0.1.0"
 plugin_type: "platform"
 sdk_version: ">=0.1.0,<0.2.0"
 runtime: "binary"
-entrypoint: "plugin"
+entrypoint: "plugin.js"
 description: "Ephemeral Rust SDK unit test platform collector."
 license: "MIT"
 provides_evidence_types:
@@ -267,7 +267,7 @@ requires_evidence_types:
             "published_at": "2026-12-26T00:00:00Z",
             "verification": {
                 "status": "verified",
-                "reviewed_by": "maintainer-team",
+                "reviewed_by": "PragneshKumar S. Singh",
                 "reviewed_at": "2026-12-26T01:00:00Z",
                 "notes": "Verified"
             }

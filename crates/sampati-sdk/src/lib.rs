@@ -20,7 +20,10 @@ pub use schemas::{
     PluginType, RuleClause, RuleEngine, RuleSpec, RuntimeKind, Severity, compute_evidence_hash,
     load_controls_yaml,
 };
-pub use security::{find_secret_leaks, redact_secrets, redact_string};
+pub use security::{
+    find_secret_leaks, host_matches_allowed, is_private_or_loopback_host, normalize_host,
+    redact_secrets, redact_string, validate_allowed_host_entry,
+};
 pub use testing::{
     ValidationReport, run_compliance_contract_test, run_platform_contract_test,
     validate_control_value, validate_evidence_value, validate_manifest_value,

@@ -200,6 +200,8 @@ export interface MarketplaceVersionEntry {
   manifest_sha256: string;
   sdk_version: string;
   runtime?: RuntimeKind | null;
+  update_type?: "feature" | "bug_fix" | "security_fix" | "maintenance";
+  security_fix?: boolean;
   release_notes?: string;
   published_at: string;
   verification: MarketplaceVerification;

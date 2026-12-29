@@ -5,3 +5,5 @@
 /marketplace/ @VayuX-Systems/maintainers
 /schemas/ @VayuX-Systems/maintainers
 /.github/ @VayuX-Systems/maintainers
+/marketplace/maintainers.json @VayuX-Systems/maintainers
+/marketplace/registry.json @VayuX-Systems/maintainers
