@@ -2,8 +2,23 @@ name: Marketplace Verification
 
 on:
   push:
+    branches:
+      - Development
+      - main
     tags:
       - "v*"
+    paths:
+      - "marketplace/**"
+      - "docs/VERIFIED.md"
+      - ".github/workflows/marketplace-verify.yml"
+  pull_request:
+    branches:
+      - Development
+      - main
+    paths:
+      - "marketplace/**"
+      - "docs/VERIFIED.md"
+      - ".github/workflows/marketplace-verify.yml"
   workflow_dispatch:
     inputs:
       strict:
