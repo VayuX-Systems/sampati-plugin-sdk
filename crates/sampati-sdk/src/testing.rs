@@ -263,8 +263,7 @@ pub fn validate_plugin_directory(plugin_dir: &Path) -> ValidationReport {
             collect_control_files(&controls_dir, &mut control_files);
             {
                 for p in &control_files {
-                    let p = p.clone();
-                    match std::fs::read_to_string(&p)
+                    match std::fs::read_to_string(p)
                         .ok()
                         .and_then(|t| serde_yaml_ng::from_str::<Value>(&t).ok())
                     {
