@@ -994,8 +994,7 @@ export function normalizeForAudit(content: string): string {
   return out;
 }
 
-const SUPPRESSION_RE =
-  /sampati-audit-disable-next-line\s+([A-Z_]+)(?:\s+--\s*(.+))?$/;
+const SUPPRESSION_RE = /sampati-audit-disable-next-line ([A-Z_]+)(?: -- (.+))?$/;
 
 /**
  * Scan one file's content with the shared audit rules. Findings never
@@ -1073,9 +1072,19 @@ export function scanContentForAudit(
   return { findings, suppressions };
 }
 
-const CREDENTIAL_FILE_RE =
-  /(^|\/)(id_rsa|id_ed25519|id_ecdsa|id_dsa)(\.pub)?$|\.(p12|pfx|pem|key|keystore)$|(^|\/)\.env(\..*)?$|(^|\/)credentials[^/]*$|(^|\/)[^/]*secret[^/]*\.(json|ya?ml|txt|env)$|(^|\/)\.(aws|ssh|gnupg)\//i;
 const NESTED_ARCHIVE_RE = /\.(tgz|tar|tar\.gz|zip|7z|rar|xz|bz2|zst)$/i;
+
+function isCredentialEntry(normalized: string): boolean {
+  const segments = normalized.split("/");
+  const base = segments[segments.length - 1].toLowerCase();
+  if (segments.some((seg) => [".aws", ".ssh", ".gnupg"].includes(seg.toLowerCase()))) return true;
+  if (/^id_(rsa|ed25519|ecdsa|dsa)(\.pub)?$/.test(base)) return true;
+  if (/\.(p12|pfx|pem|key|keystore)$/.test(base)) return true;
+  if (base === ".env" || base.startsWith(".env.")) return true;
+  if (base.startsWith("credentials")) return true;
+  if (base.includes("secret") && /\.(json|yaml|yml|txt|env)$/.test(base)) return true;
+  return false;
+}
 
 /** Entry-name rules shared by submit pre-pack and post-pack archive scans. */
 export function scanArchiveEntryName(entry: string): string | null {
@@ -1092,7 +1101,7 @@ export function scanArchiveEntryName(entry: string): string | null {
   if (NESTED_ARCHIVE_RE.test(normalized)) {
     return `entry '${entry}' is a nested archive; nested archives hide unscanned content`;
   }
-  if (CREDENTIAL_FILE_RE.test(normalized)) {
+  if (isCredentialEntry(normalized)) {
     if (/(^|\/)\.env\.example$/.test(normalized)) return null;
     return `entry '${entry}' looks like credential/key material and must not ship in a plugin archive`;
   }

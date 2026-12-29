@@ -195,7 +195,8 @@ export function verifyArtifactSignature(input: {
     const sig = input.signature as ArtifactSignature;
     const keyId = sig.key_id ?? sig.key_fingerprint_sha256;
     const artifactSha = sig.artifact_sha256 ?? sig.sha256;
-    const signatureB64 = sig.signature_base64 ?? (sig as { signature?: string }).signature ?? "";
+    const signatureB64 =
+      sig.signature_base64 ?? (sig as unknown as Record<string, unknown>).signature as string ?? "";
 
     if (sig.plugin_id !== input.pluginId) {
       return {
