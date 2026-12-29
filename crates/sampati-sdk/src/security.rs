@@ -156,22 +156,22 @@ pub fn is_private_or_loopback_host(raw_host: &str) -> bool {
     // Short / integer IPv4 forms (127.1, 2130706433) fail closed when private.
     if host.chars().all(|c| c.is_ascii_digit() || c == '.') && !host.is_empty() {
         let parts: Vec<&str> = host.split('.').filter(|p| !p.is_empty()).collect();
-        if parts.len() == 1 {
-            if let Ok(n) = parts[0].parse::<u32>() {
-                return is_private_or_loopback_host(&std::net::Ipv4Addr::from(n).to_string());
-            }
+        if parts.len() == 1
+            && let Ok(n) = parts[0].parse::<u32>()
+        {
+            return is_private_or_loopback_host(&std::net::Ipv4Addr::from(n).to_string());
         }
-        if (2..=4).contains(&parts.len()) {
-            if let Ok(first) = parts[0].parse::<u8>() {
-                return matches!(first, 0 | 10 | 127)
-                    || (first == 169 && parts.get(1) == Some(&"254"))
-                    || (first == 192 && parts.get(1) == Some(&"168"))
-                    || (first == 100
-                        && parts
-                            .get(1)
-                            .and_then(|p| p.parse::<u8>().ok())
-                            .is_some_and(|b| (64..=127).contains(&b)));
-            }
+        if (2..=4).contains(&parts.len())
+            && let Ok(first) = parts[0].parse::<u8>()
+        {
+            return matches!(first, 0 | 10 | 127)
+                || (first == 169 && parts.get(1) == Some(&"254"))
+                || (first == 192 && parts.get(1) == Some(&"168"))
+                || (first == 100
+                    && parts
+                        .get(1)
+                        .and_then(|p| p.parse::<u8>().ok())
+                        .is_some_and(|b| (64..=127).contains(&b)));
         }
         return true;
     }
@@ -246,13 +246,12 @@ pub fn host_matches_allowed(host_raw: &str, allowed_hosts: &[String]) -> bool {
         if pattern == host {
             return true;
         }
-        if let Some(suffix) = pattern.strip_prefix("*.") {
-            if let Some(label) = host
+        if let Some(suffix) = pattern.strip_prefix("*.")
+            && let Some(label) = host
                 .strip_suffix(suffix)
                 .and_then(|prefix| prefix.strip_suffix('.'))
-            {
-                return !label.is_empty() && !label.contains('.');
-            }
+        {
+            return !label.is_empty() && !label.contains('.');
         }
         false
     })

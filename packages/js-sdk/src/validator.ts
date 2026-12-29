@@ -972,7 +972,7 @@ export const AUDIT_RULES: AuditRule[] = [
     severity: "medium",
     re: /\bprocess\.env\b|\bos\.environ\b/,
     message:
-      "Direct environment inspection detected. Hint: read config and secrets from the CollectContext passed over stdin.",
+      "Direct environment inspection (`process.env` / `os.environ`) detected. Hint: read config and secrets from the CollectContext passed over stdin.",
     suppressible: true,
   },
 ];
