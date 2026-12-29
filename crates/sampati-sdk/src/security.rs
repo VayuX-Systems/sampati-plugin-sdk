@@ -123,7 +123,6 @@ fn walk_leaks(val: &Value, path: &str, known_secrets: &[&str], leaks: &mut Vec<S
     }
 }
 
-
 /// Normalise a hostname / allowed_hosts entry: lowercase, strip trailing dot.
 pub fn normalize_host(host: &str) -> String {
     host.trim()
