@@ -4,6 +4,18 @@ All notable changes to `sampati-sdk` / `@sampati/sdk` will be documented in this
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- Verified marketplace status now fails closed in the published package: the named-maintainer allowlist is bundled into `dist/`, generic reviewer strings are rejected, and the 8 first-party listings were downgraded to `pending` until a named maintainer re-reviews them.
+- Plugin signatures are bound to plugin_id + version + artifact SHA-256 with revocation and clean malformed-input errors; legacy unbound signatures are rejected. Added `sign`/`verify` CLI commands and the signature metadata schema.
+- `allowed_hosts` grammar/matcher tightened (no `*`, public-suffix wildcards, private/loopback hosts, or suffix tricks; https-only with redirect re-validation). Scaffolds emit `allowed_hosts: []`.
+- Audit scanner now scans by content (JSON/YAML/extensionless and `node_modules`), with raw-network/credential-path/keyring rules, obfuscation normalisation, per-line suppressions with reasons, and honest coverage reporting. Submit packaging re-scans the generated archive and validates `--archive-url`.
+- Playground verifies plugin identity/hash, bounds stdin/output, redacts secrets and home paths, and requires `--trust-local-code` for non-interactive runs.
+- Validator: `op` is an enum, nested `controls/` are validated and counted, entrypoint pattern + symlink-escape checks, evidence/permission cross-checks, and `read_only:false` is rejected. Schema tightening may reject previously-accepted broken plugins.
+- Compatibility is a CE range rule (>=0.1.0 <0.2.0 for SDK 0.1.x) instead of a closed version list; prerelease semver ordering and `security_fix` update type fixed end-to-end.
+- CI/DCO/marketplace-verification triggers cover pull requests and pushes to `Development` and `main`; DCO checks every introduced commit.
+
 ## [0.1.1-beta] - 2026-12-28
 
 ### Added

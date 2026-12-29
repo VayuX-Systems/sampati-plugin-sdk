@@ -4,6 +4,10 @@ import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
 import yaml from "js-yaml";
+import {
+  validateAllowedHosts,
+  validatePublicHttpsUrl,
+} from "./security.js";
 import type {
   ControlDefinition,
   MarketplaceListing,
@@ -236,6 +240,47 @@ function validateManifestInternal(obj: unknown, file: string): ValidationReport 
   const errors =
     !valid && manifestValidator.errors ? formatSchemaErrors(manifestValidator.errors, file) : [];
   const metadata: Record<string, unknown> = {};
+  {
+    // Semantic checks run even when schema validation already failed, so
+    // security-relevant rejections (read_only:false, bad allowed_hosts)
+    // always carry a clear, specific message.
+    const manifest = obj as PluginManifest;
+    for (const [idx, perm] of (manifest.permissions ?? []).entries()) {
+      if (perm?.read_only === false) {
+        errors.push(
+          `${file} [permissions.${idx}.read_only]: read_only:false is rejected; Sampati v1 plugins are read-only. Hint: request a read-only scope or split write access into a separate, explicitly approved integration.`,
+        );
+      }
+      const scope = typeof perm?.scope === "string" ? perm.scope : "";
+      if (scope && /(^|[:._/-])(write|delete|admin|full[_-]?access|manage|create|update|remove)([:._/-]|$)/i.test(scope) && !/read/i.test(scope)) {
+        errors.push(
+          `${file} [permissions.${idx}.scope]: scope '${scope}' looks like a write/admin scope; only read-only scopes are allowed.`,
+        );
+      }
+      if (/^(network|http|https|egress|outbound)([:._/-]|$)/i.test(scope)) {
+        if (!manifest.allowed_hosts || manifest.allowed_hosts.length === 0) {
+          errors.push(
+            `${file} [allowed_hosts]: network permission '${scope}' requires allowed_hosts with specific hostnames (e.g. ["api.example.com"]). Add the exact hosts this plugin contacts; '*' is not allowed.`,
+          );
+        }
+      }
+    }
+    if (manifest.allowed_hosts !== undefined) {
+      if (!Array.isArray(manifest.allowed_hosts)) {
+        errors.push(`${file} [allowed_hosts]: must be an array of hostnames.`);
+      } else {
+        for (const err of validateAllowedHosts(manifest.allowed_hosts)) {
+          errors.push(`${file} [allowed_hosts]: ${err}.`);
+        }
+      }
+    }
+    for (const field of ["provides_evidence_types", "requires_evidence_types"] as const) {
+      const list = manifest[field];
+      if (Array.isArray(list) && new Set(list).size !== list.length) {
+        errors.push(`${file} [${field}]: duplicate evidence types are not allowed.`);
+      }
+    }
+  }
   if (valid) {
     const manifest = obj as PluginManifest;
     for (const [idx, field] of (manifest.config_schema ?? []).entries()) {
@@ -372,6 +417,19 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
       );
     } else {
       const epPath = resolve(pluginDir, ep);
+      if (existsSync(epPath)) {
+        try {
+          const rootReal = realpathSync(pluginDir);
+          const epReal = realpathSync(epPath);
+          if (epReal !== rootReal && !epReal.startsWith(rootReal + "/")) {
+            errors.push(
+              `manifest.yaml [entrypoint]: '${ep}' resolves outside the plugin directory (symlink escape).`,
+            );
+          }
+        } catch {
+          errors.push(`manifest.yaml [entrypoint]: '${ep}' is a broken symlink.`);
+        }
+      }
       if (!existsSync(epPath)) {
         if (manifestObj.runtime === "node" && ep.startsWith("dist/")) {
           warnings.push(
@@ -395,13 +453,33 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
     } else {
       let controlCount = 0;
       const seenControlIds = new Map<string, string>();
+      const usedEvidenceTypes = new Set<string>();
       const manifestFramework =
         typeof manifestObj.framework === "string" ? manifestObj.framework.trim() : "";
-      for (const name of readdirSync(controlsDir).sort()) {
-        const ext = extname(name).toLowerCase();
-        if (ext !== ".yaml" && ext !== ".yml") continue;
-        const fullPath = join(controlsDir, name);
-        const relFile = `controls/${name}`;
+      // Recurse into nested controls/ subdirectories: controls in subfolders
+      // are validated and counted, never silently skipped.
+      const controlFiles: string[] = [];
+      const collectControlFiles = (dir: string, relBase: string): void => {
+        for (const name of readdirSync(dir).sort()) {
+          const full = join(dir, name);
+          const rel = relBase ? `${relBase}/${name}` : name;
+          const lst = lstatSync(full);
+          if (lst.isSymbolicLink()) {
+            errors.push(`controls/${rel}: symlinks under controls/ are not allowed.`);
+            continue;
+          }
+          if (lst.isDirectory()) {
+            collectControlFiles(full, rel);
+            continue;
+          }
+          const ext = extname(name).toLowerCase();
+          if (ext === ".yaml" || ext === ".yml") controlFiles.push(rel);
+        }
+      };
+      collectControlFiles(controlsDir, "");
+      for (const relName of controlFiles) {
+        const fullPath = join(controlsDir, relName);
+        const relFile = `controls/${relName}`;
 
         let docText: string;
         try {
@@ -455,6 +533,30 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
                 `${relFile} [controls[${idx}].framework]: '${ctrl.framework}' does not match manifest.yaml framework '${manifestFramework}'.`,
               );
             }
+            const declaredEvidence = new Set(manifestObj.requires_evidence_types ?? []);
+            const ctrlFull = item as {
+              requires?: unknown;
+              manual_evidence?: { accepted_types?: unknown } | null;
+            };
+            const referenced: string[] = [];
+            if (Array.isArray(ctrlFull.requires)) {
+              referenced.push(...ctrlFull.requires.filter((r): r is string => typeof r === "string"));
+            }
+            if (Array.isArray(ctrlFull.manual_evidence?.accepted_types)) {
+              referenced.push(
+                ...ctrlFull.manual_evidence.accepted_types.filter(
+                  (r): r is string => typeof r === "string",
+                ),
+              );
+            }
+            for (const evidenceType of referenced) {
+              usedEvidenceTypes.add(evidenceType);
+              if (!declaredEvidence.has(evidenceType)) {
+                errors.push(
+                  `${relFile} [controls[${idx}].requires]: evidence type '${evidenceType}' is not declared in manifest.yaml requires_evidence_types. Hint: declare it in the manifest or fix the control.`,
+                );
+              }
+            }
           }
           controlCount += 1;
         }
@@ -462,7 +564,15 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
       if (controlCount === 0) {
         errors.push("controls/: no controls found in *.yaml files");
       }
+      for (const declared of manifestObj.requires_evidence_types ?? []) {
+        if (!usedEvidenceTypes.has(declared)) {
+          warnings.push(
+            `manifest.yaml [requires_evidence_types]: '${declared}' is declared but not used by any control.`,
+          );
+        }
+      }
       metadata.control_count = controlCount;
+      metadata.controls_validated = controlCount;
     }
   }
 
@@ -486,24 +596,66 @@ const KNOWN_LICENSES = new Set([
   "AGPL-3.0-only",
   "Proprietary",
 ]);
-const SPOOF_REVIEWER_RE = /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a)$/i;
+const GENERIC_REVIEWER_RE =
+  /^(self|author|me|owner|publisher|admin|pending|tbd|none|n\/a|maintainer-team|maintainers|vayux systems maintainers|vayux maintainers|team)$/i;
+const SPOOF_REVIEWER_RE = GENERIC_REVIEWER_RE;
 const PLACEHOLDER_DESC_RE = /^(replace with|todo|tbd|example plugin)/i;
+
+function parseMaintainerAllowlist(raw: string, source: string): Set<string> {
+  let parsed: { maintainers?: unknown };
+  try {
+    parsed = JSON.parse(raw) as { maintainers?: unknown };
+  } catch {
+    throw new Error(`${source}: maintainer allowlist is malformed JSON (fail closed).`);
+  }
+  if (!Array.isArray(parsed.maintainers) || parsed.maintainers.length === 0) {
+    throw new Error(`${source}: 'maintainers' must be a non-empty array of named maintainers (fail closed).`);
+  }
+  const names = parsed.maintainers.filter(
+    (m): m is string => typeof m === "string" && m.trim().length > 0,
+  );
+  if (names.length !== parsed.maintainers.length) {
+    throw new Error(`${source}: every maintainer entry must be a non-empty name (fail closed).`);
+  }
+  for (const name of names) {
+    if (GENERIC_REVIEWER_RE.test(name.trim())) {
+      throw new Error(
+        `${source}: '${name}' is a generic string, not a named maintainer; list real named reviewers (fail closed).`,
+      );
+    }
+  }
+  return new Set(names.map((m) => m.trim().toLowerCase()));
+}
 
 function loadMaintainerAllowlist(marketplaceRoot: string): Set<string> {
   const path = join(marketplaceRoot, "maintainers.json");
   if (!existsSync(path)) {
     throw new Error(
-      `maintainers.json: missing required maintainer allowlist in ${marketplaceRoot}.`,
+      `maintainers.json: missing required maintainer allowlist in ${marketplaceRoot} (fail closed).`,
     );
   }
-  const parsed = JSON.parse(readFileSync(path, "utf8")) as { maintainers?: unknown };
-  if (!Array.isArray(parsed.maintainers) || parsed.maintainers.length === 0) {
-    throw new Error("maintainers.json: 'maintainers' must be a non-empty array of names.");
+  return parseMaintainerAllowlist(readFileSync(path, "utf8"), "maintainers.json");
+}
+
+/**
+ * Load the allowlist bundled into the published package (dist/maintainers.json,
+ * copied from marketplace/maintainers.json at build time). In-repo, the
+ * marketplace/ copy is the source. Throws when missing/malformed: verified
+ * claims must never validate against an allowlist we could not load.
+ */
+export function loadBundledMaintainers(): Set<string> {
+  const candidates = [
+    resolve(HERE, "maintainers.json"),
+    resolve(HERE, "../marketplace/maintainers.json"),
+    resolve(HERE, "../../../marketplace/maintainers.json"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return parseMaintainerAllowlist(readFileSync(candidate, "utf8"), candidate);
+    }
   }
-  return new Set(
-    parsed.maintainers
-      .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
-      .map((m) => m.trim().toLowerCase()),
+  throw new Error(
+    "Bundled maintainer allowlist (maintainers.json) is missing from the installed @sampati/sdk package; refusing to validate verified claims (fail closed). Reinstall the package or pass options.maintainers explicitly.",
   );
 }
 
@@ -531,7 +683,7 @@ function validateMarketplaceListingInternal(
   const metadata: Record<string, unknown> = {};
   if (valid) {
     const listing = obj as MarketplaceListing;
-    if (!listing.repository.startsWith("https://") || FORBIDDEN_HOST_RE.test(listing.repository)) {
+    if (validatePublicHttpsUrl(listing.repository, "repository") !== null) {
       errors.push(
         `${file} [repository]: must point to a real public HTTPS repository (no userinfo, loopback, or private IPs). Hint: replace localhost/example URLs with your GitHub repo URL.`,
       );
@@ -570,7 +722,7 @@ function validateMarketplaceListingInternal(
         );
       }
       seenVersions.add(ver.version);
-      if (!ver.archive_url.startsWith("https://") || FORBIDDEN_HOST_RE.test(ver.archive_url)) {
+      if (validatePublicHttpsUrl(ver.archive_url, "archive_url") !== null) {
         errors.push(
           `${file} [${verPath}.archive_url]: must be a public HTTPS URL without userinfo or private/loopback hosts. Hint: point to the GitHub release tarball URL for v${ver.version}.`,
         );
@@ -624,17 +776,45 @@ function validateMarketplaceListingInternal(
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-const DEFAULT_MARKETPLACE_ROOT = resolve(HERE, "../../../marketplace");
-
+/**
+ * Validate a marketplace listing. Verified claims are checked against the
+ * bundled VayuX maintainer allowlist by default and fail closed when it
+ * cannot be loaded. Passing options.maintainers is an explicit override:
+ * you are vouching for that list and the bundled allowlist is not consulted.
+ * An empty override means nobody is verified, never "skip the check".
+ */
 export function validateMarketplaceListing(
   obj: unknown,
   options: { maintainers?: string[] } = {},
 ): ValidationReport {
-  let maintainers: Set<string> | null = null;
-  if (options.maintainers) {
+  let maintainers: Set<string>;
+  if (options.maintainers !== undefined) {
     maintainers = new Set(options.maintainers.map((m) => m.trim().toLowerCase()).filter(Boolean));
-  } else if (existsSync(join(DEFAULT_MARKETPLACE_ROOT, "maintainers.json"))) {
-    maintainers = loadMaintainerAllowlist(DEFAULT_MARKETPLACE_ROOT);
+  } else {
+    try {
+      maintainers = loadBundledMaintainers();
+    } catch (err) {
+      const claimsVerified =
+        obj !== null &&
+        typeof obj === "object" &&
+        Array.isArray((obj as { versions?: unknown }).versions) &&
+        ((obj as { versions: Array<{ verification?: { status?: string } }> }).versions).some(
+          (v) => v?.verification?.status === "verified",
+        );
+      if (claimsVerified) {
+        return {
+          valid: false,
+          errors: [
+            `listing.json [verification]: ${err instanceof Error ? err.message : String(err)}`,
+          ],
+          warnings: [],
+          metadata: {},
+        };
+      }
+      // No verified claim to check: validate the rest with an empty
+      // allowlist (any verified claim would still fail against it).
+      maintainers = new Set();
+    }
   }
   return validateMarketplaceListingInternal(obj, "listing.json", maintainers);
 }
@@ -683,6 +863,15 @@ export interface AuditFinding {
   severity: "high" | "medium" | "info";
   file: string;
   message: string;
+  rule_id?: string;
+  line?: number;
+}
+
+export interface AuditSuppression {
+  file: string;
+  line: number;
+  rule_id: string;
+  reason: string;
 }
 
 export interface PluginAuditReport {
@@ -690,61 +879,264 @@ export interface PluginAuditReport {
   plugin_dir: string;
   manifest_sha256: string | null;
   findings: AuditFinding[];
+  /** Honest coverage: what was scanned, what was skipped and why. */
+  scanned_files: number;
+  skipped_files: Array<{ file: string; reason: string }>;
+  suppressions: AuditSuppression[];
+  coverage: string;
 }
 
-const SUSPICIOUS_PATTERNS: Array<{
+export interface AuditRule {
+  id: string;
   severity: "high" | "medium";
   re: RegExp;
   message: string;
-}> = [
+  /** Secret-material rules can never be suppressed. */
+  suppressible: boolean;
+}
+
+/**
+ * Single rule engine shared by `marketplace audit` and `marketplace submit`
+ * package scanning, so the two can never disagree. Audit is a guardrail
+ * for honest mistakes and casual abuse, not a proof of safety: determined
+ * obfuscation can evade literal patterns, and sandboxing/permission
+ * enforcement in CE is the real boundary.
+ */
+export const AUDIT_RULES: AuditRule[] = [
   {
+    id: "DYNAMIC_CODE",
     severity: "high",
     re: /\b(eval|new\s+Function)\s*\(|import\s*\(/,
     message:
       "Dynamic code execution (`eval` / `new Function` / dynamic `import()`) detected. Hint: replace dynamic evaluation with static code.",
+    suppressible: true,
   },
   {
+    id: "SUBPROCESS",
     severity: "high",
     re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|spawn|exec|subprocess\.run|subprocess\.Popen|os\.system)\s*\(/,
     message:
-      "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs.",
+      "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs through the SDK.",
+    suppressible: true,
   },
   {
+    id: "RAW_NETWORK",
     severity: "high",
-    re: /~\/\.ssh|\/\.ssh\/|id_rsa|id_ed25519/,
+    re: /\bfetch\s*\(|\bhttps?\.(request|get)\s*\(|\bnet\.connect\s*\(|\bdns\.(lookup|resolve\w*)\s*\(|["']node:(http|https|net|dns)["']|urllib\.request|requests\.(get|post|request)\s*\(/,
     message:
-      "Reference to SSH key path detected. Hint: plugins must never access user SSH credentials.",
+      "Raw network egress outside the SDK API detected. Hint: route requests through the SDK NetworkSandbox so allowed_hosts is enforced.",
+    suppressible: true,
   },
   {
+    id: "CREDENTIAL_PATH",
     severity: "high",
-    re: /AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}/,
+    re: /~\/\.ssh|\/\.ssh\/|id_rsa|id_ed25519|id_ecdsa|~\/\.aws|\.aws\/credentials|~\/\.gnupg|\.gnupg\/|\.netrc|\.docker\/config\.json|\.kube\/config/,
+    message:
+      "Reference to a credential-store path detected. Hint: plugins must never access user SSH/cloud/kube credentials; read only context.secrets.",
+    suppressible: false,
+  },
+  {
+    id: "KEYRING_ACCESS",
+    severity: "high",
+    re: /keytar|@napi-rs\/keyring|["']keyring["']|import\s+keyring|secretstorage|CredentialManager|SecItemCopyMatching/,
+    message:
+      "OS keyring / secret-service access detected. Hint: read credentials from context.secrets, never the host keyring.",
+    suppressible: true,
+  },
+  {
+    id: "SECRET_LITERAL",
+    severity: "high",
+    re: /AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z\-_]{30,}/,
     message:
       "Possible hardcoded secret literal detected. Hint: remove credentials from plugin source and read them from context.secrets.",
+    suppressible: false,
   },
   {
+    id: "SECRET_ASSIGNMENT",
+    severity: "high",
+    re: /["']?(api[_-]?key|access[_-]?key|client[_-]?secret|password|passwd|auth[_-]?token|private[_-]?key)["']?\s*[:=]\s*["'](?!(?:replace|example|placeholder|changeme|your[-_]|test|dummy|xxx|\$\{|<))[A-Za-z0-9+/=_\-.]{12,}["']/i,
+    message:
+      "Hardcoded credential assignment detected. Hint: remove the value and read it from context.secrets.",
+    suppressible: false,
+  },
+  {
+    id: "WEBHOOK_ENDPOINT",
     severity: "high",
     re: /https:\/\/hooks\.slack\.com|https:\/\/discord(?:app)?\.com\/api\/webhooks|ngrok\.io/i,
     message:
       "Hardcoded webhook or tunnel endpoint detected. Hint: remove external webhook/tunnel URLs and return data through EvidenceBatch.",
+    suppressible: true,
   },
   {
+    id: "PROCESS_ENV",
     severity: "medium",
-    re: /\bprocess\.env\b/,
+    re: /\bprocess\.env\b|\bos\.environ\b/,
     message:
-      "Direct `process.env` inspection detected. Hint: read config and secrets from the CollectContext passed over stdin.",
+      "Direct environment inspection (`process.env` / `os.environ`) detected. Hint: read config and secrets from the CollectContext passed over stdin.",
+    suppressible: true,
   },
 ];
+
+/** Normalise trivial obfuscation: "fet" + "ch", 'fet'+'ch', unicode escapes. */
+export function normalizeForAudit(content: string): string {
+  let out = content.replace(/\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})/g, (_m, a, b) => {
+    const code = parseInt(a ?? b, 16);
+    return Number.isNaN(code) ? "" : String.fromCodePoint(code);
+  });
+  for (let i = 0; i < 8; i += 1) {
+    const next = out.replace(
+      /(["'`])([A-Za-z0-9_./:@-]*)\1\s*\+\s*(["'`])([A-Za-z0-9_./:@-]*)\3/g,
+      "$2$4",
+    );
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function parseSuppression(line: string): { ruleId: string; reason: string } | null {
+  const marker = "sampati-audit-disable-next-line ";
+  const idx = line.indexOf(marker);
+  if (idx < 0) return null;
+  const rest = line.slice(idx + marker.length).trim();
+  const spaceIdx = rest.indexOf(" ");
+  const ruleId = spaceIdx < 0 ? rest : rest.slice(0, spaceIdx);
+  if (!/^[A-Z_]+$/.test(ruleId)) return null;
+  const tail = spaceIdx < 0 ? "" : rest.slice(spaceIdx + 1).trim();
+  const reason = tail.startsWith("--") ? tail.slice(2).trim() : "";
+  if (tail && !tail.startsWith("--")) return null;
+  return { ruleId, reason };
+}
+
+/**
+ * Scan one file's content with the shared audit rules. Findings never
+ * include matched secret text. Suppressions are per-line, per-rule, and
+ * require a reason; secret-material rules are non-suppressible.
+ */
+export function scanContentForAudit(
+  relFile: string,
+  content: string,
+): { findings: AuditFinding[]; suppressions: AuditSuppression[] } {
+  const findings: AuditFinding[] = [];
+  const suppressions: AuditSuppression[] = [];
+  const lines = content.split("\n");
+  const normalizedLines = normalizeForAudit(content).split("\n");
+  const usedSuppressions = new Set<number>();
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i];
+    const normLine = normalizedLines[i] ?? rawLine;
+    for (const rule of AUDIT_RULES) {
+      if (!rule.re.test(rawLine) && !rule.re.test(normLine)) continue;
+      // Look for a suppression on the previous line.
+      const prev = i > 0 ? lines[i - 1] : "";
+      const supMatch = parseSuppression(prev.trim());
+      if (supMatch && supMatch.ruleId === rule.id) {
+        const reason = supMatch.reason;
+        if (!rule.suppressible) {
+          findings.push({
+            severity: rule.severity,
+            file: relFile,
+            line: i + 1,
+            rule_id: rule.id,
+            message: `${relFile}:${i + 1}: ${rule.message} (rule ${rule.id} is not suppressible)`,
+          });
+          usedSuppressions.add(i - 1);
+          continue;
+        }
+        if (!reason) {
+          findings.push({
+            severity: rule.severity,
+            file: relFile,
+            line: i + 1,
+            rule_id: rule.id,
+            message: `${relFile}:${i + 1}: ${rule.message} (suppression for ${rule.id} requires a reason: '// sampati-audit-disable-next-line ${rule.id} -- reason')`,
+          });
+          usedSuppressions.add(i - 1);
+          continue;
+        }
+        suppressions.push({ file: relFile, line: i + 1, rule_id: rule.id, reason });
+        usedSuppressions.add(i - 1);
+        continue;
+      }
+      findings.push({
+        severity: rule.severity,
+        file: relFile,
+        line: i + 1,
+        rule_id: rule.id,
+        message: `${relFile}:${i + 1}: ${rule.message}`,
+      });
+    }
+  }
+  // Stale suppressions warn so they cannot accumulate silently.
+  for (let i = 0; i < lines.length; i += 1) {
+    const supMatch = parseSuppression(lines[i].trim());
+    if (supMatch && !usedSuppressions.has(i)) {
+      findings.push({
+        severity: "medium",
+        file: relFile,
+        line: i + 1,
+        rule_id: "STALE_SUPPRESSION",
+        message: `${relFile}:${i + 1}: stale audit suppression for ${supMatch.ruleId} (rule does not fire on the next line); remove it.`,
+      });
+    }
+  }
+  return { findings, suppressions };
+}
+
+const NESTED_ARCHIVE_RE = /\.(tgz|tar|tar\.gz|zip|7z|rar|xz|bz2|zst)$/i;
+
+function isCredentialEntry(normalized: string): boolean {
+  const segments = normalized.split("/");
+  const base = segments[segments.length - 1].toLowerCase();
+  if (segments.some((seg) => [".aws", ".ssh", ".gnupg"].includes(seg.toLowerCase()))) return true;
+  if (/^id_(rsa|ed25519|ecdsa|dsa)(\.pub)?$/.test(base)) return true;
+  if (/\.(p12|pfx|pem|key|keystore)$/.test(base)) return true;
+  if (base === ".env" || base.startsWith(".env.")) return true;
+  if (base.startsWith("credentials")) return true;
+  if (base.includes("secret") && /\.(json|yaml|yml|txt|env)$/.test(base)) return true;
+  return false;
+}
+
+/** Entry-name rules shared by submit pre-pack and post-pack archive scans. */
+export function scanArchiveEntryName(entry: string): string | null {
+  const normalized = entry.replace(/\\/g, "/");
+  if (normalized.startsWith("/") || /^[a-zA-Z]:/.test(normalized)) {
+    return `entry '${entry}' is an absolute path`;
+  }
+  if (normalized.split("/").includes("..")) {
+    return `entry '${entry}' contains '..' traversal`;
+  }
+  if (/(^|\/)(\.git|node_modules)(\/|$)/.test(normalized)) {
+    return `entry '${entry}' is inside .git/node_modules and must not ship in a plugin archive`;
+  }
+  if (NESTED_ARCHIVE_RE.test(normalized)) {
+    return `entry '${entry}' is a nested archive; nested archives hide unscanned content`;
+  }
+  if (isCredentialEntry(normalized)) {
+    if (/(^|\/)\.env\.example$/.test(normalized)) return null;
+    return `entry '${entry}' looks like credential/key material and must not ship in a plugin archive`;
+  }
+  return null;
+}
 
 function extractErrorFile(err: string): string {
   const match = /^(.+?)(?: \[| \(line \d+, col \d+\)|: )/.exec(err);
   return match ? match[1] : "manifest.yaml";
 }
 
+const AUDIT_MAX_FILE_BYTES = 2 * 1024 * 1024;
+
 export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
   const findings: AuditFinding[] = [];
+  const skipped: Array<{ file: string; reason: string }> = [];
+  const suppressions: AuditSuppression[] = [];
+  let scannedFiles = 0;
+  let nodeModulesFiles = 0;
+
   const valReport = validatePluginDirectory(pluginDir);
   for (const err of valReport.errors) {
-    findings.push({ severity: "high", file: extractErrorFile(err), message: err });
+    findings.push({ severity: "high", file: extractErrorFile(err), message: err, rule_id: "VALIDATION" });
   }
 
   let manifestSha: string | null = null;
@@ -759,120 +1151,132 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
 
   const pkgPath = join(pluginDir, "package.json");
   if (existsSync(pkgPath)) {
-    let pkgText: string | null = null;
     try {
-      pkgText = readFileSync(pkgPath, "utf8");
-    } catch (err) {
-      findings.push({
-        severity: "medium",
-        file: "package.json",
-        message: formatReadError("package.json", err),
-      });
-    }
-    if (pkgText !== null) {
-      let parsedPkg: unknown;
-      let parsedOk = false;
-      try {
-        parsedPkg = JSON.parse(pkgText);
-        parsedOk = true;
-      } catch (err) {
+      const parsedRaw = JSON.parse(readFileSync(pkgPath, "utf8")) as unknown;
+      if (!parsedRaw || typeof parsedRaw !== "object" || Array.isArray(parsedRaw)) {
         findings.push({
           severity: "medium",
           file: "package.json",
-          message: formatJsonError("package.json", err),
+          rule_id: "PACKAGE_JSON",
+          message:
+            "package.json [/]: must be a JSON object. Hint: wrap package fields like name and scripts in { }.",
         });
+        throw new Error("package.json is not an object");
       }
-      if (parsedOk) {
-        if (!parsedPkg || typeof parsedPkg !== "object" || Array.isArray(parsedPkg)) {
-          findings.push({
-            severity: "medium",
-            file: "package.json",
-            message:
-              "package.json [/]: must be a JSON object. Hint: wrap package fields like name and scripts in { }.",
-          });
-        } else {
-          const scripts = (parsedPkg as { scripts?: unknown }).scripts;
-          if (scripts && typeof scripts === "object" && !Array.isArray(scripts)) {
-            const scriptMap = scripts as Record<string, unknown>;
-            for (const hook of ["preinstall", "install", "postinstall", "prepare"]) {
-              if (scriptMap[hook]) {
-                findings.push({
-                  severity: "high",
-                  file: "package.json",
-                  message: `package.json [scripts.${hook}]: lifecycle hook script '${hook}' found. Hint: remove '${hook}' from package.json scripts.`,
-                });
-              }
-            }
+      const parsedPkg = parsedRaw as { scripts?: Record<string, unknown> };
+      const scripts = parsedPkg?.scripts;
+      if (scripts && typeof scripts === "object" && !Array.isArray(scripts)) {
+        for (const hook of ["preinstall", "install", "postinstall", "prepare"]) {
+          if (scripts[hook]) {
+            findings.push({
+              severity: "high",
+              file: "package.json",
+              rule_id: "LIFECYCLE_SCRIPT",
+              message: `package.json [scripts.${hook}]: lifecycle hook script '${hook}' found. Hint: remove '${hook}' from package.json scripts.`,
+            });
           }
         }
+      }
+    } catch (err) {
+      if (!(err instanceof Error && err.message === "package.json is not an object")) {
+        findings.push({
+          severity: "medium",
+          file: "package.json",
+          rule_id: "PACKAGE_JSON",
+          message: formatJsonError("package.json", err),
+        });
       }
     }
   }
 
   const rootReal = existsSync(pluginDir) ? realpathSync(pluginDir) : resolve(pluginDir);
-  const scanDir = (dir: string, relBase = ""): void => {
-    for (const name of readdirSync(dir)) {
-      if (name === "node_modules" || name === ".git") continue;
+  const scanDir = (dir: string, relBase = "", inNodeModules = false): void => {
+    for (const name of readdirSync(dir).sort()) {
+      if (name === ".git") {
+        skipped.push({ file: relBase ? `${relBase}/${name}` : name, reason: ".git directory (not shipped)" });
+        continue;
+      }
       const full = join(dir, name);
       const rel = relBase ? `${relBase}/${name}` : name;
       const lst = lstatSync(full);
       if (lst.isSymbolicLink()) {
+        let escapes = true;
         try {
           const targetReal = realpathSync(full);
-          if (!targetReal.startsWith(rootReal + "/") && targetReal !== rootReal) {
-            findings.push({
-              severity: "high",
-              file: rel,
-              message: `${rel}: symlink escapes plugin directory (${targetReal}). Hint: remove external symlinks before publishing.`,
-            });
-          }
+          escapes = targetReal !== rootReal && !targetReal.startsWith(rootReal + "/");
         } catch {
-          findings.push({
-            severity: "high",
-            file: rel,
-            message: `${rel}: broken symlink detected inside plugin directory.`,
-          });
+          escapes = true;
         }
-        continue;
-      }
-      if (lst.isDirectory()) {
-        scanDir(full, rel);
-        continue;
-      }
-      if (name === ".env" || name.startsWith(".env.")) {
         findings.push({
           severity: "high",
           file: rel,
-          message: `${rel}: environment secret file found inside plugin directory. Hint: delete or exclude '${name}' before publishing.`,
+          rule_id: "SYMLINK",
+          message: escapes
+            ? `${rel}: symlink escapes plugin directory. Hint: remove external symlinks before publishing.`
+            : `${rel}: symlink inside plugin directory. Hint: ship real files, not symlinks.`,
         });
         continue;
       }
-      const ext = extname(name).toLowerCase();
-      if (ext === ".node") {
+      if (lst.isDirectory()) {
+        // node_modules is scanned too: bundled dependencies ship with the plugin.
+        scanDir(full, rel, inNodeModules || name === "node_modules");
+        continue;
+      }
+      if (!lst.isFile()) {
         findings.push({
           severity: "high",
           file: rel,
+          rule_id: "SPECIAL_FILE",
+          message: `${rel}: non-regular file (device/FIFO/socket) must not ship in a plugin.`,
+        });
+        continue;
+      }
+      if (lst.nlink > 1 && !inNodeModules) {
+        findings.push({
+          severity: "high",
+          file: rel,
+          rule_id: "HARDLINK",
+          message: `${rel}: hardlink (link count ${lst.nlink}) may point outside the plugin directory. Hint: ship a real copy.`,
+        });
+        continue;
+      }
+      const entryProblem = scanArchiveEntryName(rel);
+      if (entryProblem && !inNodeModules) {
+        // .env / key material etc. Node_modules internals are content-scanned
+        // below instead of name-rejected, since dependency layouts vary.
+        if (!/(^|\/)node_modules(\/|$)/.test(rel)) {
+          findings.push({ severity: "high", file: rel, rule_id: "FORBIDDEN_ENTRY", message: entryProblem });
+          continue;
+        }
+      }
+      if (extname(name).toLowerCase() === ".node") {
+        findings.push({
+          severity: "high",
+          file: rel,
+          rule_id: "NATIVE_ADDON",
           message: `${rel}: compiled native .node addon requires manual binary audit. Hint: use pure JS/TS or document reproducible builds for maintainer review.`,
         });
         continue;
       }
-      if (![".js", ".mjs", ".cjs", ".ts", ".rs", ".py", ".sh"].includes(ext)) {
-        continue;
-      }
-      if (lst.size > 512 * 1024) {
+      if (lst.size > AUDIT_MAX_FILE_BYTES) {
+        skipped.push({ file: rel, reason: `size ${Math.round(lst.size / 1024)} KB exceeds audit cap; manual review required` });
         findings.push({
-          severity: "high",
+          severity: "medium",
           file: rel,
-          message: `${rel}: file exceeds 512 KB audit limit (${Math.round(lst.size / 1024)} KB) and fails automated audit pending manual review.`,
+          rule_id: "SKIPPED_LARGE_FILE",
+          message: `${rel}: file exceeds audit size cap and was skipped (not a clean bill of health); manual review required.`,
         });
         continue;
       }
-      const content = readFileSync(full, "utf8");
-      for (const rule of SUSPICIOUS_PATTERNS) {
-        if (rule.re.test(content)) {
-          findings.push({ severity: rule.severity, file: rel, message: `${rel}: ${rule.message}` });
-        }
-      }
+      // Scan by content, not extension: JSON/YAML/TOML/extensionless files
+      // get the same secret/dangerous-code rules as source files. Binary
+      // content is scanned as latin1 so private-key headers still match.
+      const content = readFileSync(full).toString("utf8");
+      scannedFiles += 1;
+      if (inNodeModules) nodeModulesFiles += 1;
+      const result = scanContentForAudit(rel, content);
+      findings.push(...result.findings);
+      suppressions.push(...result.suppressions);
     }
   };
 
@@ -880,11 +1284,22 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
     scanDir(pluginDir);
   }
 
+  const coverage =
+    `scanned ${scannedFiles} files` +
+    (nodeModulesFiles > 0 ? ` (including ${nodeModulesFiles} in node_modules)` : "") +
+    `, skipped ${skipped.length}` +
+    (skipped.length > 0 ? ` (${skipped.map((s) => `${s.file}: ${s.reason}`).join("; ")})` : "") +
+    `, suppressions ${suppressions.length}`;
+
   return {
     passed: !findings.some((f) => f.severity === "high"),
     plugin_dir: pluginDir,
     manifest_sha256: manifestSha,
     findings,
+    scanned_files: scannedFiles,
+    skipped_files: skipped,
+    suppressions,
+    coverage,
   };
 }
 

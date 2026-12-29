@@ -313,7 +313,7 @@ test("sampati-sdk CLI init, validate, and marketplace commands enforce commit-SH
         published_at: "2026-12-26T00:00:00Z",
         verification: {
           status: "verified",
-          reviewed_by: "maintainer-team",
+          reviewed_by: "PragneshKumar S. Singh",
           reviewed_at: "2026-12-26T01:00:00Z",
           notes: "Audited commit deadbeef and matched tarball SHA-256.",
         },
@@ -332,7 +332,7 @@ test("sampati-sdk CLI init, validate, and marketplace commands enforce commit-SH
   try {
     writeFileSync(
       join(tmp, "maintainers.json"),
-      JSON.stringify({ schema_version: "1.0.0", maintainers: ["maintainer-team"] }),
+      JSON.stringify({ schema_version: "1.0.0", maintainers: ["PragneshKumar S. Singh"] }),
     );
     execFileSync("node", [
       cliJs,

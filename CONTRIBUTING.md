@@ -69,3 +69,26 @@ cargo test
 - `main` is the stable branch. Day-to-day development happens on the `Development` branch.
 - Open pull requests against `Development` unless a maintainer asks otherwise; maintainers merge `Development` into `main` for stable updates.
 - Keep pull requests focused, describe what changed and why, and complete the pull request template checklist.
+
+## 7. CI / DCO Gate Policy (Option A)
+
+- CI and DCO run on **every pull request into `Development` and into `main`**,
+  and on **push to `Development` and `main`** (push triggers are a safety net
+  that catches anything that somehow lands without a PR). Marketplace
+  verification additionally runs on pull requests touching `marketplace/**`,
+  `schemas/**`, or the validator source, on pushes to `Development`/`main`,
+  and on `v*` tags for release verification.
+- Required checks (exact names): `JS/TS SDK (Build, Test, Validate)`,
+  `Rust SDK (Fmt, Clippy, Test)`,
+  `Secret Scan, SBOM & Vulnerability Scan`,
+  `Verify DCO Signed-off-by trailer`, and, for marketplace/validator changes,
+  `Validate Marketplace Listings, Commit Pinning & Registry Sync`.
+- DCO sign-off is required on **every commit** in a pull request or push
+  (the check covers the full introduced range, not only the last commit).
+- Pull requests target `Development`, never `main` directly. No direct
+  pushes to `Development`/`main` in a fix round: changes land through a
+  green pull request so the gate is actually exercised.
+- A pull request that adds a marketplace listing may **not** also add its
+  reviewer to `marketplace/maintainers.json`; allowlist changes land in a
+  separate pull request reviewed by an existing named maintainer
+  (CODEOWNERS requires maintainer review for `marketplace/`).
