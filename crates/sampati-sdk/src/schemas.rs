@@ -488,6 +488,10 @@ pub struct MarketplaceVersionEntry {
     pub sdk_version: String,
     #[serde(default)]
     pub runtime: Option<RuntimeKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update_type: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub security_fix: bool,
     #[serde(default)]
     pub release_notes: String,
     pub published_at: DateTime<Utc>,

@@ -122,3 +122,139 @@ fn walk_leaks(val: &Value, path: &str, known_secrets: &[&str], leaks: &mut Vec<S
         _ => {}
     }
 }
+
+
+/// Normalise a hostname / allowed_hosts entry: lowercase, strip trailing dot.
+pub fn normalize_host(host: &str) -> String {
+    host.trim()
+        .to_ascii_lowercase()
+        .trim_end_matches('.')
+        .to_string()
+}
+
+/// True for loopback/private/link-local/CGNAT/ULA literal hosts and internal names.
+pub fn is_private_or_loopback_host(raw_host: &str) -> bool {
+    let host = normalize_host(raw_host)
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_string();
+    if host == "localhost"
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || host.ends_with(".internal")
+    {
+        return true;
+    }
+    if let Ok(ip) = host.parse::<std::net::Ipv4Addr>() {
+        let o = ip.octets();
+        return ip.is_loopback()
+            || ip.is_private()
+            || ip.is_link_local()
+            || ip.is_unspecified()
+            || (o[0] == 100 && (64..=127).contains(&o[1]))
+            || o[0] >= 240;
+    }
+    // Short / integer IPv4 forms (127.1, 2130706433) fail closed when private.
+    if host.chars().all(|c| c.is_ascii_digit() || c == '.') && !host.is_empty() {
+        let parts: Vec<&str> = host.split('.').filter(|p| !p.is_empty()).collect();
+        if parts.len() == 1 {
+            if let Ok(n) = parts[0].parse::<u32>() {
+                return is_private_or_loopback_host(&std::net::Ipv4Addr::from(n).to_string());
+            }
+        }
+        if (2..=4).contains(&parts.len()) {
+            if let Ok(first) = parts[0].parse::<u8>() {
+                return matches!(first, 0 | 10 | 127)
+                    || (first == 169 && parts.get(1) == Some(&"254"))
+                    || (first == 192 && parts.get(1) == Some(&"168"))
+                    || (first == 100
+                        && parts
+                            .get(1)
+                            .and_then(|p| p.parse::<u8>().ok())
+                            .is_some_and(|b| (64..=127).contains(&b)));
+            }
+        }
+        return true;
+    }
+    if let Ok(ip) = host.parse::<std::net::Ipv6Addr>() {
+        let seg = ip.segments();
+        return ip.is_loopback()
+            || ip.is_unspecified()
+            || (seg[0] & 0xffc0) == 0xfe80
+            || (seg[0] & 0xfe00) == 0xfc00;
+    }
+    false
+}
+
+/// Validate one allowed_hosts entry; Err(message) when invalid.
+pub fn validate_allowed_host_entry(raw_entry: &str) -> Result<(), String> {
+    let entry = normalize_host(raw_entry);
+    if entry.is_empty() {
+        return Err("allowed_hosts entries must not be empty".to_string());
+    }
+    if entry == "*" {
+        return Err("allowed_hosts must not contain bare '*'".to_string());
+    }
+    if entry.contains(['/', ':', '@', '?', '#', ' ']) {
+        return Err(format!(
+            "allowed_hosts entry '{raw_entry}' must be a hostname only"
+        ));
+    }
+    let (wildcard, host) = match entry.strip_prefix("*.") {
+        Some(rest) => (true, rest.to_string()),
+        None => (false, entry.clone()),
+    };
+    if host.contains('*') || is_private_or_loopback_host(&host) {
+        return Err(format!(
+            "allowed_hosts entry '{raw_entry}' is not an allowed public hostname"
+        ));
+    }
+    let labels: Vec<&str> = host.split('.').collect();
+    if labels.len() < 2
+        || labels
+            .iter()
+            .any(|l| l.is_empty() || l.starts_with('-') || l.ends_with('-'))
+    {
+        return Err(format!(
+            "allowed_hosts entry '{raw_entry}' is not a valid hostname"
+        ));
+    }
+    if wildcard
+        && (labels.len() < 2
+            || matches!(
+                host.as_str(),
+                "com" | "net" | "org" | "io" | "co.in" | "com.in" | "co.uk" | "com.au"
+            ))
+    {
+        return Err(format!(
+            "allowed_hosts entry '{raw_entry}' wildcards a public suffix"
+        ));
+    }
+    Ok(())
+}
+
+/// Single-label wildcard matcher with dot-boundary safety.
+pub fn host_matches_allowed(host_raw: &str, allowed_hosts: &[String]) -> bool {
+    let host = normalize_host(host_raw);
+    if host.is_empty() || is_private_or_loopback_host(&host) {
+        return false;
+    }
+    allowed_hosts.iter().any(|raw| {
+        let pattern = normalize_host(raw);
+        if validate_allowed_host_entry(&pattern).is_err() {
+            return false;
+        }
+        if pattern == host {
+            return true;
+        }
+        if let Some(suffix) = pattern.strip_prefix("*.") {
+            if let Some(label) = host
+                .strip_suffix(suffix)
+                .and_then(|prefix| prefix.strip_suffix('.'))
+            {
+                return !label.is_empty() && !label.contains('.');
+            }
+        }
+        false
+    })
+}
