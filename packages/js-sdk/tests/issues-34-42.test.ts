@@ -496,7 +496,7 @@ test("#40 allowed_hosts grammar, matcher, https and redirect re-validation", asy
   const sandbox = new NetworkSandbox(["api.example.com"]);
   assert.throws(() => sandbox.assertAllowed("http://api.example.com/x"));
   const redirectFetch = async (url: string) => {
-    if (url.includes("api.example.com")) {
+    if (new URL(url).hostname === "api.example.com") {
       return { status: 302, headers: new Headers({ location: "https://evil.example.net/x" }) } as Response;
     }
     return { status: 200, headers: new Headers() } as Response;
