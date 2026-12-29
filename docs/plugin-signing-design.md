@@ -24,3 +24,25 @@ This design extends SHA-256 commit pinning with cryptographic **Ed25519** artifa
 
 - Compromised keys are appended to the registry's revoked fingerprint list; previously installed versions flag a security alert on sync.
 - Publishers rotate keys by adding the new fingerprint before deprecating the old key; existing signed releases remain verifiable via archived historical public keys.
+
+## Implemented: bound signatures, CLI, revocation
+
+- `signArtifact()` / `verifyArtifactSignature()` bind the signed payload to
+  `plugin_id`, `version`, artifact SHA-256, key ID, publisher, and timestamp
+  with a domain-separation prefix (`sampati-plugin-signature-v1`).
+  A signature for one plugin/version/archive does not verify for another.
+- Legacy unbound signatures are rejected with a re-sign message.
+- Metadata schema: `schemas/plugin-signature.v1.schema.json`.
+- CLI: `sampati-sdk sign <archive> --plugin-id ... --version ... --private-key-file ... --public-key-file ...`
+  and `sampati-sdk verify <archive> --signature ... --public-key-file ... --plugin-id ... --version ... [--revocations ...]`.
+  Private keys are read from a file path or `SAMPATI_SIGNING_KEY_FILE`,
+  never from argv and never printed.
+- Revocation list JSON: `{ "revoked_key_ids": [...], "revoked_signature_sha256": [...] }`.
+  A configured but unreadable/malformed revocation list fails closed.
+  Update process: maintainers append compromised key IDs / signature hashes
+  in a dedicated pull request and publish the updated list with the registry.
+- Signing proves origin + integrity only. It does not prove a plugin is
+  safe or maintainer-verified; verified status is the separate marketplace
+  review claim.
+- Rust parity: the Rust crate does not yet expose signing/verification;
+  this is a recorded parity gap, not a silent divergence.

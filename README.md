@@ -98,3 +98,40 @@ See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Gui
 - **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Support:** [SUPPORT.md](SUPPORT.md)
+
+## Compatibility
+
+Release coupling: during the 0.x beta line, **SDK 0.1.x supports Sampati CE
+>=0.1.0 <0.2.0**. Compatibility is a range rule, not a closed list: a future
+CE release inside the range works without an SDK update; outside the range
+`check` fails and names the supported range. Maintainers update this table
+at every CE release.
+
+| SDK version | Supported CE range | Notes |
+| --- | --- | --- |
+| 0.1.x (incl. 0.1.1-beta) | >=0.1.0 <0.2.0 | Beta line; schema v1 frozen |
+
+## Security model notes
+
+- **Verified marketplace listings** require a named reviewer from
+  `marketplace/maintainers.json` (bundled into the published package;
+  validation fails closed if the allowlist cannot be loaded). Generic
+  reviewer strings never verify a listing, and a maintainer may not be the
+  sole verifier of their own listing. See
+  [docs/verified-publisher-policy.md](docs/verified-publisher-policy.md).
+- **Plugin signatures** are bound to plugin_id + version + artifact SHA-256
+  (`sampati-sdk sign` / `verify`); legacy unbound signatures are rejected.
+  Signing proves origin + integrity only, not safety or verified status.
+- **Network access** must be declared in `allowed_hosts` (specific
+  hostnames, single-label `*.` wildcards only; `*`, public-suffix
+  wildcards, and private/loopback hosts are rejected). Only https is
+  allowed and every redirect hop is re-validated. Sandboxing in CE is
+  still opt-in/off by default: plugins run with the host backend's OS user
+  privileges, so install only trusted/reviewed code.
+- **Playground** (`sampati-sdk run`) executes plugin code locally with your
+  privileges in a child process with a stripped environment, timeout, and
+  stdin/output caps, with secrets redacted from output. It is not a
+  security sandbox; non-interactive runs require `--trust-local-code`.
+- **Audit** (`marketplace audit`) scans file contents regardless of
+  extension (including `node_modules`) and reports its coverage honestly.
+  It is a guardrail for honest mistakes, not a proof of safety.
