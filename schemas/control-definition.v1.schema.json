@@ -124,7 +124,21 @@
           "type": "string"
         },
         "op": {
-          "maxLength": 32,
+          "enum": [
+            "eq",
+            "neq",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in",
+            "not_in",
+            "contains",
+            "not_contains",
+            "regex",
+            "exists",
+            "not_exists"
+          ],
           "title": "Op",
           "type": "string"
         },
