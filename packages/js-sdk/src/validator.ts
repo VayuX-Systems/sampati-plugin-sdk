@@ -994,7 +994,19 @@ export function normalizeForAudit(content: string): string {
   return out;
 }
 
-const SUPPRESSION_RE = /sampati-audit-disable-next-line ([A-Z_]+)(?: -- (.+))?$/;
+function parseSuppression(line: string): { ruleId: string; reason: string } | null {
+  const marker = "sampati-audit-disable-next-line ";
+  const idx = line.indexOf(marker);
+  if (idx < 0) return null;
+  const rest = line.slice(idx + marker.length).trim();
+  const spaceIdx = rest.indexOf(" ");
+  const ruleId = spaceIdx < 0 ? rest : rest.slice(0, spaceIdx);
+  if (!/^[A-Z_]+$/.test(ruleId)) return null;
+  const tail = spaceIdx < 0 ? "" : rest.slice(spaceIdx + 1).trim();
+  const reason = tail.startsWith("--") ? tail.slice(2).trim() : "";
+  if (tail && !tail.startsWith("--")) return null;
+  return { ruleId, reason };
+}
 
 /**
  * Scan one file's content with the shared audit rules. Findings never
@@ -1018,9 +1030,9 @@ export function scanContentForAudit(
       if (!rule.re.test(rawLine) && !rule.re.test(normLine)) continue;
       // Look for a suppression on the previous line.
       const prev = i > 0 ? lines[i - 1] : "";
-      const supMatch = SUPPRESSION_RE.exec(prev.trim());
-      if (supMatch && supMatch[1] === rule.id) {
-        const reason = (supMatch[2] ?? "").trim();
+      const supMatch = parseSuppression(prev.trim());
+      if (supMatch && supMatch.ruleId === rule.id) {
+        const reason = supMatch.reason;
         if (!rule.suppressible) {
           findings.push({
             severity: rule.severity,
@@ -1058,14 +1070,14 @@ export function scanContentForAudit(
   }
   // Stale suppressions warn so they cannot accumulate silently.
   for (let i = 0; i < lines.length; i += 1) {
-    const supMatch = SUPPRESSION_RE.exec(lines[i].trim());
+    const supMatch = parseSuppression(lines[i].trim());
     if (supMatch && !usedSuppressions.has(i)) {
       findings.push({
         severity: "medium",
         file: relFile,
         line: i + 1,
         rule_id: "STALE_SUPPRESSION",
-        message: `${relFile}:${i + 1}: stale audit suppression for ${supMatch[1]} (rule does not fire on the next line); remove it.`,
+        message: `${relFile}:${i + 1}: stale audit suppression for ${supMatch.ruleId} (rule does not fire on the next line); remove it.`,
       });
     }
   }
