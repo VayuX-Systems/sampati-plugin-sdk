@@ -12,7 +12,7 @@
     "url": "https://github.com/VayuX-Systems",
     "contact": "contact@vayuxsystems.com"
   },
-  "latest_verified_version": "0.1.0",
+  "latest_verified_version": null,
   "permissions": [
     {
       "scope": "metadata:read",
@@ -61,10 +61,10 @@
       "release_notes": "Initial official v0.1.0 release of GitHub platform plugin.",
       "published_at": "2026-12-28T12:00:00Z",
       "verification": {
-        "status": "verified",
-        "reviewed_by": "VayuX Systems Maintainers",
-        "reviewed_at": "2026-12-28T12:00:00Z",
-        "notes": "Official first-party plugin built with zero runtime dependencies and validated against frozen v1 schemas and static security audit."
+        "status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
       }
     }
   ]
