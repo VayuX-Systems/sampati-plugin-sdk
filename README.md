@@ -89,16 +89,6 @@ See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Gui
 
 ---
 
-## Governance, Licensing & Contributing
-
-- **License:** [MIT](LICENSE) — see also [NOTICE](NOTICE)
-- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Contributor License Agreement (CLA):** [CONTRIBUTOR_LICENSE_AGREEMENT.md](CONTRIBUTOR_LICENSE_AGREEMENT.md) (one-way grant; contributors receive no licensing rights; DCO `git commit -s` required)
-- **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
-- **Support:** [SUPPORT.md](SUPPORT.md)
-
 ## Compatibility
 
 Release coupling: during the 0.x beta line, **SDK 0.1.x supports Sampati CE
@@ -135,3 +125,19 @@ at every CE release.
 - **Audit** (`marketplace audit`) scans file contents regardless of
   extension (including `node_modules`) and reports its coverage honestly.
   It is a guardrail for honest mistakes, not a proof of safety.
+
+## Governance, Licensing & Contributing
+
+- **License:** [MIT](LICENSE) — see also [NOTICE](NOTICE)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributor License Agreement (CLA):** [CONTRIBUTOR_LICENSE_AGREEMENT.md](CONTRIBUTOR_LICENSE_AGREEMENT.md) (one-way grant; contributors receive no licensing rights; DCO `git commit -s` required)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Security Policy:** [SECURITY.md](SECURITY.md) (`contact@vayuxsystems.com`)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Support:** [SUPPORT.md](SUPPORT.md)
+
+## Contributors
+
+Thanks to everyone whose pull request has been merged into this project.
+
+[![Contributors](https://contrib.rocks/image?repo=VayuX-Systems/sampati-plugin-sdk)](https://github.com/VayuX-Systems/sampati-plugin-sdk/graphs/contributors)
