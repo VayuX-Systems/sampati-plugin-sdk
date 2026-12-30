@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-lockup-light.svg">
+    <img src="docs/brand/logo-lockup-light.svg" alt="Sampati — Compliance, Proven" width="340">
+  </picture>
+</p>
+
 # Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
 [![CI](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml)
@@ -36,7 +44,7 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
   - `redactSecrets`, `redactString`, `findSecretLeaks`, `computeEvidenceHash`, `buildEvidenceRecord`
   - `retryAsync`, `AsyncRateLimiter`, `paginateCursor` (loop detection)
   - Contract test harness (`runPlatformContractTest`, `runComplianceContractTest`, `validatePluginDirectory`, `validateMarketplaceDirectory`)
-  - CLI (`sampati-sdk init platform|compliance <name>`, `sampati-sdk validate <dir>`, `sampati-sdk marketplace init|submit|audit|validate|build`)
+  - CLI (`sampati-sdk init`, `validate`, `check`, `run`, `dev`, `mock-evidence`, `migrate`, `updates`, `sign`, `verify`, `marketplace` — see [CLI Commands](#cli-commands))
 - **Rust SDK Crate ([`crates/sampati-sdk/`](crates/sampati-sdk/)):**
   - Native Rust schemas, secret redaction, async retry/rate-limiter/pagination, stdio server helpers (`serve_platform_plugin`, `serve_compliance_plugin`), and contract test harness
 - **Community Plugin Marketplace ([`marketplace/`](marketplace/)):**
@@ -62,6 +70,33 @@ cargo clippy --offline --all-targets -- -D warnings
 ```
 
 Or run `make check-all`.
+
+### CLI Commands
+
+Run `sampati-sdk <command> --help`, `sampati-sdk help <command>`, or `sampati-sdk marketplace <subcommand> --help` for flags, defaults, exit codes, and examples. Before running `run` or `dev` on a scaffolded TypeScript plugin, build it first (`npm install && npm run build` inside the plugin directory) so `dist/plugin.js` exists.
+
+| Command | Purpose | Example |
+|---|---|---|
+| `init` | Scaffold a new plugin or country compliance pack | `node packages/js-sdk/dist/cli.js init platform "My Platform" --out ./my-plugins` |
+| `validate` | Validate `manifest.yaml` and `controls/*.yaml` against frozen v1 schemas | `node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-platform` |
+| `check` | Check plugin compatibility against target CE / SDK versions | `node packages/js-sdk/dist/cli.js check ./my-plugins/sampati-plugin-my-platform --ce-version 0.1.1-beta` |
+| `run` | Run a built plugin once in a scrubbed local playground | `node packages/js-sdk/dist/cli.js run ./my-plugins/sampati-plugin-my-platform --method manifest --trust-local-code` |
+| `dev` | Watch a built plugin directory and reload/validate on changes | `node packages/js-sdk/dist/cli.js dev ./my-plugins/sampati-plugin-my-platform --method manifest --once` |
+| `mock-evidence` | Generate deterministic schema-valid evidence fixtures | `node packages/js-sdk/dist/cli.js mock-evidence identity_config --count 2` |
+| `migrate` | Analyze required changes for a target schema version | `node packages/js-sdk/dist/cli.js migrate ./my-plugins/sampati-plugin-my-platform --to 1.0.0` |
+| `updates` | Check installed plugins for verified updates and permission diffs | `node packages/js-sdk/dist/cli.js updates marketplace/registry.json --installed custom.demo@0.1.0` |
+| `sign` | Generate keys or sign an archive bound to plugin_id, version, and SHA-256 | `node packages/js-sdk/dist/cli.js sign --generate-keypair --out-prefix ./tmp-key` |
+| `verify` | Verify a plugin signature against exact plugin_id, version, and archive | `node packages/js-sdk/dist/cli.js verify plugin.tgz --signature signature.json --public-key-file ./tmp-key.public.pem --plugin-id custom.my_platform --version 0.1.0` |
+| `marketplace` | Scaffold, audit, submit, validate, and index marketplace listings | `node packages/js-sdk/dist/cli.js marketplace validate marketplace --strict` |
+
+Sign and verify example (creates keys, archive, and signature before verifying):
+
+```bash
+node packages/js-sdk/dist/cli.js sign --generate-keypair --out-prefix ./tmp-key
+tar -czf plugin.tgz -C ./my-plugins sampati-plugin-my-platform
+node packages/js-sdk/dist/cli.js sign plugin.tgz --plugin-id custom.my_platform --version 0.1.0 --publisher my-publisher --private-key-file ./tmp-key.private.pem --public-key-file ./tmp-key.public.pem --out signature.json
+node packages/js-sdk/dist/cli.js verify plugin.tgz --signature signature.json --public-key-file ./tmp-key.public.pem --plugin-id custom.my_platform --version 0.1.0
+```
 
 ### Scaffold a New Plugin
 
