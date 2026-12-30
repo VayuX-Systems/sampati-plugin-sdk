@@ -1,4 +1,10 @@
-<p align="center"><img src="docs/brand/logo-lockup-light.svg" alt="Sampati" width="320"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-lockup-light.svg">
+    <img src="docs/brand/logo-lockup-light.svg" alt="Sampati — Compliance, Proven" width="340">
+  </picture>
+</p>
 
 # Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
