@@ -179,6 +179,21 @@
       "title": "Command",
       "type": "array"
     },
+    "common_controls_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version range of the common-control definition set this plugin declares against (for example '>=1.0.0'). Optional; omit when the plugin makes no common-control declaration.",
+      "title": "Common Controls Version"
+    },
     "config_schema": {
       "items": {
         "$ref": "#/$defs/ConfigField"
@@ -255,6 +270,22 @@
       "title": "License",
       "type": "string"
     },
+    "mapping_file": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 5,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+\\.(yaml|yml|json)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Compliance packs only: relative path inside the plugin directory to the file mapping this pack's control_id values to common controls (see control-mapping.v1.schema.json). Optional; packs without it behave exactly as before.",
+      "title": "Mapping File"
+    },
     "name": {
       "maxLength": 120,
       "minLength": 2,
@@ -270,6 +301,17 @@
     },
     "plugin_type": {
       "$ref": "#/$defs/PluginType"
+    },
+    "provides_common_controls": {
+      "description": "Common controls this plugin's evidence can satisfy, by stable ID (category prefix + number, for example 'IAM-07'). Optional; plugins without it behave exactly as before.",
+      "items": {
+        "maxLength": 12,
+        "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+        "type": "string"
+      },
+      "title": "Provides Common Controls",
+      "type": "array",
+      "uniqueItems": true
     },
     "provides_evidence_types": {
       "items": {

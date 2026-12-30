@@ -120,12 +120,84 @@ pub struct PluginManifest {
     pub provides_evidence_types: Vec<String>,
     #[serde(default)]
     pub requires_evidence_types: Vec<String>,
+    /// Common controls this plugin's evidence can satisfy, by stable ID
+    /// (category prefix + number, for example "IAM-07"). Optional: plugins
+    /// without it behave exactly as before, and it is left out of the
+    /// serialized manifest while empty so older consumers see no change.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub provides_common_controls: Vec<String>,
+    /// Compliance packs only: relative path inside the plugin directory to
+    /// the file mapping this pack's control_id values to common controls.
+    /// Optional: packs without it behave exactly as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mapping_file: Option<String>,
+    /// Version range of the common-control definition set this plugin
+    /// declares against (for example ">=1.0.0"). Optional.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub common_controls_version: Option<String>,
     #[serde(default)]
     pub framework: Option<String>,
     #[serde(default)]
     pub framework_version: Option<String>,
     #[serde(default)]
     pub config_schema: Vec<ConfigField>,
+}
+
+/// How a framework control relates to a common control.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MappingType {
+    /// Satisfying the common control satisfies the framework control.
+    Equivalent,
+    /// The framework control asks for less, so a common-control pass also
+    /// passes it.
+    Subset,
+    /// The framework control asks for more; the extra part is described in
+    /// `delta` and checked separately.
+    Superset,
+    /// Linked for information only; never passes anything by itself.
+    Related,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MappingDelta {
+    /// Plain-language description of the extra requirement.
+    pub description: String,
+    /// Declarative test for the extra part, same rule language as a
+    /// control's rule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test: Option<Value>,
+    /// Manual evidence specification for the extra part.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub manual_evidence: Option<Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ControlMapping {
+    /// The framework control_id from the pack's controls file.
+    pub control_id: String,
+    /// Stable common-control ID, for example "IAM-07".
+    pub common_control_id: String,
+    pub mapping_type: MappingType,
+    /// Required for `superset`; not allowed for `related`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delta: Option<MappingDelta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    /// Optional pack id, for mapping files covering more than one pack.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pack: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ControlMappingFile {
+    #[serde(default = "default_schema_version")]
+    pub schema_version: String,
+    pub mappings: Vec<ControlMapping>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -517,6 +589,11 @@ pub struct MarketplaceListing {
     pub provides_evidence_types: Vec<String>,
     #[serde(default)]
     pub requires_evidence_types: Vec<String>,
+    /// Common controls this plugin's evidence can satisfy, by stable ID
+    /// (for example "IAM-07"). Optional: listings without it stay valid,
+    /// and it is left out while empty so older consumers see no change.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub provides_common_controls: Vec<String>,
     #[serde(default)]
     pub framework: Option<String>,
     #[serde(default)]

@@ -13,3 +13,8 @@ framework_version: "1.0.0"
 requires_evidence_types:
   - "example.identity_mfa"
   - "example.encryption_settings"
+# Optional: link this pack's controls to common controls so the same
+# evidence can satisfy the same real-world control across frameworks.
+# Packs without these two fields behave exactly as before.
+mapping_file: "mappings.yaml"
+common_controls_version: ">=1.0.0"

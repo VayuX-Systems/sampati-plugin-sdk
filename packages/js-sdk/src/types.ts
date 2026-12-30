@@ -57,9 +57,66 @@ export interface PluginManifest {
   allowed_hosts?: string[];
   provides_evidence_types?: string[];
   requires_evidence_types?: string[];
+  /**
+   * Common controls this plugin's evidence can satisfy, by stable ID
+   * (category prefix + number, for example "IAM-07"). Optional: plugins
+   * without it behave exactly as before.
+   */
+  provides_common_controls?: string[];
+  /**
+   * Compliance packs only: relative path inside the plugin directory to
+   * the file mapping this pack's control_id values to common controls.
+   * Optional: packs without it behave exactly as before.
+   */
+  mapping_file?: string | null;
+  /**
+   * Version range of the common-control definition set this plugin
+   * declares against (for example ">=1.0.0"). Optional.
+   */
+  common_controls_version?: string | null;
   framework?: string | null;
   framework_version?: string | null;
   config_schema?: ConfigField[];
+}
+
+/**
+ * How a framework control relates to a common control:
+ * - "equivalent": satisfying the common control satisfies the framework control.
+ * - "subset": the framework control asks for less, so a common-control
+ *   pass also passes it.
+ * - "superset": the framework control asks for more; the extra part is
+ *   described in `delta` and checked separately.
+ * - "related": linked for information only; never passes anything by itself.
+ */
+export type MappingType = "equivalent" | "subset" | "superset" | "related";
+
+export interface MappingDelta {
+  /** Plain-language description of the extra requirement. */
+  description: string;
+  /** Declarative test for the extra part, same rule language as a control's rule. */
+  test?: Record<string, unknown>;
+  /** Manual evidence specification for the extra part. */
+  manual_evidence?: Record<string, unknown>;
+}
+
+export interface ControlMapping {
+  /** The framework control_id from the pack's controls file. */
+  control_id: string;
+  /** Stable common-control ID, for example "IAM-07". */
+  common_control_id: string;
+  mapping_type: MappingType;
+  /** Required for "superset"; not allowed for "related". */
+  delta?: MappingDelta;
+  confidence?: "high" | "medium" | "low";
+  review_status?: "draft" | "expert_reviewed";
+  source?: string | null;
+  /** Optional pack id, for mapping files covering more than one pack. */
+  pack?: string | null;
+}
+
+export interface ControlMappingFile {
+  schema_version?: string;
+  mappings: ControlMapping[];
 }
 
 export interface EvidenceRecord {
@@ -221,6 +278,11 @@ export interface MarketplaceListing {
   permissions?: PermissionDecl[];
   provides_evidence_types?: string[];
   requires_evidence_types?: string[];
+  /**
+   * Common controls this plugin's evidence can satisfy, by stable ID
+   * (for example "IAM-07"). Optional: listings without it stay valid.
+   */
+  provides_common_controls?: string[];
   framework?: string | null;
   framework_version?: string | null;
   versions: MarketplaceVersionEntry[];

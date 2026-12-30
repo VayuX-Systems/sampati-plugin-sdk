@@ -13,12 +13,12 @@ pub use protocol::{
 pub use resilience::{AsyncRateLimiter, PaginationError, RetryError, paginate_cursor, retry_async};
 pub use schemas::{
     CheckContext, CheckResult, CollectContext, CollectionStatus, ConfigField, ConfigFieldType,
-    ControlDefinition, ControlsFile, EvaluationStatus, EvidenceBatch, EvidenceRecord,
-    HealthCheckResult, LegalCitation, ManualEvidenceSpec, MarketplaceAuthor, MarketplaceListing,
-    MarketplaceRegistry, MarketplaceSecurityPolicy, MarketplaceVerification,
-    MarketplaceVerificationStatus, MarketplaceVersionEntry, PermissionDecl, PluginManifest,
-    PluginType, RuleClause, RuleEngine, RuleSpec, RuntimeKind, Severity, compute_evidence_hash,
-    load_controls_yaml,
+    ControlDefinition, ControlMapping, ControlMappingFile, ControlsFile, EvaluationStatus,
+    EvidenceBatch, EvidenceRecord, HealthCheckResult, LegalCitation, ManualEvidenceSpec,
+    MappingDelta, MappingType, MarketplaceAuthor, MarketplaceListing, MarketplaceRegistry,
+    MarketplaceSecurityPolicy, MarketplaceVerification, MarketplaceVerificationStatus,
+    MarketplaceVersionEntry, PermissionDecl, PluginManifest, PluginType, RuleClause, RuleEngine,
+    RuleSpec, RuntimeKind, Severity, compute_evidence_hash, load_controls_yaml,
 };
 pub use security::{
     find_secret_leaks, host_matches_allowed, is_private_or_loopback_host, normalize_host,
@@ -27,5 +27,7 @@ pub use security::{
 pub use testing::{
     ValidationReport, run_compliance_contract_test, run_platform_contract_test,
     validate_control_value, validate_evidence_value, validate_manifest_value,
-    validate_marketplace_listing_value, validate_plugin_directory,
+    validate_manifest_value_with_known_common_controls, validate_marketplace_listing_value,
+    validate_marketplace_listing_value_with_known_common_controls, validate_plugin_directory,
+    validate_plugin_directory_with_known_common_controls,
 };
