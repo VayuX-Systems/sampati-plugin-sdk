@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/logo-lockup-light.svg" alt="Sampati" width="320"></p>
+
 # Sampati Plugin SDK (`sampati-sdk` / `@sampati/sdk`)
 
 [![CI](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VayuX-Systems/sampati-plugin-sdk/actions/workflows/ci.yml)
