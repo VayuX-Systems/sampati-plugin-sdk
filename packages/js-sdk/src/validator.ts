@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020, { type ErrorObject } from "ajv/dist/2020.js";
 import yaml from "js-yaml";
@@ -421,7 +421,7 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
         try {
           const rootReal = realpathSync(pluginDir);
           const epReal = realpathSync(epPath);
-          if (epReal !== rootReal && !epReal.startsWith(rootReal + "/")) {
+          if (epReal !== rootReal && !epReal.startsWith(rootReal + sep)) {
             errors.push(
               `manifest.yaml [entrypoint]: '${ep}' resolves outside the plugin directory (symlink escape).`,
             );
@@ -1203,7 +1203,7 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
         let escapes = true;
         try {
           const targetReal = realpathSync(full);
-          escapes = targetReal !== rootReal && !targetReal.startsWith(rootReal + "/");
+          escapes = targetReal !== rootReal && !targetReal.startsWith(rootReal + sep);
         } catch {
           escapes = true;
         }
