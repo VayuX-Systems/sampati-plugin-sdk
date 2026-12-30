@@ -21,6 +21,14 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 
 > **Stability promise:** Frozen `v1` schemas and the stdio JSON subprocess protocol are semantically versioned. Breaking changes require an ADR and a major bump (`v2`).
 
+## Supported languages
+
+- **TypeScript / JavaScript** — the `@sampati/sdk` package and `sampati-sdk` CLI in [`packages/js-sdk/`](packages/js-sdk/) (Node.js >= 22). This is the recommended way to build a platform plugin.
+- **Rust** — the `sampati-sdk` crate in [`crates/sampati-sdk/`](crates/sampati-sdk/).
+- **YAML** — compliance packs and country packs are authored as YAML (controls, mappings and locales), validated against the frozen v1 schemas in [`schemas/`](schemas/).
+
+**Python is not supported.** There is no Python SDK, and new plugins must not be built in Python. Do not use `sampati-sdk init python`, and do not copy the legacy `examples/example-python-platform-plugin/` directory — it is unsupported and its removal is tracked in issue #66.
+
 ---
 
 ## Why Rust + JavaScript/TypeScript & Subprocess Protocol?
@@ -114,7 +122,6 @@ See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Gui
 - [Build Your First Plugin (30-min tutorial)](docs/tutorial-first-plugin.md)
 - [Country Pack Authoring Guide](docs/country-pack-guide.md) & [example-country-pack](examples/example-country-pack/)
 - [Compliance Pack Guide & Legal-Review Gate](docs/compliance-pack-guide.md)
-- [Python Platform Plugin Template](examples/example-python-platform-plugin/)
 - [Plugin Signing & Provenance Design](docs/plugin-signing-design.md)
 - [Permissions Manifest & Sandbox Design](docs/permissions-sandbox-design.md)
 - [Verified Publisher Identity Policy](docs/verified-publisher-policy.md)
