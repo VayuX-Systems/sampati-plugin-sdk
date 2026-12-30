@@ -62,7 +62,7 @@ Be honest about `confidence` and `review_status`: a mapping stays `draft` until 
 - Every declared common-control ID must be well-formed (for example `IAM-07`), listed once, and — when the validator is given the list of known common controls — must actually exist in that list. A wrong ID fails with a message naming the ID.
 - A declared `mapping_file` must exist inside the plugin directory, every `control_id` in it must be a real control in your pack, `superset` entries must carry a `delta`, and `related` entries must not.
 
-See `examples/example-compliance-plugin/` (pack side) and `examples/example-python-platform-plugin/` (evidence side) for worked examples.
+See `examples/example-compliance-plugin/` for a worked pack-side example. For the evidence side, scaffold a TypeScript platform plugin with `sampati-sdk init platform`. Python is not supported: the legacy `examples/example-python-platform-plugin/` directory is unsupported, must not be copied, and its removal is tracked in issue #66.
 
 ## Legal-Review Gate (Enforced by Validator)
 
