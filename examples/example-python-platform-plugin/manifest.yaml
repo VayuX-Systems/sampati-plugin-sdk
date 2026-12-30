@@ -16,6 +16,12 @@ permissions:
     read_only: true
 provides_evidence_types:
   - "example.settings"
+# Optional: declare which common controls this plugin's evidence can
+# satisfy, by stable ID. Plugins without this field behave exactly as
+# before; evidence still matches controls by evidence type.
+provides_common_controls:
+  - "IAM-07"
+common_controls_version: ">=1.0.0"
 config_schema:
   - name: "api_token"
     label: "Read-only API Token"

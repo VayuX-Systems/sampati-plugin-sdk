@@ -251,6 +251,17 @@
       "type": "array",
       "default": []
     },
+    "provides_common_controls": {
+      "description": "Common controls this plugin's evidence can satisfy, by stable ID (category prefix + number, for example 'IAM-07'). Optional; listings without it stay valid and behave exactly as before.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+        "maxLength": 12
+      },
+      "type": "array",
+      "uniqueItems": true,
+      "default": []
+    },
     "requires_evidence_types": {
       "items": {
         "type": "string"

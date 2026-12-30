@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+# Each entry links one control from controls/controls.yaml to one common
+# control. "equivalent" means: when the common control passes, this
+# framework control passes too. Use "superset" (with a delta describing
+# the extra part) when this framework asks for more than the common
+# control, and "related" when the link is information only.
+mappings:
+  - control_id: "EXAMPLE-001"
+    common_control_id: "IAM-07"
+    mapping_type: "equivalent"
+    confidence: "high"
+    review_status: "draft"
+    source: "manual"
+  - control_id: "EXAMPLE-002"
+    common_control_id: "DAT-01"
+    mapping_type: "equivalent"
+    confidence: "high"
+    review_status: "draft"
+    source: "manual"

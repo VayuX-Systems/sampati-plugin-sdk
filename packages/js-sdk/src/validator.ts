@@ -39,6 +39,77 @@ const manifestValidator = ajv.compile(loadSchema("plugin-manifest.v1.schema.json
 const evidenceValidator = ajv.compile(loadSchema("evidence-record.v1.schema.json"));
 const controlValidator = ajv.compile(loadSchema("control-definition.v1.schema.json"));
 const marketplaceListingValidator = ajv.compile(loadSchema("marketplace-listing.v1.schema.json"));
+const controlMappingValidator = ajv.compile(loadSchema("control-mapping.v1.schema.json"));
+
+/**
+ * Options for validators that check common-control declarations.
+ *
+ * `knownCommonControlIds` is the registry of common-control IDs that
+ * actually exist (the definition set lives with the product, not in this
+ * SDK, so the SDK does not hardcode the catalogue). When it is supplied,
+ * every declared ID must be in it. When it is omitted, declared IDs are
+ * still checked for format and duplicates.
+ */
+export interface CommonControlValidationOptions {
+  knownCommonControlIds?: Iterable<string>;
+}
+
+const COMMON_CONTROL_ID_RE = /^[A-Z]{2,4}-[0-9]{2,}$/;
+
+function knownIdSet(
+  options?: CommonControlValidationOptions,
+): Set<string> | null {
+  if (!options || options.knownCommonControlIds === undefined) return null;
+  return new Set(options.knownCommonControlIds);
+}
+
+function checkCommonControlId(
+  id: unknown,
+  file: string,
+  field: string,
+  known: Set<string> | null,
+  errors: string[],
+): void {
+  if (typeof id !== "string" || !COMMON_CONTROL_ID_RE.test(id)) {
+    errors.push(
+      `${file} [${field}]: '${String(id)}' is not a valid common control ID. Hint: use the category prefix and number from the common-control list, for example 'IAM-07' (uppercase letters, a hyphen, then at least two digits).`,
+    );
+    return;
+  }
+  if (known && !known.has(id)) {
+    errors.push(
+      `${file} [${field}]: '${id}' is not a known common control ID. Hint: check the spelling against the common-control list, or update the list this plugin declares against if the control was added recently.`,
+    );
+  }
+}
+
+function checkCommonControlIdList(
+  ids: unknown,
+  file: string,
+  field: string,
+  known: Set<string> | null,
+  errors: string[],
+): void {
+  if (ids === undefined) return;
+  if (!Array.isArray(ids)) {
+    errors.push(
+      `${file} [${field}]: must be a list of common control IDs, for example ["IAM-07", "LOG-02"].`,
+    );
+    return;
+  }
+  const seen = new Set<string>();
+  for (const [idx, id] of ids.entries()) {
+    checkCommonControlId(id, file, `${field}.${idx}`, known, errors);
+    if (typeof id === "string") {
+      if (seen.has(id)) {
+        errors.push(
+          `${file} [${field}]: duplicate common control ID '${id}'. Hint: list each common control once.`,
+        );
+      }
+      seen.add(id);
+    }
+  }
+}
 
 export interface ValidationReport {
   valid: boolean;
@@ -225,7 +296,11 @@ function formatJsonError(file: string, err: unknown): string {
   return `${file}: invalid JSON (${msg}). Hint: check commas, quotes, and braces.`;
 }
 
-function validateManifestInternal(obj: unknown, file: string): ValidationReport {
+function validateManifestInternal(
+  obj: unknown,
+  file: string,
+  options?: CommonControlValidationOptions,
+): ValidationReport {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
     return {
       valid: false,
@@ -280,6 +355,43 @@ function validateManifestInternal(obj: unknown, file: string): ValidationReport 
         errors.push(`${file} [${field}]: duplicate evidence types are not allowed.`);
       }
     }
+    checkCommonControlIdList(
+      manifest.provides_common_controls,
+      file,
+      "provides_common_controls",
+      knownIdSet(options),
+      errors,
+    );
+    if (manifest.mapping_file !== undefined && manifest.mapping_file !== null) {
+      const mappingFile = manifest.mapping_file;
+      if (
+        typeof mappingFile !== "string" ||
+        mappingFile.startsWith("/") ||
+        /^[a-zA-Z]:/.test(mappingFile) ||
+        mappingFile.includes("://") ||
+        mappingFile.replace(/\\/g, "/").split("/").includes("..") ||
+        !/\.(yaml|yml|json)$/i.test(mappingFile)
+      ) {
+        errors.push(
+          `${file} [mapping_file]: '${String(mappingFile)}' must be a relative .yaml, .yml or .json path inside the plugin directory (no leading slash or '..'), for example 'mappings.yaml'.`,
+        );
+      }
+      if (manifest.plugin_type !== undefined && manifest.plugin_type !== "compliance") {
+        errors.push(
+          `${file} [mapping_file]: only compliance packs can declare a mapping_file, because it maps the pack's own controls to common controls. Hint: remove 'mapping_file', or declare 'provides_common_controls' if this plugin collects evidence.`,
+        );
+      }
+    }
+    if (
+      manifest.common_controls_version !== undefined &&
+      manifest.common_controls_version !== null &&
+      (typeof manifest.common_controls_version !== "string" ||
+        manifest.common_controls_version.trim() === "")
+    ) {
+      errors.push(
+        `${file} [common_controls_version]: must be a non-empty version range, for example '>=1.0.0', or be removed.`,
+      );
+    }
   }
   if (valid) {
     const manifest = obj as PluginManifest;
@@ -298,12 +410,21 @@ function validateManifestInternal(obj: unknown, file: string): ValidationReport 
     metadata.plugin_id = manifest.id;
     metadata.plugin_type = manifest.plugin_type;
     metadata.version = manifest.version;
+    if (manifest.provides_common_controls !== undefined) {
+      metadata.provides_common_controls = manifest.provides_common_controls;
+    }
+    if (manifest.mapping_file !== undefined && manifest.mapping_file !== null) {
+      metadata.mapping_file = manifest.mapping_file;
+    }
   }
   return { valid: errors.length === 0, errors, warnings: [], metadata };
 }
 
-export function validateManifestObject(obj: unknown): ValidationReport {
-  return validateManifestInternal(obj, "manifest.yaml");
+export function validateManifestObject(
+  obj: unknown,
+  options?: CommonControlValidationOptions,
+): ValidationReport {
+  return validateManifestInternal(obj, "manifest.yaml", options);
 }
 
 function validateEvidenceInternal(obj: unknown, file: string): ValidationReport {
@@ -364,7 +485,10 @@ export function validateControlObject(obj: unknown): ValidationReport {
   return validateControlInternal(obj, "controls.yaml");
 }
 
-export function validatePluginDirectory(pluginDir: string): ValidationReport {
+export function validatePluginDirectory(
+  pluginDir: string,
+  options?: CommonControlValidationOptions,
+): ValidationReport {
   const errors: string[] = [];
   const warnings: string[] = [];
   const metadata: Record<string, unknown> = {};
@@ -405,7 +529,7 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
     };
   }
 
-  const mReport = validateManifestInternal(manifestObj, "manifest.yaml");
+  const mReport = validateManifestInternal(manifestObj, "manifest.yaml", options);
   errors.push(...mReport.errors);
   Object.assign(metadata, mReport.metadata);
 
@@ -444,6 +568,7 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
     }
   }
 
+  const seenControlIds = new Map<string, string>();
   if (manifestObj?.plugin_type === "compliance") {
     const controlsDir = join(pluginDir, "controls");
     if (!existsSync(controlsDir) || !statSync(controlsDir).isDirectory()) {
@@ -452,7 +577,6 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
       );
     } else {
       let controlCount = 0;
-      const seenControlIds = new Map<string, string>();
       const usedEvidenceTypes = new Set<string>();
       const manifestFramework =
         typeof manifestObj.framework === "string" ? manifestObj.framework.trim() : "";
@@ -576,6 +700,121 @@ export function validatePluginDirectory(pluginDir: string): ValidationReport {
     }
   }
 
+  // A declared mapping_file must exist inside the plugin directory and
+  // every entry must point at a real control in this pack and a valid
+  // common control. Packs without a mapping_file skip this entirely and
+  // behave exactly as before.
+  if (
+    manifestObj?.plugin_type === "compliance" &&
+    typeof manifestObj.mapping_file === "string" &&
+    manifestObj.mapping_file.trim() !== ""
+  ) {
+    const mappingRel = manifestObj.mapping_file.replace(/\\/g, "/");
+    const mappingPath = resolve(pluginDir, mappingRel);
+    if (!existsSync(mappingPath)) {
+      errors.push(
+        `manifest.yaml [mapping_file]: '${manifestObj.mapping_file}' does not exist inside ${pluginDir}. Hint: add the mapping file, or remove 'mapping_file' from manifest.yaml.`,
+      );
+    } else {
+      let mappingDoc: unknown = null;
+      let mappingReadable = true;
+      try {
+        const rootReal = realpathSync(pluginDir);
+        const mappingReal = realpathSync(mappingPath);
+        if (mappingReal !== rootReal && !mappingReal.startsWith(rootReal + sep)) {
+          errors.push(
+            `manifest.yaml [mapping_file]: '${mappingRel}' resolves outside the plugin directory (symlink escape).`,
+          );
+          mappingReadable = false;
+        }
+      } catch {
+        errors.push(
+          `manifest.yaml [mapping_file]: '${mappingRel}' is a broken symlink.`,
+        );
+        mappingReadable = false;
+      }
+      if (mappingReadable) {
+        try {
+          const mappingText = readFileSync(mappingPath, "utf8");
+          mappingDoc = /\.json$/i.test(mappingRel)
+            ? (JSON.parse(mappingText) as unknown)
+            : (yaml.load(mappingText) as unknown);
+        } catch (err) {
+          errors.push(
+            /\.json$/i.test(mappingRel)
+              ? formatJsonError(mappingRel, err)
+              : formatYamlError(mappingRel, err),
+          );
+          mappingReadable = false;
+        }
+      }
+      if (mappingReadable) {
+        const mappingValid = controlMappingValidator(mappingDoc);
+        if (!mappingValid && controlMappingValidator.errors) {
+          errors.push(
+            ...formatSchemaErrors(controlMappingValidator.errors, mappingRel),
+          );
+        }
+        const mappings =
+          mappingDoc !== null &&
+          typeof mappingDoc === "object" &&
+          Array.isArray((mappingDoc as { mappings?: unknown }).mappings)
+            ? ((mappingDoc as { mappings: unknown[] }).mappings as Array<
+                Record<string, unknown>
+              >)
+            : null;
+        if (mappings === null) {
+          if (mappingValid) {
+            errors.push(
+              `${mappingRel} [mappings]: expected a 'mappings' list. Hint: wrap mapping entries under a top-level 'mappings:' key.`,
+            );
+          }
+        } else {
+          const known = knownIdSet(options);
+          const seenPairs = new Set<string>();
+          for (const [idx, entry] of mappings.entries()) {
+            if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+              continue;
+            }
+            const controlId = entry.control_id;
+            if (typeof controlId === "string" && controlId.trim()) {
+              if (seenControlIds.size > 0 && !seenControlIds.has(controlId.trim())) {
+                errors.push(
+                  `${mappingRel} [mappings[${idx}].control_id]: '${controlId}' is not a control in this pack. Hint: use a control_id from the controls files, or remove this mapping.`,
+                );
+              }
+            }
+            checkCommonControlId(
+              entry.common_control_id,
+              mappingRel,
+              `mappings[${idx}].common_control_id`,
+              known,
+              errors,
+            );
+            const pair = `${String(controlId)} -> ${String(entry.common_control_id)}`;
+            if (seenPairs.has(pair)) {
+              errors.push(
+                `${mappingRel} [mappings[${idx}]]: duplicate mapping '${pair}'. Hint: keep one entry per control and common control pair.`,
+              );
+            }
+            seenPairs.add(pair);
+            if (entry.mapping_type === "superset" && !entry.delta) {
+              errors.push(
+                `${mappingRel} [mappings[${idx}].delta]: a 'superset' mapping must describe the extra part this framework asks for beyond the common control. Hint: add 'delta' with a plain-language 'description', or change 'mapping_type' if there is no extra part.`,
+              );
+            }
+            if (entry.mapping_type === "related" && entry.delta) {
+              errors.push(
+                `${mappingRel} [mappings[${idx}].delta]: a 'related' mapping is information only and must not carry a 'delta'. Hint: remove 'delta', or use 'superset' if the extra part must be checked.`,
+              );
+            }
+          }
+          metadata.mapping_count = mappings.length;
+        }
+      }
+    }
+  }
+
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
@@ -663,6 +902,7 @@ function validateMarketplaceListingInternal(
   obj: unknown,
   file: string,
   maintainers: Set<string> | null = null,
+  options?: CommonControlValidationOptions,
 ): ValidationReport {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
     return {
@@ -681,6 +921,13 @@ function validateMarketplaceListingInternal(
       : [];
   const warnings: string[] = [];
   const metadata: Record<string, unknown> = {};
+  checkCommonControlIdList(
+    (obj as MarketplaceListing).provides_common_controls,
+    file,
+    "provides_common_controls",
+    knownIdSet(options),
+    errors,
+  );
   if (valid) {
     const listing = obj as MarketplaceListing;
     if (validatePublicHttpsUrl(listing.repository, "repository") !== null) {
@@ -785,7 +1032,7 @@ function validateMarketplaceListingInternal(
  */
 export function validateMarketplaceListing(
   obj: unknown,
-  options: { maintainers?: string[] } = {},
+  options: { maintainers?: string[] } & CommonControlValidationOptions = {},
 ): ValidationReport {
   let maintainers: Set<string>;
   if (options.maintainers !== undefined) {
@@ -816,7 +1063,7 @@ export function validateMarketplaceListing(
       maintainers = new Set();
     }
   }
-  return validateMarketplaceListingInternal(obj, "listing.json", maintainers);
+  return validateMarketplaceListingInternal(obj, "listing.json", maintainers, options);
 }
 
 export function buildMarketplaceIndex(marketplaceRoot: string): MarketplaceRegistry {
