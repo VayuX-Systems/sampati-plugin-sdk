@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -879,4 +880,31 @@ test("example compliance plugin validates and passes compliance contract test", 
   const contractReport = runComplianceContractTest(exampleCompliance);
   assert.ok(contractReport.valid, contractReport.errors.join("; "));
   assert.equal(contractReport.metadata.control_count, 2);
+});
+
+test("auditPluginDirectory distinguishes internal and escaping symlinks", () => {
+  const base = mkdtempSync(join(tmpdir(), "sampati-sdk-sym-"));
+  const pluginDir = join(base, "plugin");
+  const outsideDir = join(base, "plugin-outside");
+  try {
+    mkdirSync(join(pluginDir, "real"), { recursive: true });
+    mkdirSync(outsideDir, { recursive: true });
+    writeFileSync(join(pluginDir, "real", "a.txt"), "ok");
+    writeFileSync(join(outsideDir, "b.txt"), "outside");
+
+    const linkType = process.platform === "win32" ? "junction" : "dir";
+    symlinkSync(join(pluginDir, "real"), join(pluginDir, "inside-link"), linkType);
+    symlinkSync(outsideDir, join(pluginDir, "outside-link"), linkType);
+
+    const report = auditPluginDirectory(pluginDir);
+    const inside = report.findings.find((f) => f.file === "inside-link" && f.rule_id === "SYMLINK");
+    const outside = report.findings.find((f) => f.file === "outside-link" && f.rule_id === "SYMLINK");
+
+    assert.ok(inside, "expected SYMLINK finding for inside-link");
+    assert.match(inside.message, /symlink inside plugin directory/);
+    assert.ok(outside, "expected SYMLINK finding for outside-link");
+    assert.match(outside.message, /symlink escapes plugin directory/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
