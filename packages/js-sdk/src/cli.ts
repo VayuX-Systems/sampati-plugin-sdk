@@ -6,6 +6,16 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import yaml from "js-yaml";
 import { checkPluginCompatibility } from "./compat.js";
+import {
+  CLI_COMMAND_NAMES,
+  MARKETPLACE_SUBCOMMAND_NAMES,
+  findCommandSpec,
+  findMarketplaceSubcommandSpec,
+  formatCommandHelp,
+  formatTopLevelHelp,
+  getFlagValue,
+  validateCommandFlags,
+} from "./cli-help.js";
 import { runDevOnce, watchPluginDev } from "./dev.js";
 import { analyzePluginMigration } from "./migrate.js";
 import { generateMockEvidence } from "./mock.js";
@@ -518,8 +528,7 @@ function initMarketplaceListing(pluginId: string, kind: string, outRoot: string)
 }
 
 function argValue(args: string[], flag: string): string | undefined {
-  const idx = args.indexOf(flag);
-  return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith("--") ? args[idx + 1] : undefined;
+  return getFlagValue(args, flag);
 }
 
 
@@ -782,8 +791,25 @@ function submitMarketplacePlugin(args: string[]): void {
 
 function handleMarketplaceCommand(args: string[]): void {
   const sub = args[0];
-  const outIdx = args.indexOf("--out");
-  const outDir = outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : "marketplace";
+  if (!sub || sub === "--help" || sub === "-h") {
+    const mktSpec = findCommandSpec("marketplace")!;
+    console.log(formatCommandHelp(mktSpec));
+    return;
+  }
+  const subSpec = findMarketplaceSubcommandSpec(sub);
+  if (!subSpec) {
+    console.error(
+      `Unknown marketplace subcommand '${sub}'. Valid subcommands: ${MARKETPLACE_SUBCOMMAND_NAMES.join(", ")}`,
+    );
+    process.exit(1);
+  }
+  const rest = args.slice(1);
+  if (rest.includes("--help") || rest.includes("-h")) {
+    console.log(formatCommandHelp(subSpec, "sampati-sdk marketplace"));
+    return;
+  }
+  validateCommandFlags(subSpec, rest);
+  const outDir = argValue(rest, "--out") ?? "marketplace";
 
   if (sub === "init") {
     const pluginId = args[1] ?? "";
@@ -917,62 +943,62 @@ function handleVerifyCommand(args: string[]): void {
   if (!result.verified) process.exit(1);
 }
 
-function printHelp(): void {
-  console.log(`sampati-sdk v${SDK_VERSION} — CLI for Sampati platform & compliance plugins
-
-Usage:
-  sampati-sdk <command> [options]
-
-Commands:
-  init <platform|compliance|python|country> <name> [--out dir]
-      Scaffold a new plugin or country compliance pack.
-  validate <plugin-dir>
-      Validate manifest.yaml and controls/*.yaml against frozen v1 schemas.
-  check <plugin-dir> [--ce-version <version>] [--sdk-version <version>]
-      Check plugin compatibility. SDK 0.1.x supports CE >=0.1.0 <0.2.0
-      (see README "Compatibility" release-coupling table). Default SDK
-      version is this package's version.
-  run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] --trust-local-code
-      Run a plugin once in a local playground (child process, stripped env,
-      timeout/caps, redacted output). Executes plugin code with your
-      privileges: only run plugins you trust. Non-interactive runs require
-      --trust-local-code.
-  sign <archive.tgz> --plugin-id <id> --version <x.y.z> --publisher <id> --private-key-file <pem> --public-key-file <pem> [--out signature.json]
-      Sign an archive; signature is bound to plugin_id + version + SHA-256.
-  verify <archive.tgz> --signature <signature.json> --public-key-file <pem> --plugin-id <id> --version <x.y.z> [--revocations <file.json>]
-      Verify a signature against the exact plugin/version/archive.
-  dev <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] [--once]
-      Watch a plugin directory and reload/validate on changes.
-  mock-evidence <evidence-type> [--count N] [--status complete|partial|error] [--out file.json]
-      Generate deterministic schema-valid evidence fixtures for testing.
-  migrate <plugin-dir> [--to 1.0.0]
-      Analyze required changes and warnings for target schema version.
-  updates <registry.json> --installed id@ver,...
-      Check installed plugins for verified updates, security fixes, and permission diffs.
-  marketplace <init|submit|audit|validate|build> ...
-      Scaffold, audit, submit, validate, and index marketplace listings.
-
-Options:
-  -h, --help      Show this help message
-  -v, --version   Show SDK version
-`);
-}
-
 function main(): void {
   const args = process.argv.slice(2);
   const cmd = args[0];
-  if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") {
-    printHelp();
+  if (!cmd || cmd === "--help" || cmd === "-h") {
+    console.log(formatTopLevelHelp());
+    return;
+  }
+  if (cmd === "help") {
+    const topic = args[1];
+    if (!topic) {
+      console.log(formatTopLevelHelp());
+      return;
+    }
+    if (topic === "marketplace" && args[2]) {
+      const subSpec = findMarketplaceSubcommandSpec(args[2]);
+      if (!subSpec) {
+        console.error(
+          `Unknown marketplace subcommand '${args[2]}'. Valid subcommands: ${MARKETPLACE_SUBCOMMAND_NAMES.join(", ")}`,
+        );
+        process.exit(1);
+      }
+      console.log(formatCommandHelp(subSpec, "sampati-sdk marketplace"));
+      return;
+    }
+    const topicSpec = findCommandSpec(topic);
+    if (!topicSpec) {
+      console.error(`Unknown command '${topic}'. Valid commands: ${CLI_COMMAND_NAMES.join(", ")}`);
+      process.exit(1);
+    }
+    console.log(formatCommandHelp(topicSpec));
     return;
   }
   if (cmd === "--version" || cmd === "-v") {
     console.log(SDK_VERSION);
     return;
   }
+  const spec = findCommandSpec(cmd);
+  if (!spec) {
+    console.error(`Unknown command '${cmd}'. Valid commands: ${CLI_COMMAND_NAMES.join(", ")}`);
+    process.exit(1);
+  }
+  const cmdArgs = args.slice(1);
+  if (cmd === "marketplace") {
+    handleMarketplaceCommand(cmdArgs);
+    return;
+  }
+  if (cmdArgs.includes("--help") || cmdArgs.includes("-h")) {
+    console.log(formatCommandHelp(spec));
+    return;
+  }
+  validateCommandFlags(spec, cmdArgs);
+
   if (cmd === "validate") {
-    const dir = args[1];
-    if (!dir) {
-      console.error("Usage: sampati-sdk validate <plugin-dir>");
+    const dir = cmdArgs[0];
+    if (!dir || dir.startsWith("-")) {
+      console.error(formatCommandHelp(spec));
       process.exit(1);
     }
     const report = validatePluginDirectory(resolve(dir));
@@ -989,18 +1015,17 @@ function main(): void {
     return;
   }
   if (cmd === "init") {
-    const kind = args[1] ?? "";
-    const name = args[2] ?? "";
-    const outIdx = args.indexOf("--out");
-    const outDir = outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : ".";
+    const kind = cmdArgs[0] ?? "";
+    const name = cmdArgs[1] ?? "";
+    const outDir = argValue(cmdArgs, "--out") ?? ".";
     initPlugin(kind, name, outDir);
     return;
   }
   if (cmd === "mock-evidence") {
-    const evType = args[1] ?? "identity_config";
-    const count = Number(argValue(args, "--count") ?? "1");
-    const status = (argValue(args, "--status") ?? "complete") as CollectionStatus;
-    const outPath = argValue(args, "--out");
+    const evType = cmdArgs[0] && !cmdArgs[0].startsWith("-") ? cmdArgs[0] : "identity_config";
+    const count = Number(argValue(cmdArgs, "--count") ?? "1");
+    const status = (argValue(cmdArgs, "--status") ?? "complete") as CollectionStatus;
+    const outPath = argValue(cmdArgs, "--out");
     const records = generateMockEvidence({ evidenceType: evType, count, status });
     const json = JSON.stringify({ status, records }, null, 2) + "\n";
     if (outPath) {
@@ -1012,34 +1037,34 @@ function main(): void {
     return;
   }
   if (cmd === "check") {
-    const dir = args[1];
-    if (!dir) {
-      console.error(`Usage: sampati-sdk check <plugin-dir> [--ce-version ${SDK_VERSION}] [--sdk-version ${SDK_VERSION}]`);
+    const dir = cmdArgs[0];
+    if (!dir || dir.startsWith("-")) {
+      console.error(formatCommandHelp(spec));
       process.exit(1);
     }
     const manifest = yaml.load(
       readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
     ) as PluginManifest;
     const report = checkPluginCompatibility(manifest, {
-      targetCeVersion: argValue(args, "--ce-version") ?? SDK_VERSION,
-      supportedSdkVersion: argValue(args, "--sdk-version"),
+      targetCeVersion: argValue(cmdArgs, "--ce-version") ?? SDK_VERSION,
+      supportedSdkVersion: argValue(cmdArgs, "--sdk-version"),
     });
     console.log(JSON.stringify(report, null, 2));
     if (!report.compatible) process.exit(1);
     return;
   }
   if (cmd === "run") {
-    const dir = args[1];
-    if (!dir) {
-      console.error("Usage: sampati-sdk run <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json]");
+    const dir = cmdArgs[0];
+    if (!dir || dir.startsWith("-")) {
+      console.error(formatCommandHelp(spec));
       process.exit(1);
     }
-    const method = (argValue(args, "--method") ?? "collect") as "manifest" | "health_check" | "collect";
-    const cfgPath = argValue(args, "--config");
+    const method = (argValue(cmdArgs, "--method") ?? "collect") as "manifest" | "health_check" | "collect";
+    const cfgPath = argValue(cmdArgs, "--config");
     const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
-    const secrets = loadStringRecordFile(argValue(args, "--secrets-file"), "--secrets-file");
+    const secrets = loadStringRecordFile(argValue(cmdArgs, "--secrets-file"), "--secrets-file");
     console.error(`WARNING: ${PLAYGROUND_TRUST_WARNING}`);
-    const trusted = args.includes("--trust-local-code");
+    const trusted = cmdArgs.includes("--trust-local-code");
     if (!trusted && !process.stdin.isTTY) {
       console.error(
         "ERROR: non-interactive playground runs require --trust-local-code (explicit confirmation that you trust this plugin code).",
@@ -1059,16 +1084,16 @@ function main(): void {
     return;
   }
   if (cmd === "dev") {
-    const dir = args[1];
-    if (!dir) {
-      console.error("Usage: sampati-sdk dev <plugin-dir> [--method manifest|health_check|collect] [--config file.json] [--secrets-file file.json] [--once]");
+    const dir = cmdArgs[0];
+    if (!dir || dir.startsWith("-")) {
+      console.error(formatCommandHelp(spec));
       process.exit(1);
     }
-    const method = (argValue(args, "--method") ?? "manifest") as "manifest" | "health_check" | "collect";
-    const cfgPath = argValue(args, "--config");
+    const method = (argValue(cmdArgs, "--method") ?? "manifest") as "manifest" | "health_check" | "collect";
+    const cfgPath = argValue(cmdArgs, "--config");
     const config = cfgPath ? (JSON.parse(readFileSync(resolve(cfgPath), "utf8")) as Record<string, unknown>) : {};
-    const secrets = loadStringRecordFile(argValue(args, "--secrets-file"), "--secrets-file");
-    if (args.includes("--once")) {
+    const secrets = loadStringRecordFile(argValue(cmdArgs, "--secrets-file"), "--secrets-file");
+    if (cmdArgs.includes("--once")) {
       const ev = runDevOnce({ pluginDir: dir, method, config, secrets });
       console.log(JSON.stringify(ev, null, 2));
       if (!ev.validationOk || (ev.runResult && !ev.runResult.ok)) process.exit(1);
@@ -1085,22 +1110,22 @@ function main(): void {
     return;
   }
   if (cmd === "migrate") {
-    const dir = args[1];
-    if (!dir) {
-      console.error("Usage: sampati-sdk migrate <plugin-dir> [--to 1.0.0]");
+    const dir = cmdArgs[0];
+    if (!dir || dir.startsWith("-")) {
+      console.error(formatCommandHelp(spec));
       process.exit(1);
     }
     const manifest = yaml.load(
       readFileSync(join(resolve(dir), "manifest.yaml"), "utf8"),
     ) as PluginManifest;
-    const report = analyzePluginMigration(manifest, argValue(args, "--to") ?? "1.0.0");
+    const report = analyzePluginMigration(manifest, argValue(cmdArgs, "--to") ?? "1.0.0");
     console.log(JSON.stringify(report, null, 2));
     if (report.required_changes.length > 0) process.exit(1);
     return;
   }
   if (cmd === "updates") {
-    const regPath = args[1] ?? "marketplace/registry.json";
-    const installedRaw = argValue(args, "--installed") ?? "";
+    const regPath = cmdArgs[0] && !cmdArgs[0].startsWith("-") ? cmdArgs[0] : "marketplace/registry.json";
+    const installedRaw = argValue(cmdArgs, "--installed") ?? "";
     const registry = JSON.parse(readFileSync(resolve(regPath), "utf8")) as MarketplaceRegistry;
     const installed = installedRaw
       .split(",")
@@ -1114,21 +1139,13 @@ function main(): void {
     return;
   }
   if (cmd === "sign") {
-    handleSignCommand(args.slice(1));
+    handleSignCommand(cmdArgs);
     return;
   }
   if (cmd === "verify") {
-    handleVerifyCommand(args.slice(1));
+    handleVerifyCommand(cmdArgs);
     return;
   }
-  if (cmd === "marketplace") {
-    handleMarketplaceCommand(args.slice(1));
-    return;
-  }
-  console.error(
-    "Usage: sampati-sdk <init|validate|check|run|dev|mock-evidence|migrate|updates|sign|verify|marketplace> ...",
-  );
-  process.exit(1);
 }
 
 try {
