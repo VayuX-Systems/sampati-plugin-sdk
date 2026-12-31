@@ -134,7 +134,6 @@ export interface ControlMapping {
   /** Required for "superset"; not allowed for "related". */
   delta?: MappingDelta;
   confidence?: "high" | "medium" | "low";
-  review_status?: "draft" | "expert_reviewed";
   source?: string | null;
   /** Optional pack id, for mapping files covering more than one pack. */
   pack?: string | null;

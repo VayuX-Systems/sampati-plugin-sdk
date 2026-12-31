@@ -216,8 +216,6 @@ pub struct ControlMapping {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confidence: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub review_status: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Optional pack id, for mapping files covering more than one pack.
     #[serde(default, skip_serializing_if = "Option::is_none")]
