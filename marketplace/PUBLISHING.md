@@ -92,7 +92,7 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 
 4. **Approve Verified Release OR Allow Community Listing:**
    - **To mark Verified:** Edit `marketplace/plugins/<plugin_id>/listing.json` -> set the reviewed version's `verification.status` to `"verified"`, fill `reviewed_by`, `reviewed_at` (ISO 8601), and `latest_verified_version`.
-   - **To accept as Unverified (Pending Review) early:** Leave `status: "pending"` and `latest_verified_version: null` (or prior verified version).
+   - **To accept as Unverified early:** Leave `status: "pending"` and `latest_verified_version: null` (or prior verified version).
    - Rebuild the catalog index & verify strict parity:
 
    ```bash
