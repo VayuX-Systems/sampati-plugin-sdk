@@ -38,6 +38,23 @@ export interface PermissionDecl {
   read_only?: boolean;
 }
 
+/**
+ * One control a plugin declares in `provides_controls`. `id` is
+ * plugin-local; `common_control_id` is the author's exact assertion of
+ * which catalogue control this is, when they know it. Declaring an ID
+ * that is not in the catalogue yet is allowed: auto-mapping adds the
+ * control to the catalogue under that ID with this plugin as source.
+ */
+export interface DeclaredPluginControl {
+  id: string;
+  title: string;
+  common_control_id?: string;
+  description?: string;
+  category?: string;
+  keywords?: string[];
+  evidence_types?: string[];
+}
+
 export interface PluginManifest {
   schema_version?: string;
   id: string;
@@ -63,6 +80,15 @@ export interface PluginManifest {
    * without it behave exactly as before.
    */
   provides_common_controls?: string[];
+  /**
+   * The plugin's declared control list. Sampati auto-maps each entry
+   * against the common control catalogue on install/sync: exact IDs map
+   * directly, strong text matches become draft mappings awaiting human
+   * review (never auto-pass), weak matches wait in the review queue, and
+   * genuinely unique controls are added to the catalogue with this
+   * plugin recorded as their source. Optional.
+   */
+  provides_controls?: DeclaredPluginControl[];
   /**
    * Compliance packs only: relative path inside the plugin directory to
    * the file mapping this pack's control_id values to common controls.

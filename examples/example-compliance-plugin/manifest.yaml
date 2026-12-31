@@ -17,4 +17,12 @@ requires_evidence_types:
 # evidence can satisfy the same real-world control across frameworks.
 # Packs without these two fields behave exactly as before.
 mapping_file: "mappings.yaml"
+# Optional: declare this pack's controls for auto-mapping. Exact IDs map
+# directly; entries without common_control_id are matched on title and
+# keywords, uncertain matches wait for human review (never auto-pass),
+# and unique controls join the catalogue with this pack as their source.
+provides_controls:
+  - id: "EXAMPLE-001"
+    title: "MFA for privileged / remote access"
+    common_control_id: "IAM-07"
 common_controls_version: ">=1.0.0"

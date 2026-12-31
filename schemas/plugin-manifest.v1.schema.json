@@ -106,6 +106,62 @@
       "title": "ConfigFieldType",
       "type": "string"
     },
+    "DeclaredPluginControl": {
+      "additionalProperties": false,
+      "description": "One control a plugin declares in provides_controls. Auto-mapping matches it against the common control catalogue on install/sync; uncertain matches wait for human review and never auto-pass, unique controls are added to the catalogue with the plugin as source.",
+      "properties": {
+        "category": {
+          "maxLength": 80,
+          "title": "Category",
+          "type": "string"
+        },
+        "common_control_id": {
+          "maxLength": 12,
+          "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+          "type": "string",
+          "description": "Exact catalogue common-control ID the author asserts this control is, for example 'IAM-07'. Optional; without it auto-mapping matches on title/keywords.",
+          "title": "Common Control Id"
+        },
+        "description": {
+          "maxLength": 2000,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Types",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "DeclaredPluginControl",
+      "type": "object"
+    },
     "PermissionDecl": {
       "additionalProperties": false,
       "description": "Declared least-privilege permission required by a platform plugin.",
@@ -312,6 +368,14 @@
       "title": "Provides Common Controls",
       "type": "array",
       "uniqueItems": true
+    },
+    "provides_controls": {
+      "description": "The plugin's declared control list. Auto-mapping matches each entry against the common control catalogue: exact IDs map directly, strong text matches become draft mappings awaiting human review (never auto-pass), weak matches wait in the review queue, unique controls are added to the catalogue with this plugin as source. Optional.",
+      "items": {
+        "$ref": "#/$defs/DeclaredPluginControl"
+      },
+      "title": "Provides Controls",
+      "type": "array"
     },
     "provides_evidence_types": {
       "items": {

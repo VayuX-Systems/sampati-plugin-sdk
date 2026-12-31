@@ -296,6 +296,59 @@ function formatJsonError(file: string, err: unknown): string {
   return `${file}: invalid JSON (${msg}). Hint: check commas, quotes, and braces.`;
 }
 
+/**
+ * Validate `provides_controls`: entry ids unique, id/title present, and
+ * any declared `common_control_id` well-formed. An ID that is not in the
+ * known list is a warning, not an error — auto-mapping adds new controls
+ * to the catalogue with the plugin as source, so the SDK must not block
+ * a plugin for bringing a control the catalogue does not have yet.
+ */
+function checkProvidesControls(
+  entries: unknown,
+  file: string,
+  known: Set<string> | null,
+  errors: string[],
+  warnings: string[],
+): void {
+  if (entries === undefined) return;
+  if (!Array.isArray(entries)) {
+    errors.push(
+      `${file} [provides_controls]: must be a list of declared controls, for example [{ id: "mfa", title: "Admin MFA enforced" }].`,
+    );
+    return;
+  }
+  const seen = new Set<string>();
+  for (const [idx, entry] of entries.entries()) {
+    const e = (entry ?? {}) as Record<string, unknown>;
+    const id = typeof e.id === "string" ? e.id : "";
+    const title = typeof e.title === "string" ? e.title : "";
+    if (id.trim() === "" || title.trim() === "") {
+      errors.push(
+        `${file} [provides_controls.${idx}]: each declared control needs a non-empty 'id' and 'title'.`,
+      );
+      continue;
+    }
+    if (seen.has(id)) {
+      errors.push(
+        `${file} [provides_controls]: duplicate control id '${id}'. Hint: give each declared control its own id.`,
+      );
+    }
+    seen.add(id);
+    if (e.common_control_id !== undefined && e.common_control_id !== null) {
+      const ccId = e.common_control_id;
+      if (typeof ccId !== "string" || !COMMON_CONTROL_ID_RE.test(ccId)) {
+        errors.push(
+          `${file} [provides_controls.${idx}.common_control_id]: '${String(ccId)}' is not a valid common control ID. Hint: use the category prefix and number from the common-control list, for example 'IAM-07'.`,
+        );
+      } else if (known && !known.has(ccId)) {
+        warnings.push(
+          `${file} [provides_controls.${idx}.common_control_id]: '${ccId}' is not in the known common-control list yet; on install it will be added to the catalogue with this plugin as its source.`,
+        );
+      }
+    }
+  }
+}
+
 function validateManifestInternal(
   obj: unknown,
   file: string,
@@ -315,6 +368,7 @@ function validateManifestInternal(
   const errors =
     !valid && manifestValidator.errors ? formatSchemaErrors(manifestValidator.errors, file) : [];
   const metadata: Record<string, unknown> = {};
+  const warnings: string[] = [];
   {
     // Semantic checks run even when schema validation already failed, so
     // security-relevant rejections (read_only:false, bad allowed_hosts)
@@ -355,6 +409,13 @@ function validateManifestInternal(
         errors.push(`${file} [${field}]: duplicate evidence types are not allowed.`);
       }
     }
+    checkProvidesControls(
+      manifest.provides_controls,
+      file,
+      knownIdSet(options),
+      errors,
+      warnings,
+    );
     checkCommonControlIdList(
       manifest.provides_common_controls,
       file,
@@ -416,8 +477,11 @@ function validateManifestInternal(
     if (manifest.mapping_file !== undefined && manifest.mapping_file !== null) {
       metadata.mapping_file = manifest.mapping_file;
     }
+    if (manifest.provides_controls !== undefined) {
+      metadata.provides_controls = manifest.provides_controls;
+    }
   }
-  return { valid: errors.length === 0, errors, warnings: [], metadata };
+  return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
 export function validateManifestObject(

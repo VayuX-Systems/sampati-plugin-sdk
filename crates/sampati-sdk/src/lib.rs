@@ -13,7 +13,7 @@ pub use protocol::{
 pub use resilience::{AsyncRateLimiter, PaginationError, RetryError, paginate_cursor, retry_async};
 pub use schemas::{
     CheckContext, CheckResult, CollectContext, CollectionStatus, ConfigField, ConfigFieldType,
-    ControlDefinition, ControlMapping, ControlMappingFile, ControlsFile, EvaluationStatus,
+    ControlDefinition, ControlMapping, DeclaredPluginControl, ControlMappingFile, ControlsFile, EvaluationStatus,
     EvidenceBatch, EvidenceRecord, HealthCheckResult, LegalCitation, ManualEvidenceSpec,
     MappingDelta, MappingType, MarketplaceAuthor, MarketplaceListing, MarketplaceRegistry,
     MarketplaceSecurityPolicy, MarketplaceVerification, MarketplaceVerificationStatus,
