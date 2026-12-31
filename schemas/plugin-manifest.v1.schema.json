@@ -267,7 +267,7 @@
       "description": "Relative path inside the plugin directory; no leading slash, drive letter, URL scheme, or '..' segment. Existence and symlink-escape are checked by the validator.",
       "maxLength": 200,
       "minLength": 3,
-      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+\\.(js|mjs|cjs|wasm|py|yaml|yml|json)$",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+(\\.(js|mjs|cjs|wasm|py|yaml|yml|json))?$",
       "title": "Entrypoint",
       "type": "string"
     },
