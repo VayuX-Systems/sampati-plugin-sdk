@@ -108,7 +108,7 @@
     },
     "DeclaredPluginControl": {
       "additionalProperties": false,
-      "description": "One control a plugin declares in provides_controls. Auto-mapping matches it against the common control catalogue on install/sync; uncertain matches wait for human review and never auto-pass, unique controls are added to the catalogue with the plugin as source.",
+      "description": "One control a plugin declares in provides_controls. Auto-mapping matches it against the common control catalogue on install/sync; uncertain matches never auto-pass, unique controls are added to the catalogue with the plugin as source.",
       "properties": {
         "category": {
           "maxLength": 80,
@@ -370,7 +370,7 @@
       "uniqueItems": true
     },
     "provides_controls": {
-      "description": "The plugin's declared control list. Auto-mapping matches each entry against the common control catalogue: exact IDs map directly, strong text matches become draft mappings awaiting human review (never auto-pass), weak matches wait in the review queue, unique controls are added to the catalogue with this plugin as source. Optional.",
+      "description": "The plugin's declared control list. Auto-mapping matches each entry against the common control catalogue: exact IDs map directly, strong text matches become suggested mappings that never auto-pass on their own, weak matches create no automatic mapping, unique controls are added to the catalogue with this plugin as source. Optional.",
       "items": {
         "$ref": "#/$defs/DeclaredPluginControl"
       },

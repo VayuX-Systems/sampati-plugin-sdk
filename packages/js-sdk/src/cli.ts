@@ -225,7 +225,7 @@ requires_evidence_types:
     citations:
       - source: "${escapedName} Privacy Framework"
         clause: "Section 1"
-        excerpt: "Replace with legal-reviewed citation before requesting verified status."
+        excerpt: "Replace with the citation for this control."
     remediation: "Enable MFA for all privileged user accounts."
 `,
       "utf8",
@@ -430,7 +430,7 @@ requires_evidence_types:
     citations:
       - source: "${escapedName}"
         clause: "Section 1"
-        excerpt: "Replace with lawyer-reviewed legal citation."
+        excerpt: "Replace with the citation for this control."
     remediation: "Configure the target system and re-run collection."
 `,
       "utf8",

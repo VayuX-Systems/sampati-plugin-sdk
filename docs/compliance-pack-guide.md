@@ -1,4 +1,4 @@
-# Compliance Pack Authoring Guide & Legal-Review Gate
+# Compliance Pack Authoring Guide
 
 ## Authoring Standards
 
@@ -45,7 +45,6 @@ mappings:
     common_control_id: "IAM-07"
     mapping_type: "equivalent"
     confidence: "high"
-    review_status: "draft"
 ```
 
 `mapping_type` says how your framework control relates to the common control:
@@ -55,7 +54,7 @@ mappings:
 - **`superset`** — your control asks for more. You must add a `delta` describing the extra part in plain language; that extra part is checked separately, so a common-control pass alone only partly satisfies your control.
 - **`related`** — linked for information only. It never passes your control by itself, and it must not carry a `delta`.
 
-Be honest about `confidence` and `review_status`: a mapping stays `draft` until a qualified reviewer has checked it. When you are unsure whether your control asks for more than the common control, use `superset` with a delta — claiming `equivalent` by mistake can pass a control that should not pass.
+Be honest about `confidence`. When you are unsure whether your control asks for more than the common control, use `superset` with a delta — claiming `equivalent` by mistake can pass a control that should not pass.
 
 ### Auto-mapping: declare your control list
 
@@ -80,11 +79,10 @@ What happens to each declared control:
   `mapping_file` entry): mapped directly. If that ID is not in the
   catalogue yet, your control is added under it with your plugin
   recorded as the source.
-- **Strong title/keyword match**: stored as a draft mapping awaiting
-  human review. It never auto-passes anything until a person approves
-  it.
-- **Weak or ambiguous match**: waits in the review queue with no
-  mapping at all. Your control keeps being evaluated directly.
+- **Strong title/keyword match**: recorded as a suggested mapping. It
+  never auto-passes anything on its own.
+- **Weak or ambiguous match**: no automatic mapping is created. Your
+  control keeps being evaluated directly.
 - **Unique control** (nothing in the catalogue is close): added to the
   catalogue automatically with your plugin as its source, so the next
   plugin that needs the same control reuses it instead of duplicating.
@@ -100,11 +98,11 @@ declaration above is how you assert exact IDs and keywords.
 
 See `examples/example-compliance-plugin/` for a worked pack-side example. For the evidence side, scaffold a TypeScript platform plugin with `sampati-sdk init platform`. Python is not supported: the legacy `examples/example-python-platform-plugin/` directory is unsupported, must not be copied, and its removal is tracked in issue #66.
 
-## Legal-Review Gate (Enforced by Validator)
+## Verified Status (Enforced by Validator)
 
 The marketplace validator (`packages/js-sdk/src/validator.ts`) rejects `verification.status: "verified"` for compliance packs when:
 - `reviewed_by` or `reviewed_at` is missing
 - `reviewed_by` matches self-claimed spoof terms (`self`, `author`, `me`, `owner`, `publisher`, `pending`) or matches `author.name`
-- `verification.notes` does not document the legal-review scope and citations
+- `verification.notes` does not document the scope and citations
 
-Unverified packs remain discoverable with a clear warning banner until independent review completes.
+Packs without verified status remain discoverable with a clear warning banner.

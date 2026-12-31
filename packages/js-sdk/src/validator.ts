@@ -1060,7 +1060,7 @@ function validateMarketplaceListingInternal(
           );
         } else if (listing.plugin_type === "compliance" && !ver.verification.notes) {
           errors.push(
-            `${file} [${verPath}.verification.notes]: verified compliance packs must document legal-review scope and citations in 'notes'.`,
+            `${file} [${verPath}.verification.notes]: verified compliance packs must document scope and citations in 'notes'.`,
           );
         } else {
           verifiedVersions.add(ver.version);

@@ -128,9 +128,9 @@ pub struct PluginManifest {
     pub provides_common_controls: Vec<String>,
     /// The plugin's declared control list. Sampati auto-maps each entry
     /// against the common control catalogue on install/sync: exact IDs
-    /// map directly, strong text matches become draft mappings awaiting
-    /// human review (never auto-pass), weak matches wait in the review
-    /// queue, and genuinely unique controls are added to the catalogue
+    /// map directly, strong text matches become suggested mappings that
+    /// never auto-pass on their own, weak matches create no automatic
+    /// mapping, and genuinely unique controls are added to the catalogue
     /// with this plugin recorded as their source, so a later plugin
     /// needing the same control reuses it. Optional; omitted while empty
     /// so older consumers see no change.

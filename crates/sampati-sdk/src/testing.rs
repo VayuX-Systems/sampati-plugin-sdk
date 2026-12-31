@@ -974,7 +974,7 @@ fn validate_marketplace_listing_internal(
                                 .is_empty()
                         {
                             errors.push(format!(
-                                "Verified compliance pack '{}' must document legal-review scope in verification.notes",
+                                "Verified compliance pack '{}' must document scope and citations in verification.notes",
                                 entry.version
                             ));
                         } else {

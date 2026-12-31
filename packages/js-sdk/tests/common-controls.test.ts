@@ -182,7 +182,6 @@ mappings:
     common_control_id: "IAM-07"
     mapping_type: "equivalent"
     confidence: "high"
-    review_status: "draft"
 `,
     );
     const goodReport = validatePluginDirectory(good, {

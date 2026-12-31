@@ -121,7 +121,7 @@ See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Gui
 
 - [Build Your First Plugin (30-min tutorial)](docs/tutorial-first-plugin.md)
 - [Country Pack Authoring Guide](docs/country-pack-guide.md) & [example-country-pack](examples/example-country-pack/)
-- [Compliance Pack Guide & Legal-Review Gate](docs/compliance-pack-guide.md)
+- [Compliance Pack Guide](docs/compliance-pack-guide.md)
 - [Plugin Signing & Provenance Design](docs/plugin-signing-design.md)
 - [Permissions Manifest & Sandbox Design](docs/permissions-sandbox-design.md)
 - [Verified Publisher Identity Policy](docs/verified-publisher-policy.md)

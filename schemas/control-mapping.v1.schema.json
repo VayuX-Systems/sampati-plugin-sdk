@@ -58,7 +58,6 @@
           "title": "Pack"
         },
         "review_status": {
-          "description": "draft until a qualified reviewer has checked the mapping. Unreviewed mappings must not be presented as verified.",
           "enum": [
             "draft",
             "expert_reviewed"
@@ -77,7 +76,7 @@
             }
           ],
           "default": null,
-          "description": "Where this mapping came from, for example 'manual' or the name of the review that produced it.",
+          "description": "Where this mapping came from, for example 'manual'.",
           "title": "Source"
         }
       },
