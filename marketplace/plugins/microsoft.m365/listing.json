@@ -12,7 +12,7 @@
     "url": "https://github.com/VayuX-Systems",
     "contact": "contact@vayuxsystems.com"
   },
-  "latest_verified_version": null,
+  "latest_verified_version": "0.1.0",
   "permissions": [
     {
       "scope": "Organization.Read.All",
@@ -66,10 +66,10 @@
       "release_notes": "Initial official v0.1.0 release of Microsoft 365 platform plugin.",
       "published_at": "2026-12-28T12:00:00Z",
       "verification": {
-        "status": "pending",
-        "reviewed_by": null,
-        "reviewed_at": null,
-        "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2026-12-31T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: 6 read-only Graph permissions, evidence types match manifest, client_secret redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Microsoft 365 collection."
       }
     }
   ]
