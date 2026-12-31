@@ -83,8 +83,8 @@ export interface PluginManifest {
   /**
    * The plugin's declared control list. Sampati auto-maps each entry
    * against the common control catalogue on install/sync: exact IDs map
-   * directly, strong text matches become draft mappings awaiting human
-   * review (never auto-pass), weak matches wait in the review queue, and
+   * directly, strong text matches become suggested mappings that never
+   * auto-pass on their own, weak matches create no automatic mapping, and
    * genuinely unique controls are added to the catalogue with this
    * plugin recorded as their source. Optional.
    */

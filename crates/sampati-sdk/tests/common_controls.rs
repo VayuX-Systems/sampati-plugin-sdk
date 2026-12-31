@@ -186,7 +186,7 @@ fn plugin_directory_validates_declared_mapping_file() {
         &tmp.join("good"),
         "mapping_file: \"mappings.yaml\"\ncommon_controls_version: \">=1.0.0\"\n",
         Some(
-            "schema_version: \"1.0.0\"\nmappings:\n  - control_id: \"VENDOR-001\"\n    common_control_id: \"IAM-07\"\n    mapping_type: \"equivalent\"\n    confidence: \"high\"\n    review_status: \"draft\"\n",
+            "schema_version: \"1.0.0\"\nmappings:\n  - control_id: \"VENDOR-001\"\n    common_control_id: \"IAM-07\"\n    mapping_type: \"equivalent\"\n    confidence: \"high\"\n",
         ),
     );
     let report = validate_plugin_directory_with_known_common_controls(&good, Some(&known()));

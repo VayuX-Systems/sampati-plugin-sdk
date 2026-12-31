@@ -19,7 +19,7 @@ requires_evidence_types:
 mapping_file: "mappings.yaml"
 # Optional: declare this pack's controls for auto-mapping. Exact IDs map
 # directly; entries without common_control_id are matched on title and
-# keywords, uncertain matches wait for human review (never auto-pass),
+# keywords, uncertain matches never auto-pass,
 # and unique controls join the catalogue with this pack as their source.
 provides_controls:
   - id: "EXAMPLE-001"
