@@ -385,7 +385,11 @@ fn provides_controls_rejects_duplicates_and_bad_ids() {
         ]
     })));
     assert!(!report.valid);
-    assert!(report.errors.iter().any(|e| e.contains("same")), "{:?}", report.errors);
+    assert!(
+        report.errors.iter().any(|e| e.contains("same")),
+        "{:?}",
+        report.errors
+    );
 
     let (_, report) = validate_manifest_value(&platform_manifest(json!({
         "provides_controls": [
