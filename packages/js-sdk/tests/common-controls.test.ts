@@ -327,3 +327,39 @@ test("marketplace listing admits provides_common_controls, old listings stay val
   assert.equal(malformed.valid, false);
   assert.match(malformed.errors.join(" "), /not a valid common control ID/);
 });
+
+test("provides_controls is admitted; unknown declared ID warns, never blocks", () => {
+  const report = validateManifestObject(
+    platformManifest({
+      provides_controls: [
+        { id: "mfa", title: "Admin MFA enforced", common_control_id: "IAM-07" },
+        { id: "quantum", title: "Quantum key rotation", common_control_id: "QNT-01" },
+        { id: "seal", title: "Parcel seal check", category: "physical", keywords: ["tamper seal"] },
+      ],
+    }),
+    { knownCommonControlIds: KNOWN },
+  );
+  assert.equal(report.valid, true, report.errors.join("; "));
+  assert.ok(report.warnings.some((w) => w.includes("QNT-01")), report.warnings.join("; "));
+});
+
+test("provides_controls rejects duplicate ids and malformed catalogue IDs", () => {
+  const dup = validateManifestObject(
+    platformManifest({
+      provides_controls: [
+        { id: "same", title: "One" },
+        { id: "same", title: "Two" },
+      ],
+    }),
+  );
+  assert.equal(dup.valid, false);
+  assert.ok(dup.errors.some((e) => e.includes("same")), dup.errors.join("; "));
+
+  const bad = validateManifestObject(
+    platformManifest({
+      provides_controls: [{ id: "x", title: "X", common_control_id: "not-an-id" }],
+    }),
+  );
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.some((e) => e.includes("not-an-id")), bad.errors.join("; "));
+});

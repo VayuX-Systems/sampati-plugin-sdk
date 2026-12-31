@@ -13,12 +13,13 @@ pub use protocol::{
 pub use resilience::{AsyncRateLimiter, PaginationError, RetryError, paginate_cursor, retry_async};
 pub use schemas::{
     CheckContext, CheckResult, CollectContext, CollectionStatus, ConfigField, ConfigFieldType,
-    ControlDefinition, ControlMapping, ControlMappingFile, ControlsFile, EvaluationStatus,
-    EvidenceBatch, EvidenceRecord, HealthCheckResult, LegalCitation, ManualEvidenceSpec,
-    MappingDelta, MappingType, MarketplaceAuthor, MarketplaceListing, MarketplaceRegistry,
-    MarketplaceSecurityPolicy, MarketplaceVerification, MarketplaceVerificationStatus,
-    MarketplaceVersionEntry, PermissionDecl, PluginManifest, PluginType, RuleClause, RuleEngine,
-    RuleSpec, RuntimeKind, Severity, compute_evidence_hash, load_controls_yaml,
+    ControlDefinition, ControlMapping, ControlMappingFile, ControlsFile, DeclaredPluginControl,
+    EvaluationStatus, EvidenceBatch, EvidenceRecord, HealthCheckResult, LegalCitation,
+    ManualEvidenceSpec, MappingDelta, MappingType, MarketplaceAuthor, MarketplaceListing,
+    MarketplaceRegistry, MarketplaceSecurityPolicy, MarketplaceVerification,
+    MarketplaceVerificationStatus, MarketplaceVersionEntry, PermissionDecl, PluginManifest,
+    PluginType, RuleClause, RuleEngine, RuleSpec, RuntimeKind, Severity, compute_evidence_hash,
+    load_controls_yaml,
 };
 pub use security::{
     find_secret_leaks, host_matches_allowed, is_private_or_loopback_host, normalize_host,

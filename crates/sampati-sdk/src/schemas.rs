@@ -126,6 +126,16 @@ pub struct PluginManifest {
     /// serialized manifest while empty so older consumers see no change.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub provides_common_controls: Vec<String>,
+    /// The plugin's declared control list. Sampati auto-maps each entry
+    /// against the common control catalogue on install/sync: exact IDs
+    /// map directly, strong text matches become draft mappings awaiting
+    /// human review (never auto-pass), weak matches wait in the review
+    /// queue, and genuinely unique controls are added to the catalogue
+    /// with this plugin recorded as their source, so a later plugin
+    /// needing the same control reuses it. Optional; omitted while empty
+    /// so older consumers see no change.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub provides_controls: Vec<DeclaredPluginControl>,
     /// Compliance packs only: relative path inside the plugin directory to
     /// the file mapping this pack's control_id values to common controls.
     /// Optional: packs without it behave exactly as before.
@@ -141,6 +151,27 @@ pub struct PluginManifest {
     pub framework_version: Option<String>,
     #[serde(default)]
     pub config_schema: Vec<ConfigField>,
+}
+
+/// One control a plugin declares in `provides_controls`. `id` is
+/// plugin-local; `common_control_id` is the author's exact assertion of
+/// which catalogue control this is, when they know it. Declaring an ID
+/// that is not in the catalogue yet is allowed: auto-mapping adds the
+/// control to the catalogue under that ID with this plugin as source.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct DeclaredPluginControl {
+    pub id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub common_control_id: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub category: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keywords: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence_types: Vec<String>,
 }
 
 /// How a framework control relates to a common control.

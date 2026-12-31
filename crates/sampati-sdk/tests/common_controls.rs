@@ -327,3 +327,79 @@ common_controls_version: ">=1.0.0"
     assert_eq!(manifest.mapping_file.as_deref(), Some("mappings.yaml"));
     assert_eq!(manifest.common_controls_version.as_deref(), Some(">=1.0.0"));
 }
+
+#[test]
+fn provides_controls_is_admitted_and_checked() {
+    let (parsed, report) = validate_manifest_value_with_known_common_controls(
+        &platform_manifest(json!({
+            "provides_controls": [
+                {"id": "mfa", "title": "Admin MFA enforced", "common_control_id": "IAM-07"},
+                {"id": "seal", "title": "Parcel seal check", "category": "physical",
+                 "keywords": ["tamper seal"], "evidence_types": ["vendor.settings"]}
+            ]
+        })),
+        Some(&known()),
+    );
+    assert!(report.valid, "{:?}", report.errors);
+    let parsed = parsed.expect("manifest parses");
+    assert_eq!(parsed.provides_controls.len(), 2);
+    assert_eq!(
+        parsed.provides_controls[0].common_control_id.as_deref(),
+        Some("IAM-07")
+    );
+
+    // Old manifests serialize without the new field.
+    let (parsed, report) = validate_manifest_value(&platform_manifest(json!({})));
+    assert!(report.valid, "{:?}", report.errors);
+    let serialized = serde_json::to_value(parsed.expect("manifest parses")).unwrap();
+    assert!(serialized.get("provides_controls").is_none());
+}
+
+#[test]
+fn provides_controls_unknown_id_warns_but_does_not_block() {
+    // A declared ID the catalogue does not have yet is how a plugin
+    // brings a new control: auto-mapping adds it with the plugin as
+    // source, so validation must not reject it.
+    let (_, report) = validate_manifest_value_with_known_common_controls(
+        &platform_manifest(json!({
+            "provides_controls": [
+                {"id": "quantum", "title": "Quantum key rotation", "common_control_id": "QNT-01"}
+            ]
+        })),
+        Some(&known()),
+    );
+    assert!(report.valid, "{:?}", report.errors);
+    assert!(
+        report.warnings.iter().any(|w| w.contains("QNT-01")),
+        "{:?}",
+        report.warnings
+    );
+}
+
+#[test]
+fn provides_controls_rejects_duplicates_and_bad_ids() {
+    let (_, report) = validate_manifest_value(&platform_manifest(json!({
+        "provides_controls": [
+            {"id": "same", "title": "One"},
+            {"id": "same", "title": "Two"}
+        ]
+    })));
+    assert!(!report.valid);
+    assert!(
+        report.errors.iter().any(|e| e.contains("same")),
+        "{:?}",
+        report.errors
+    );
+
+    let (_, report) = validate_manifest_value(&platform_manifest(json!({
+        "provides_controls": [
+            {"id": "x", "title": "X", "common_control_id": "not-an-id"}
+        ]
+    })));
+    assert!(!report.valid);
+    assert!(
+        report.errors.iter().any(|e| e.contains("not-an-id")),
+        "{:?}",
+        report.errors
+    );
+}

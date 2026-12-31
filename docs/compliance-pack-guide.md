@@ -57,9 +57,45 @@ mappings:
 
 Be honest about `confidence` and `review_status`: a mapping stays `draft` until a qualified reviewer has checked it. When you are unsure whether your control asks for more than the common control, use `superset` with a delta — claiming `equivalent` by mistake can pass a control that should not pass.
 
+### Auto-mapping: declare your control list
+
+You do not have to map every control by hand. Declare your plugin's
+control list in `manifest.yaml` and Sampati auto-maps it against the
+common control catalogue on install/sync:
+
+```yaml
+provides_controls:
+  - id: "mfa"                              # your plugin-local id
+    title: "Admin MFA enforced"
+    common_control_id: "IAM-07"            # exact ID, if you know it
+  - id: "seal"
+    title: "Parcel seal check"             # no exact ID: matched on
+    category: "physical"                   # title/keywords instead
+    keywords: ["tamper seal"]
+```
+
+What happens to each declared control:
+
+- **Exact ID** (`common_control_id`, `provides_common_controls`, or a
+  `mapping_file` entry): mapped directly. If that ID is not in the
+  catalogue yet, your control is added under it with your plugin
+  recorded as the source.
+- **Strong title/keyword match**: stored as a draft mapping awaiting
+  human review. It never auto-passes anything until a person approves
+  it.
+- **Weak or ambiguous match**: waits in the review queue with no
+  mapping at all. Your control keeps being evaluated directly.
+- **Unique control** (nothing in the catalogue is close): added to the
+  catalogue automatically with your plugin as its source, so the next
+  plugin that needs the same control reuses it instead of duplicating.
+
+Compliance pack control rows are auto-mapped the same way when the pack
+is installed, so a pack with no declaration at all still maps; the
+declaration above is how you assert exact IDs and keywords.
+
 ### What the validator checks
 
-- Every declared common-control ID must be well-formed (for example `IAM-07`), listed once, and — when the validator is given the list of known common controls — must actually exist in that list. A wrong ID fails with a message naming the ID.
+- Every declared common-control ID must be well-formed (for example `IAM-07`) and listed once. In `provides_common_controls`, when the validator is given the list of known common controls, the ID must exist in that list. In `provides_controls`, an ID the catalogue does not have yet is only a warning — that is how a plugin brings a new control, and auto-mapping adds it with the plugin as source. `provides_controls` entry ids must be unique, with a title on every entry.
 - A declared `mapping_file` must exist inside the plugin directory, every `control_id` in it must be a real control in your pack, `superset` entries must carry a `delta`, and `related` entries must not.
 
 See `examples/example-compliance-plugin/` for a worked pack-side example. For the evidence side, scaffold a TypeScript platform plugin with `sampati-sdk init platform`. Python is not supported: the legacy `examples/example-python-platform-plugin/` directory is unsupported, must not be copied, and its removal is tracked in issue #66.

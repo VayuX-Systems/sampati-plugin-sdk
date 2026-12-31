@@ -92,6 +92,70 @@ fn check_common_control_id_list(
     }
 }
 
+/// Validate `provides_controls`: entry ids unique, id/title present, and
+/// any declared `common_control_id` well-formed. An ID that is not in the
+/// known list is a warning, not an error — auto-mapping adds new controls
+/// to the catalogue with the plugin as source, so the SDK must not block
+/// a plugin for bringing a control the catalogue does not have yet.
+fn check_provides_controls(
+    value: &Value,
+    known: Option<&HashSet<String>>,
+    errors: &mut Vec<String>,
+    warnings: &mut Vec<String>,
+) {
+    let Some(entries) = value.get("provides_controls") else {
+        return;
+    };
+    let Some(entries) = entries.as_array() else {
+        errors.push(
+            "provides_controls: must be a list of declared controls, for example [{\"id\": \"mfa\", \"title\": \"Admin MFA enforced\"}]."
+                .to_string(),
+        );
+        return;
+    };
+    let mut seen: HashSet<&str> = HashSet::new();
+    for (idx, entry) in entries.iter().enumerate() {
+        let id = entry.get("id").and_then(Value::as_str).unwrap_or("");
+        let title = entry.get("title").and_then(Value::as_str).unwrap_or("");
+        if id.trim().is_empty() || title.trim().is_empty() {
+            errors.push(format!(
+                "provides_controls.{idx}: each declared control needs a non-empty 'id' and 'title'."
+            ));
+            continue;
+        }
+        if !seen.insert(id) {
+            errors.push(format!(
+                "provides_controls: duplicate control id '{id}'. Hint: give each declared control its own id."
+            ));
+        }
+        if let Some(cc_id) = entry.get("common_control_id").filter(|v| !v.is_null()) {
+            match cc_id.as_str() {
+                Some(cc_id) => {
+                    // Format is an error; unknown-to-catalogue is not.
+                    let mut format_errors = Vec::new();
+                    check_common_control_id(
+                        cc_id,
+                        &format!("provides_controls.{idx}.common_control_id"),
+                        None,
+                        &mut format_errors,
+                    );
+                    errors.extend(format_errors);
+                    if let Some(known) = known
+                        && !known.contains(cc_id)
+                    {
+                        warnings.push(format!(
+                            "provides_controls.{idx}.common_control_id: '{cc_id}' is not in the known common-control list yet; on install it will be added to the catalogue with this plugin as its source."
+                        ));
+                    }
+                }
+                None => errors.push(format!(
+                    "provides_controls.{idx}.common_control_id: must be a catalogue ID string like 'IAM-07'."
+                )),
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ValidationReport {
     pub valid: bool,
@@ -132,6 +196,8 @@ pub fn validate_manifest_value_with_known_common_controls(
     known_common_control_ids: Option<&HashSet<String>>,
 ) -> (Option<PluginManifest>, ValidationReport) {
     let mut errors = validate_against_schema(MANIFEST_SCHEMA_JSON, value);
+    let mut warnings: Vec<String> = Vec::new();
+    check_provides_controls(value, known_common_control_ids, &mut errors, &mut warnings);
     check_common_control_id_list(
         value,
         "provides_common_controls",
@@ -234,6 +300,12 @@ pub fn validate_manifest_value_with_known_common_controls(
                         Value::String(mapping_file.clone()),
                     );
                 }
+                if !manifest.provides_controls.is_empty() {
+                    meta.insert(
+                        "provides_controls".to_string(),
+                        serde_json::to_value(&manifest.provides_controls).unwrap(),
+                    );
+                }
                 parsed = Some(manifest);
             }
             Err(e) => errors.push(format!("Manifest deserialization error: {e}")),
@@ -243,7 +315,7 @@ pub fn validate_manifest_value_with_known_common_controls(
     let report = ValidationReport {
         valid: errors.is_empty(),
         errors,
-        warnings: Vec::new(),
+        warnings,
         metadata: meta,
     };
     (parsed, report)
