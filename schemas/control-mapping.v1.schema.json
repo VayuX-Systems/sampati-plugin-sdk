@@ -57,14 +57,6 @@
           "description": "Optional pack id, for mapping files that cover more than one pack. Inside a pack's own mapping file this can be omitted.",
           "title": "Pack"
         },
-        "review_status": {
-          "enum": [
-            "draft",
-            "expert_reviewed"
-          ],
-          "title": "Review Status",
-          "type": "string"
-        },
         "source": {
           "anyOf": [
             {
