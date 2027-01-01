@@ -70,110 +70,96 @@ function loadStringRecordFile(pathRaw: string | undefined, flag: string): Record
   return out;
 }
 
+
+function scaffoldReadme(kind: string, name: string): string {
+  const validateLines =
+    kind === "country"
+      ? [
+          "node --test tests/",
+          "npx sampati-sdk validate .",
+          "npx sampati-sdk marketplace audit .",
+        ]
+      : [
+          "npm test",
+          "npx sampati-sdk validate .",
+          "npx sampati-sdk marketplace audit .",
+          "npm install",
+          "npm run build",
+        ];
+  return [
+    `# ${name}`,
+    "",
+    `A Sampati ${kind} plugin scaffolded with the Sampati Plugin SDK. Replace this paragraph with what the plugin collects or checks, which system it talks to, and what evidence or controls it provides.`,
+    "",
+    "## Develop",
+    "",
+    "```bash",
+    ...validateLines,
+    "```",
+    "",
+    "The starter test in `tests/` passes against the scaffold as generated and checks the manifest declarations. Extend it with a control assertion and an evidence mock for your plugin (`sampati-sdk mock-evidence` generates sample evidence). Run validate and audit before installing dependencies: the audit scans `node_modules` too, and third-party dependency code will drown your own findings.",
+    "",
+    "## Declare access honestly",
+    "",
+    "- `permissions` in `manifest.yaml` are read-only scopes with a reason each; write scopes are rejected.",
+    "- `allowed_hosts` lists the exact outbound hostnames the plugin contacts. Declare a host before making network calls to it; `*` and private/loopback hosts are never allowed, and only https is permitted.",
+    "- Secrets are declared in `config_schema` with `secret: true` and never given default values.",
+    "",
+    "## Publish",
+    "",
+    "Validate and audit cleanly first, then follow the marketplace submission guide in the Sampati Plugin SDK repository (`marketplace/PUBLISHING.md`): tag a release, generate the listing with `sampati-sdk marketplace submit`, and open a pull request adding only your listing file.",
+    "",
+    "Note: the SDK is not published to npm yet. Until the first registry publish, install it from a Sampati Plugin SDK checkout instead of `npm install`: run `npm pack` in `packages/js-sdk/` there, then `npm install <path-to-the-tarball>` here. The scaffold pins the exact SDK version it was generated with.",
+    "",
+  ].join("\n");
+}
+
+function scaffoldTest(kind: string): string {
+  const checks =
+    kind === "platform"
+      ? [
+          'assert.match(manifest, /plugin_type: "platform"/);',
+          "assert.match(manifest, /allowed_hosts:/);",
+          "assert.match(manifest, /read_only: true/);",
+          'assert.ok(!manifest.includes("read_only: false"));',
+        ]
+      : [
+          'assert.match(manifest, /plugin_type: "compliance"/);',
+          'const controls = readFileSync(join(ROOT, "controls", "controls.yaml"), "utf8");',
+          'assert.match(controls, /op: "eq"/);',
+          "assert.match(controls, /control_id:/);",
+        ];
+  return [
+    'import assert from "node:assert/strict";',
+    'import { existsSync, readFileSync } from "node:fs";',
+    'import { dirname, join } from "node:path";',
+    'import test from "node:test";',
+    'import { fileURLToPath } from "node:url";',
+    "",
+    'const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");',
+    "",
+    'test("scaffold manifest declares the plugin honestly", () => {',
+    '  const manifest = readFileSync(join(ROOT, "manifest.yaml"), "utf8");',
+    ...checks.map((line) => "  " + line),
+    '  assert.ok(existsSync(join(ROOT, "README.md")));',
+    "});",
+    "",
+  ].join("\n");
+}
+
+function writeScaffoldReadmeAndTest(target: string, kind: string, name: string): void {
+  mkdirSync(join(target, "tests"), { recursive: true });
+  writeFileSync(join(target, "README.md"), scaffoldReadme(kind, name), "utf8");
+  writeFileSync(join(target, "tests", "scaffold.test.mjs"), scaffoldTest(kind), "utf8");
+}
+
 function initPlugin(kind: string, name: string, outRoot: string): void {
   const escapedName = safeLiteral(name);
   if (kind === "python") {
-    const slug = slugify(name);
-    const kebab = slug.replace(/_/g, "-");
-    const target = resolve(outRoot, `sampati-plugin-${kebab}`);
-    if (existsSync(target)) throw new Error(`Target directory already exists: ${target}`);
-    mkdirSync(target, { recursive: true });
-    writeFileSync(
-      join(target, "manifest.yaml"),
-      `schema_version: "1.0.0"
-id: "custom.${slug}"
-name: "${escapedName}"
-version: "0.1.0"
-plugin_type: "platform"
-sdk_version: ">=0.1.0,<0.2.0"
-runtime: "binary"
-entrypoint: "plugin.py"
-command: ["python3", "plugin.py"]
-description: "Python platform evidence collector for ${escapedName}."
-license: "MIT"
-permissions:
-  - scope: "read_only"
-    reason: "Collect read-only configuration metadata for compliance checks."
-    read_only: true
-# Declare exact outbound hosts before making network calls, e.g. ["api.example.com"].
-# Network calls fail validation until hosts are declared; "*" is never allowed.
-allowed_hosts: []
-provides_evidence_types:
-  - "${slug}.settings"
-config_schema:
-  - name: "api_token"
-    label: "Read-only API Token"
-    type: "secret"
-    required: true
-    secret: true
-`,
-      "utf8",
+    throw new Error(
+      "Python is not supported: there is no Python SDK and new plugins must not be built in Python. " +
+        "Supported scaffolds: platform (TypeScript), compliance (YAML pack), country (YAML country pack).",
     );
-    writeFileSync(
-      join(target, "plugin.py"),
-      `#!/usr/bin/env python3
-"""Minimal zero-dependency Python plugin implementing Sampati protocol v1."""
-import hashlib, json, sys
-from datetime import datetime, timezone
-
-PLUGIN_ID = "custom.${slug}"
-
-def manifest():
-    return {
-        "schema_version": "1.0.0",
-        "id": PLUGIN_ID,
-        "name": "${escapedName}",
-        "version": "0.1.0",
-        "plugin_type": "platform",
-        "sdk_version": ">=0.1.0,<0.2.0",
-        "runtime": "binary",
-        "entrypoint": "plugin.py",
-        "command": ["python3", "plugin.py"],
-        "description": "Python platform evidence collector for ${escapedName}.",
-        "license": "MIT",
-        "permissions": [{"scope": "read_only", "reason": "Collect read-only configuration metadata.", "read_only": True}],
-        "provides_evidence_types": ["${slug}.settings"],
-        "config_schema": [{"name": "api_token", "label": "Read-only API Token", "type": "secret", "required": True, "secret": True}],
-    }
-
-def main():
-    req = json.loads(sys.stdin.read() or "{}")
-    if req.get("protocol_version") != "1.0.0":
-        print(json.dumps({"ok": False, "error": "Unsupported protocol_version"}))
-        return
-    method = req.get("method")
-    if method == "manifest":
-        print(json.dumps({"ok": True, "result": manifest()}))
-    elif method == "health_check":
-        token = (req.get("context") or {}).get("secrets", {}).get("api_token", "")
-        print(json.dumps({"ok": True, "result": {"ok": bool(token), "message": "Python plugin ready"}}))
-    elif method == "collect":
-        payload = {"configured": True}
-        canonical = json.dumps({"collection_status": "complete", "evidence_type": "${slug}.settings", "normalized": payload, "raw": payload, "resource_id": "default", "source_plugin_id": PLUGIN_ID}, sort_keys=True, separators=(",", ":"))
-        rec = {
-            "schema_version": "1.0.0",
-            "evidence_type": "${slug}.settings",
-            "resource_id": "default",
-            "resource_name": "${escapedName} default",
-            "source_plugin_id": PLUGIN_ID,
-            "collection_status": "complete",
-            "collected_at": datetime.now(timezone.utc).isoformat(),
-            "raw": payload,
-            "normalized": payload,
-            "collection_error": None,
-            "content_hash": hashlib.sha256(canonical.encode()).hexdigest(),
-        }
-        print(json.dumps({"ok": True, "result": {"status": "complete", "records": [rec], "errors": []}}))
-    else:
-        print(json.dumps({"ok": False, "error": f"Unsupported method '{method}'"}))
-
-if __name__ == "__main__":
-    main()
-`,
-      "utf8",
-    );
-    console.log(`Scaffolded python plugin at ${target}`);
-    return;
   }
   if (kind === "country") {
     const slug = slugify(name);
@@ -235,11 +221,27 @@ requires_evidence_types:
       JSON.stringify({ locale: "en", pack: name, notices: ["Not legal advice."] }, null, 2) + "\n",
       "utf8",
     );
+    writeFileSync(
+      join(target, "package.json"),
+      JSON.stringify(
+        {
+          name: `sampati-country-pack-${kebab}`,
+          version: "0.1.0",
+          type: "module",
+          license: "MIT",
+          scripts: { test: "node --test tests/" },
+        },
+        null,
+        2,
+      ) + "\n",
+      "utf8",
+    );
+    writeScaffoldReadmeAndTest(target, "country", name);
     console.log(`Scaffolded country pack at ${target}`);
     return;
   }
   if (kind !== "platform" && kind !== "compliance") {
-    throw new Error("Usage: sampati-sdk init <platform|compliance|python|country> <name> [--out dir]");
+    throw new Error("Usage: sampati-sdk init <platform|compliance|country> <name> [--out dir]");
   }
   const slug = slugify(name);
   const kebab = slug.replace(/_/g, "-");
@@ -260,6 +262,9 @@ requires_evidence_types:
         license: "MIT",
         scripts: {
           build: "tsc -p tsconfig.json",
+          test: "node --test tests/",
+          validate: "sampati-sdk validate .",
+          audit: "sampati-sdk marketplace audit .",
         },
         dependencies: {
           "@sampati/sdk": SDK_VERSION,
@@ -461,6 +466,7 @@ export const plugin: CompliancePlugin = {
       "utf8",
     );
   }
+  writeScaffoldReadmeAndTest(target, kind, name);
   console.log(`Scaffolded ${kind} plugin at ${target}`);
 }
 

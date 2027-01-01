@@ -12,7 +12,9 @@
     "validate": "node packages/js-sdk/dist/cli.js marketplace validate --strict",
     "lint": "eslint packages/js-sdk/src packages/js-sdk/tests eslint.config.mjs \"scripts/**/*.mjs\"",
     "typecheck": "npm --workspace=@sampati/sdk run typecheck",
-    "coverage": "npm --workspace=@sampati/sdk run coverage"
+    "coverage": "npm --workspace=@sampati/sdk run coverage",
+    "validate:examples": "bash scripts/validate-examples.sh",
+    "smoke:scaffolds": "bash scripts/scaffold-smoke.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

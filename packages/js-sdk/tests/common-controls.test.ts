@@ -272,7 +272,7 @@ test("example plugins declare common controls and validate", () => {
   assert.equal(compliance.metadata.mapping_count, 2);
 
   const platform = validatePluginDirectory(
-    join(SDK_ROOT, "examples", "example-python-platform-plugin"),
+    join(SDK_ROOT, "examples", "example-typescript-platform-plugin"),
     { knownCommonControlIds: KNOWN },
   );
   assert.equal(platform.valid, true, platform.errors.join("; "));
