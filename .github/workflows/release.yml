@@ -1,0 +1,91 @@
+name: Release
+
+# A v* tag push and a default workflow_dispatch both run verify + pack +
+# publish dry-runs only; they publish nothing. Actual publishing requires a
+# maintainer to dispatch this workflow with dry_run explicitly turned off,
+# after the full test suite, npm pack and cargo package checks pass.
+# Nothing is published by pull requests or by tagging alone.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry-run only (pack and package, publish nothing)"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-pack:
+    name: Verify, pack and dry-run publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+          registry-url: "https://registry.npmjs.org"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate
+      - run: node scripts/check-versions.mjs
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: npm pack (tarball contents are the publish contents)
+        working-directory: packages/js-sdk
+        run: npm pack --dry-run
+      - name: cargo package and standalone build
+        run: |
+          cargo package --locked -p sampati-sdk
+          crate_file=$(ls target/package/sampati-sdk-*.crate | head -n 1)
+          mkdir -p /tmp/sampati-crate-check
+          tar -xzf "$crate_file" -C /tmp/sampati-crate-check --strip-components=1
+          cargo build --locked --manifest-path /tmp/sampati-crate-check/Cargo.toml
+      - name: Publish dry-runs
+        run: |
+          npm publish --dry-run --access public --tag beta --workspace=@sampati/sdk
+          cargo publish --dry-run --locked -p sampati-sdk
+
+  publish:
+    name: Publish to npm and crates.io
+    needs: verify-and-pack
+    # Only a maintainer dispatch with dry_run explicitly off. Tag pushes
+    # verify and dry-run; they never publish on their own.
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+          registry-url: "https://registry.npmjs.org"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: npm ci
+      - run: npm run build
+      - name: Publish npm package with provenance
+        run: npm publish --provenance --access public --tag beta --workspace=@sampati/sdk
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish Rust crate
+        run: cargo publish --locked -p sampati-sdk
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

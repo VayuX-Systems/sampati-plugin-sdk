@@ -262,7 +262,7 @@ requires_evidence_types:
           build: "tsc -p tsconfig.json",
         },
         dependencies: {
-          "@sampati/sdk": "^0.1.0",
+          "@sampati/sdk": SDK_VERSION,
           "js-yaml": "^4.1.0",
         },
         devDependencies: {
@@ -629,7 +629,7 @@ function submitMarketplacePlugin(args: string[]): void {
     readFileSync(join(pluginDir, "manifest.yaml"), "utf8"),
   ) as PluginManifest;
 
-  let repoUrl = argValue(args, "--repo") ?? manifest.homepage ?? "";
+  const repoUrl = argValue(args, "--repo") ?? manifest.homepage ?? "";
   if (!repoUrl || /YOUR_ORG|YOUR_PLUGIN_REPO/i.test(repoUrl)) {
     throw new Error(
       "Repository URL is required. Pass --repo https://github.com/OWNER/REPO or configure git remote origin.",
@@ -658,7 +658,6 @@ function submitMarketplacePlugin(args: string[]): void {
   if (providedArchiveUrl) validateArchiveUrl(providedArchiveUrl);
 
   let archivePath = argValue(args, "--archive");
-  let archiveSha256: string;
   if (!archivePath) {
     const outArchive = join(dirname(pluginDir), `${manifest.id}-v${manifest.version}.tgz`);
     execFileSync(
@@ -700,7 +699,7 @@ function submitMarketplacePlugin(args: string[]): void {
   } else {
     rescanArchive(archivePath);
   }
-  archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
+  const archiveSha256 = createHash("sha256").update(readFileSync(resolve(archivePath))).digest("hex");
 
   const archiveUrl =
     argValue(args, "--archive-url") ??

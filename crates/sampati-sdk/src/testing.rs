@@ -13,14 +13,13 @@ use crate::security::{
     find_secret_leaks, is_private_or_loopback_host, validate_allowed_host_entry,
 };
 
-const MANIFEST_SCHEMA_JSON: &str = include_str!("../../../schemas/plugin-manifest.v1.schema.json");
-const EVIDENCE_SCHEMA_JSON: &str = include_str!("../../../schemas/evidence-record.v1.schema.json");
-const CONTROL_SCHEMA_JSON: &str =
-    include_str!("../../../schemas/control-definition.v1.schema.json");
+const MANIFEST_SCHEMA_JSON: &str = include_str!("../data/schemas/plugin-manifest.v1.schema.json");
+const EVIDENCE_SCHEMA_JSON: &str = include_str!("../data/schemas/evidence-record.v1.schema.json");
+const CONTROL_SCHEMA_JSON: &str = include_str!("../data/schemas/control-definition.v1.schema.json");
 const MARKETPLACE_LISTING_SCHEMA_JSON: &str =
-    include_str!("../../../schemas/marketplace-listing.v1.schema.json");
+    include_str!("../data/schemas/marketplace-listing.v1.schema.json");
 const CONTROL_MAPPING_SCHEMA_JSON: &str =
-    include_str!("../../../schemas/control-mapping.v1.schema.json");
+    include_str!("../data/schemas/control-mapping.v1.schema.json");
 
 /// Common-control IDs are a category prefix plus a number, for example
 /// "IAM-07": 2-4 uppercase letters, a hyphen, then at least two digits.
@@ -781,7 +780,7 @@ fn is_forbidden_marketplace_url(raw: &str) -> bool {
     is_private_or_loopback_host(&h)
 }
 
-const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../../../marketplace/maintainers.json");
+const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../data/marketplace/maintainers.json");
 
 fn parse_default_maintainers() -> HashSet<String> {
     serde_json::from_str::<Value>(DEFAULT_MAINTAINERS_JSON)

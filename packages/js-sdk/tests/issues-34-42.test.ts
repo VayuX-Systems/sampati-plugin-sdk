@@ -159,11 +159,15 @@ test("#34 ci/dco/marketplace workflows trigger on PRs and pushes to Development 
     assert.match(wf, /- Development/);
     assert.match(wf, /- main/);
   }
-  // DCO covers every introduced commit, not HEAD~1 only.
+  // DCO covers every introduced commit, not HEAD~1 only. The range logic
+  // lives in scripts/dco-check.sh so it is unit-tested directly.
   assert.match(dco, /pull_request\.base\.sha/);
   assert.match(dco, /event\.before/);
-  assert.match(dco, /0000000000000000000000000000000000000000/);
-  assert.doesNotMatch(dco, /RANGE="HEAD~1\.\.HEAD"\n\s+if/);
+  assert.match(dco, /scripts\/dco-check\.sh/);
+  const dcoScript = readFileSync(join(SDK_ROOT, "scripts/dco-check.sh"), "utf8");
+  assert.match(dcoScript, /0000000000000000000000000000000000000000/);
+  assert.match(dcoScript, /pr_base\.\.\$pr_head/);
+  assert.doesNotMatch(dcoScript, /HEAD~1\.\.HEAD/);
   // Marketplace verification runs on listing PRs, not only tags/manual.
   assert.match(mv, /pull_request:/);
   assert.match(mv, /marketplace\/\*\*/);

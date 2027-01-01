@@ -882,8 +882,6 @@ export function validatePluginDirectory(
   return { valid: errors.length === 0, errors, warnings, metadata };
 }
 
-const FORBIDDEN_HOST_RE =
-  /^https?:\/\/([^/]*@|(localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|\[::1\]|example\.com|example\.org)(:|\/|$))/i;
 const KNOWN_LICENSES = new Set([
   "MIT",
   "Apache-2.0",
@@ -1511,7 +1509,7 @@ export function auditPluginDirectory(pluginDir: string): PluginAuditReport {
       const rel = relBase ? `${relBase}/${name}` : name;
       const lst = lstatSync(full);
       if (lst.isSymbolicLink()) {
-        let escapes = true;
+        let escapes: boolean;
         try {
           const targetReal = realpathSync(full);
           escapes = targetReal !== rootReal && !targetReal.startsWith(rootReal + sep);
