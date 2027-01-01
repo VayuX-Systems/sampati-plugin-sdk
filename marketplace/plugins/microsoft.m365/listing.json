@@ -12,7 +12,7 @@
     "url": "https://github.com/VayuX-Systems",
     "contact": "contact@vayuxsystems.com"
   },
-  "latest_verified_version": "0.1.0",
+  "latest_verified_version": "0.2.0",
   "permissions": [
     {
       "scope": "Organization.Read.All",
@@ -55,6 +55,23 @@
   "framework": null,
   "framework_version": null,
   "versions": [
+    {
+      "version": "0.2.0",
+      "commit_sha": "93883b0730feb94a33adf60e0ef016bf2c2cec75",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
+      "artifact_sha256": "d1f45c65f24c9429d98e4b45b621082acb4450c4d870f4919bdbd53fa96b83ee",
+      "manifest_sha256": "5ced86d7eabbed2ee17120418da6f5252bce9c7c885c0494817b33fc6242ae49",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+      "published_at": "2027-01-01T08:34:47Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-01T00:00:00Z",
+        "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+      }
+    },
     {
       "version": "0.1.0",
       "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",

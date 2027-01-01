@@ -1279,7 +1279,7 @@ export const AUDIT_RULES: AuditRule[] = [
   {
     id: "SUBPROCESS",
     severity: "high",
-    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|spawn|exec|subprocess\.run|subprocess\.Popen|os\.system)\s*\(/,
+    re: /node:child_process|["']child_process["']|\b(execSync|spawnSync|exec|subprocess\.run|subprocess\.Popen|os\.system)\s*\(|(?<!thread::)(?<!tokio::)\bspawn\s*\(/,
     message:
       "Subprocess spawning inside plugin code. Hint: remove shell/subprocess calls and use read-only HTTP APIs through the SDK.",
     suppressible: true,

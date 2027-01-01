@@ -12,7 +12,7 @@
     "url": "https://github.com/VayuX-Systems",
     "contact": "contact@vayuxsystems.com"
   },
-  "latest_verified_version": "0.1.0",
+  "latest_verified_version": "0.2.0",
   "permissions": [
     {
       "scope": "metadata:read",
@@ -50,6 +50,23 @@
   "framework": null,
   "framework_version": null,
   "versions": [
+    {
+      "version": "0.2.0",
+      "commit_sha": "b8e9a683e8a8396fdb3f757c3c8b273c70947eec",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
+      "artifact_sha256": "24197a5fb122a03fd635bf7e3bdad5f7aff5a46e3a535f3539d13c9f30948acc",
+      "manifest_sha256": "842ec14a5633a60d6d2ea0500372818eb8963810063ea1ee78dc9f75160038cc",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+      "published_at": "2027-01-01T08:34:47Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-01T00:00:00Z",
+        "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+      }
+    },
     {
       "version": "0.1.0",
       "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
