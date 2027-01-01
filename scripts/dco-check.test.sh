@@ -54,19 +54,7 @@ if EVENT_NAME=push REF_TYPE=tag REF_NAME=v0.0.0 PUSH_AFTER="$(git rev-parse HEAD
   cat out.txt
   exit 1
 fi
-# A Development -> main promotion push does not re-check commits already
-# reachable from origin/Development, but a direct unsigned push to main
-# that is not on Development still fails.
-git checkout -q -b Development
-git update-ref refs/remotes/origin/Development HEAD
-git checkout -q main
-git merge -q --no-ff -m "promote Development to main" Development
-EVENT_NAME=push REF_TYPE=branch REF_NAME=main \
-  PUSH_BEFORE="$base" PUSH_AFTER="$(git rev-parse HEAD)" \
-  bash "$script_dir/dco-check.sh" >/dev/null
-echo direct >> file.txt
-git add file.txt
-git commit -q -m "direct unsigned push to main"
+# A direct unsigned push to main fails, and a signed push passes.
 if EVENT_NAME=push REF_TYPE=branch REF_NAME=main \
   PUSH_BEFORE="HEAD~1" PUSH_AFTER="$(git rev-parse HEAD)" \
   bash "$script_dir/dco-check.sh" >out.txt 2>&1; then
@@ -74,4 +62,10 @@ if EVENT_NAME=push REF_TYPE=branch REF_NAME=main \
   cat out.txt
   exit 1
 fi
+echo signed >> file.txt
+git add file.txt
+git commit -q -s -m "signed push to main"
+EVENT_NAME=push REF_TYPE=branch REF_NAME=main \
+  PUSH_BEFORE="$(git rev-parse HEAD~1)" PUSH_AFTER="$(git rev-parse HEAD)" \
+  bash "$script_dir/dco-check.sh" >/dev/null
 echo "dco-check.test.sh: ok"

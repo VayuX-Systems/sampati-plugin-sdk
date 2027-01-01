@@ -19,7 +19,7 @@ Every marketplace submission PR must pass:
 
 6. **Marketplace verification workflow** runs on pull requests touching
    `marketplace/**`, `schemas/**`, or validator source (not only on tags),
-   and on pushes to `Development`/`main`.
+   and on pushes to `main`.
 7. **Submit packaging scan** (`marketplace submit`) rejects symlinks/
    hardlinks, nested archives, credential files, and secret content, then
    re-scans the generated archive before writing the listing.

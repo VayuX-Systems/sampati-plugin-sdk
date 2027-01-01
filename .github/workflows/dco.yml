@@ -3,13 +3,11 @@ name: DCO Sign-off Check
 on:
   push:
     branches:
-      - Development
       - main
     tags:
       - "v*"
   pull_request:
     branches:
-      - Development
       - main
   workflow_dispatch:
 
@@ -24,8 +22,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - name: Fetch protected branches for promotion checks
-        run: git fetch --no-tags origin +refs/heads/Development:refs/remotes/origin/Development +refs/heads/main:refs/remotes/origin/main || true
       - name: Check commits carry Signed-off-by
         env:
           EVENT_NAME: ${{ github.event_name }}

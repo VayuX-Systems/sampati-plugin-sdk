@@ -1,6 +1,6 @@
 ## Base branch
 
-- [ ] This PR targets the `Development` branch (not `main` — `main` is maintainer-only/release; PRs to `main` will be asked to retarget).
+- [ ] This PR targets the `main` branch.
 
 # Pull Request
 
@@ -17,4 +17,4 @@
 
 ## Contributor Agreement (CLA) & DCO Sign-Off
 - [ ] All commits in this PR include `Signed-off-by: Name <email>` (`git commit -s`)
-> **CLA:** CLA Assistant checks your CLA status automatically — there is no CLA checkbox to tick. First-time contributors will be prompted by the CLA Assistant bot on this PR to sign the [`CONTRIBUTOR_LICENSE_AGREEMENT.md`](https://github.com/VayuX-Systems/sampati-plugin-sdk/blob/Development/CONTRIBUTOR_LICENSE_AGREEMENT.md); please follow the bot's prompt to sign.
+> **CLA:** CLA Assistant checks your CLA status automatically — there is no CLA checkbox to tick. First-time contributors will be prompted by the CLA Assistant bot on this PR to sign the [`CONTRIBUTOR_LICENSE_AGREEMENT.md`](https://github.com/VayuX-Systems/sampati-plugin-sdk/blob/main/CONTRIBUTOR_LICENSE_AGREEMENT.md); please follow the bot's prompt to sign.

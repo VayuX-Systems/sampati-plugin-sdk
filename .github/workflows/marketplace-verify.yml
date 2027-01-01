@@ -3,7 +3,6 @@ name: Marketplace Verification
 on:
   push:
     branches:
-      - Development
       - main
     tags:
       - "v*"
@@ -17,7 +16,6 @@ on:
       - ".github/workflows/marketplace-verify.yml"
   pull_request:
     branches:
-      - Development
       - main
     paths:
       - "marketplace/**"

@@ -149,14 +149,14 @@ const CONTROL = (id: string, op = "eq", requires = "vendor.settings") => `contro
 `;
 
 // ---------- #34 CI/DCO gate ----------
-test("#34 ci/dco/marketplace workflows trigger on PRs and pushes to Development and main", () => {
+test("#34 ci/dco/marketplace workflows trigger on PRs and pushes to main only", () => {
   const ci = readFileSync(join(SDK_ROOT, ".github/workflows/ci.yml"), "utf8");
   const dco = readFileSync(join(SDK_ROOT, ".github/workflows/dco.yml"), "utf8");
   const mv = readFileSync(join(SDK_ROOT, ".github/workflows/marketplace-verify.yml"), "utf8");
   const contributing = readFileSync(join(SDK_ROOT, "CONTRIBUTING.md"), "utf8");
   for (const wf of [ci, dco]) {
     assert.match(wf, /pull_request:/);
-    assert.match(wf, /- Development/);
+    assert.doesNotMatch(wf, /- Development/);
     assert.match(wf, /- main/);
   }
   // DCO covers every introduced commit, not HEAD~1 only. The range logic
