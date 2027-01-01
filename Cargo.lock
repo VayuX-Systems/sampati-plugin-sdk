@@ -1265,7 +1265,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sampati-sdk"
-version = "0.1.1-beta"
+version = "0.1.4-beta"
 dependencies = [
  "chrono",
  "hex",
