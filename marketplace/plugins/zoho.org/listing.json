@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for Zoho \u2014 collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zoho",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zoho",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -49,7 +49,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "86d2e0131b04bad57909cc5f10898b620e4edf94",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
       "artifact_sha256": "020f9eb556c770a6a61dd1ab1b1a683bde4451180f50417fd94106a4b832c402",
       "manifest_sha256": "3c8bc689543443dcb3d9ca2c2cdc4199138c7b363e16cd14fda6a49c11944c11",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -66,7 +66,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
       "artifact_sha256": "00ea54365af90b72cc6cf0a5665c9137ffaa8337b8b0bffd2dcaed1e7bda82cd",
       "manifest_sha256": "5a2a32461c629b9bb23c59b6c41e7d620fd7ee24e40cd1f018be6cee78e685d3",
       "sdk_version": ">=0.1.0,<0.2.0",

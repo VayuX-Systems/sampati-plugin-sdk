@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for Microsoft 365 \u2014 collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -58,7 +58,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "93883b0730feb94a33adf60e0ef016bf2c2cec75",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
       "artifact_sha256": "d1f45c65f24c9429d98e4b45b621082acb4450c4d870f4919bdbd53fa96b83ee",
       "manifest_sha256": "5ced86d7eabbed2ee17120418da6f5252bce9c7c885c0494817b33fc6242ae49",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -75,7 +75,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
       "artifact_sha256": "c8e1743d6b04921d2365f4bbb15778642847c0db361cde957ef1c574b6c6c01d",
       "manifest_sha256": "6cd707d7f912dcda16876ae2b4aa08a7d1c41a2b9b0d0cc90c6410c02f10ac8f",
       "sdk_version": ">=0.1.0,<0.2.0",

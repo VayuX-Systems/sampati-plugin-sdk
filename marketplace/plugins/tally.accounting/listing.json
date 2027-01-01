@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for TallyPrime \u2014 collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-tally",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-tally",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-tally",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -34,7 +34,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "c416363a529ade8fe0078db6299d0ccff93b5812",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.2.0/tally.accounting-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-tally/releases/download/v0.2.0/tally.accounting-v0.2.0.tgz",
       "artifact_sha256": "5c29c1539f8bd719402995b690133e69df525205b05e3f9d19db6fdb1d9c2d83",
       "manifest_sha256": "4ac42e557abfcb8e758675ad80bb1ab5dc3c4a9ea39b87177b043a7b3c921a16",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -51,7 +51,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "10a8b1d16c09a0ac663ce614cb83dbf83c5edae3",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
       "artifact_sha256": "15bbea33000d8d4701c2040c704b5a56df9625e9003ccc98fcfd474cf5bc1200",
       "manifest_sha256": "c1ce1238aeac82dd2dda4bbe73eaf19382785e07615d585c9e82dc7a28ecc32a",
       "sdk_version": ">=0.1.0,<0.2.0",

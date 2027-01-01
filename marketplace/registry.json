@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2027-01-01T08:35:27.193Z",
+  "generated_at": "2027-01-01T21:19:02.813Z",
   "security_policy": {
     "requires_maintainer_review": true,
     "requires_commit_sha_pin": true,
@@ -15,8 +15,8 @@
       "description": "Official Sampati platform plugin for AWS — collects read-only IAM, S3, CloudTrail, and KMS encryption evidence using least-privilege SigV4 requests.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-aws",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-aws",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-aws",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-aws",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -114,7 +114,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "a60d0f9c3f63353a793860f9177905b902327460",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.2.0/aws.account-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-aws/releases/download/v0.2.0/aws.account-v0.2.0.tgz",
           "artifact_sha256": "477d10f9075a453ca293bfeed3d2841d0ea6e0a564ec5e860112b6bcabf7459d",
           "manifest_sha256": "a8105c13a42f23e8ac02e9706da5311251f8e9c95c84784e893d12578bee5262",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -131,7 +131,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "242ae4a320c140457f69bf452f4da058d21df7d2",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
           "artifact_sha256": "cad382272885a98a0fef99cd1b31f4da8291fbc6324fa11ab63ae1c0e2d5ecc0",
           "manifest_sha256": "7a4e7db515bfebb3b7e3648df06388f047bf37a11da2f3adcb2d14651be294c9",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -154,8 +154,8 @@
       "description": "Official Sampati platform plugin for GitHub — collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-github",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-github",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-github",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-github",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -202,7 +202,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "b8e9a683e8a8396fdb3f757c3c8b273c70947eec",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
           "artifact_sha256": "24197a5fb122a03fd635bf7e3bdad5f7aff5a46e3a535f3539d13c9f30948acc",
           "manifest_sha256": "842ec14a5633a60d6d2ea0500372818eb8963810063ea1ee78dc9f75160038cc",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -219,7 +219,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
           "artifact_sha256": "213eaa389d8e141757797175632da286133ea927b2525442deaf41bd79be66aa",
           "manifest_sha256": "86c3e37e9f709b8b6004059b66756159f478a5fee47b99670747635a3ed28d34",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -242,8 +242,8 @@
       "description": "Official Sampati platform plugin for Google Workspace — collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-google-workspace",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-google-workspace",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -280,7 +280,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "e480e4be07c74fc13f737f8e1f7c90d3cff727c3",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.2.0/google.workspace-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-google-workspace/releases/download/v0.2.0/google.workspace-v0.2.0.tgz",
           "artifact_sha256": "286c905f4c46d4d01fea3ac3c0ba658f2d77b19dac269ce74c9ca61e5831a21b",
           "manifest_sha256": "bcdb88093042c6a9daa5ed796353be093a8d93c3dc2f62b8030f4e0152c3db58",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -297,7 +297,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "95ec8f46d4d3281ee31d4c6617d710f55576dfdf",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.1.0/google.workspace-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-google-workspace/releases/download/v0.1.0/google.workspace-v0.1.0.tgz",
           "artifact_sha256": "420e7b02732cebdfe4d772de6eaa7d0844f121c701908106b2bfa23bde6ffa82",
           "manifest_sha256": "5e930fe7d65902df6cbdbd8677b1859ddcdb620bd5e30839f253b79c75c04bf0",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -320,8 +320,8 @@
       "description": "Official Sampati platform plugin for Microsoft 365 — collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -373,7 +373,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "93883b0730feb94a33adf60e0ef016bf2c2cec75",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
           "artifact_sha256": "d1f45c65f24c9429d98e4b45b621082acb4450c4d870f4919bdbd53fa96b83ee",
           "manifest_sha256": "5ced86d7eabbed2ee17120418da6f5252bce9c7c885c0494817b33fc6242ae49",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -390,7 +390,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
           "artifact_sha256": "c8e1743d6b04921d2365f4bbb15778642847c0db361cde957ef1c574b6c6c01d",
           "manifest_sha256": "6cd707d7f912dcda16876ae2b4aa08a7d1c41a2b9b0d0cc90c6410c02f10ac8f",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -413,8 +413,8 @@
       "description": "Official Sampati platform plugin for MSG91 — collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-msg91",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-msg91",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -451,7 +451,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "17629641e6838fa414cf455830720b1e79a4647a",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.2.0/msg91.comms-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-msg91/releases/download/v0.2.0/msg91.comms-v0.2.0.tgz",
           "artifact_sha256": "e053256af20fe4defaf246f186f2c163af3be7eb0dbf3c5d29f9409721fe3885",
           "manifest_sha256": "e1637d48b12422573ad062440d86428525a7312ba608d43e4ba9a95b880abd75",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -468,7 +468,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "6e21ac19cfd24f4b7e6313130b0763f0a522bfe3",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
           "artifact_sha256": "048fc5e4a9110d35cabb9967a4ba47b626e8e61fc2208776845d8b0f6d44bbaa",
           "manifest_sha256": "385f77bde33b8eb91a846afeff674be3f7080559098176c609e7baf23f0fa122",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -491,8 +491,8 @@
       "description": "Official Sampati platform plugin for Razorpay — collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -523,7 +523,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "d904cbd39fe7039a7bc79beb89acafd5b6ac9c07",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.2.0/razorpay.payments-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay/releases/download/v0.2.0/razorpay.payments-v0.2.0.tgz",
           "artifact_sha256": "ffb0b4944fa3b692247e661a0e56b4a0468aa10ff5b617dafe4b8f3c7a9c97ea",
           "manifest_sha256": "38bfa60aaae1229073e1ad0fd26564f66eeefc15419c3d7167f05054e91072cb",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -540,7 +540,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "5c6a8ffa416f8bc289f20d752eddf1b5e1c0bb49",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
           "artifact_sha256": "5d5106c1ad40775800550a2addcb0206db8ff605d51e9e64873c64e15cf7c718",
           "manifest_sha256": "6581e095879acec95cb110fb302cb0b6ccb88d02ad07aba6151a68b9ea91ba1b",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -563,8 +563,8 @@
       "description": "Official Sampati platform plugin for TallyPrime — collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-tally",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-tally",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-tally",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-tally",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -592,7 +592,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "c416363a529ade8fe0078db6299d0ccff93b5812",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.2.0/tally.accounting-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-tally/releases/download/v0.2.0/tally.accounting-v0.2.0.tgz",
           "artifact_sha256": "5c29c1539f8bd719402995b690133e69df525205b05e3f9d19db6fdb1d9c2d83",
           "manifest_sha256": "4ac42e557abfcb8e758675ad80bb1ab5dc3c4a9ea39b87177b043a7b3c921a16",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -609,7 +609,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "10a8b1d16c09a0ac663ce614cb83dbf83c5edae3",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-tally/releases/download/v0.1.0/tally.accounting-v0.1.0.tgz",
           "artifact_sha256": "15bbea33000d8d4701c2040c704b5a56df9625e9003ccc98fcfd474cf5bc1200",
           "manifest_sha256": "c1ce1238aeac82dd2dda4bbe73eaf19382785e07615d585c9e82dc7a28ecc32a",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -632,8 +632,8 @@
       "description": "Official Sampati platform plugin for Zoho — collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
       "plugin_type": "platform",
       "license": "MIT",
-      "repository": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
-      "homepage": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zoho",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zoho",
       "author": {
         "name": "VayuX Systems LLP",
         "url": "https://github.com/VayuX-Systems",
@@ -676,7 +676,7 @@
         {
           "version": "0.2.0",
           "commit_sha": "86d2e0131b04bad57909cc5f10898b620e4edf94",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
           "artifact_sha256": "020f9eb556c770a6a61dd1ab1b1a683bde4451180f50417fd94106a4b832c402",
           "manifest_sha256": "3c8bc689543443dcb3d9ca2c2cdc4199138c7b363e16cd14fda6a49c11944c11",
           "sdk_version": ">=0.1.0,<0.2.0",
@@ -693,7 +693,7 @@
         {
           "version": "0.1.0",
           "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",
-          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoho/releases/download/v0.1.0/zoho.org-v0.1.0.tgz",
           "artifact_sha256": "00ea54365af90b72cc6cf0a5665c9137ffaa8337b8b0bffd2dcaed1e7bda82cd",
           "manifest_sha256": "5a2a32461c629b9bb23c59b6c41e7d620fd7ee24e40cd1f018be6cee78e685d3",
           "sdk_version": ">=0.1.0,<0.2.0",

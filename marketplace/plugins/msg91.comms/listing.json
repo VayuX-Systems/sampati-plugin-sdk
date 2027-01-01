@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for MSG91 \u2014 collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-msg91",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-msg91",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -43,7 +43,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "17629641e6838fa414cf455830720b1e79a4647a",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.2.0/msg91.comms-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-msg91/releases/download/v0.2.0/msg91.comms-v0.2.0.tgz",
       "artifact_sha256": "e053256af20fe4defaf246f186f2c163af3be7eb0dbf3c5d29f9409721fe3885",
       "manifest_sha256": "e1637d48b12422573ad062440d86428525a7312ba608d43e4ba9a95b880abd75",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -60,7 +60,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "6e21ac19cfd24f4b7e6313130b0763f0a522bfe3",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
       "artifact_sha256": "048fc5e4a9110d35cabb9967a4ba47b626e8e61fc2208776845d8b0f6d44bbaa",
       "manifest_sha256": "385f77bde33b8eb91a846afeff674be3f7080559098176c609e7baf23f0fa122",
       "sdk_version": ">=0.1.0,<0.2.0",
