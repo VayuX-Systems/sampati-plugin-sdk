@@ -32,7 +32,7 @@ for kind in platform compliance country; do
   test -n "$dir"
   test -f "$dir/README.md"
   test -f "$dir/tests/scaffold.test.mjs"
-  (cd "$dir" && node --test tests/)
+  (cd "$dir" && node --test tests/*.test.mjs)
   node "$cli" validate "$dir"
   node "$cli" marketplace audit "$dir"
   if [ "$kind" != "country" ]; then

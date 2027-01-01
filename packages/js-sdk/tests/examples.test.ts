@@ -62,7 +62,7 @@ test("scaffold-emits-readme-and-tests: every template, starter tests pass as gen
       const readme = readFileSync(join(dir, "README.md"), "utf8");
       assert.match(readme, /allowed_hosts/);
       assert.match(readme, /validate/);
-      const testRun = spawnSync("node", ["--test", "tests/"], {
+      const testRun = spawnSync("node", ["--test", "tests/scaffold.test.mjs"], {
         cwd: dir,
         encoding: "utf8",
       });

@@ -21,7 +21,7 @@ for dir in examples/*/; do
   if ! node "$cli" validate "$dir"; then fail=1; fi
   if ! node "$cli" marketplace audit "$dir"; then fail=1; fi
   if [ -d "$dir/tests" ]; then
-    if ! node --test "$dir/tests/"; then fail=1; fi
+    if ! node --test "$dir"tests/*.test.mjs; then fail=1; fi
   fi
 done
 if [ "$fail" != "0" ]; then

@@ -75,7 +75,7 @@ function scaffoldReadme(kind: string, name: string): string {
   const validateLines =
     kind === "country"
       ? [
-          "node --test tests/",
+          "node --test tests/*.test.mjs",
           "npx sampati-sdk validate .",
           "npx sampati-sdk marketplace audit .",
         ]
@@ -229,7 +229,7 @@ requires_evidence_types:
           version: "0.1.0",
           type: "module",
           license: "MIT",
-          scripts: { test: "node --test tests/" },
+          scripts: { test: "node --test tests/*.test.mjs" },
         },
         null,
         2,
@@ -262,7 +262,7 @@ requires_evidence_types:
         license: "MIT",
         scripts: {
           build: "tsc -p tsconfig.json",
-          test: "node --test tests/",
+          test: "node --test tests/*.test.mjs",
           validate: "sampati-sdk validate .",
           audit: "sampati-sdk marketplace audit .",
         },
