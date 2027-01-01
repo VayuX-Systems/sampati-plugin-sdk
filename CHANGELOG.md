@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- CI, supply-chain and release gates are enforceable: GitHub Actions are SHA-pinned, the Trivy scan fails on CRITICAL/HIGH findings, `Cargo.lock` is committed and CI uses `--locked`, JavaScript lint/typecheck/coverage run in CI, marketplace verification runs on listing/schema/validator pull requests, and a release workflow provides provenance publish with a dry-run default. The Rust crate now packages and builds standalone. Scaffold templates pin the exact current SDK version, and the lockfile version matches the package version.
+- Version note: the package version remains `0.1.1-beta`. The `v0.1.2-beta` (2026-12-28) and `v0.1.3-beta` (2026-12-29) GitHub pre-releases were `Development` to `main` promotion tags; the package version was not bumped for them, and neither `@sampati/sdk` (npm) nor `sampati-sdk` (crates.io) has been published to a registry yet (verified 2027-01-01).
+
 ### Security
 - Verified marketplace status now fails closed in the published package: the named-maintainer allowlist is bundled into `dist/`, generic reviewer strings are rejected, and the 8 first-party listings were downgraded to `pending` until a named maintainer re-reviews them.
 - Plugin signatures are bound to plugin_id + version + artifact SHA-256 with revocation and clean malformed-input errors; legacy unbound signatures are rejected. Added `sign`/`verify` CLI commands and the signature metadata schema.

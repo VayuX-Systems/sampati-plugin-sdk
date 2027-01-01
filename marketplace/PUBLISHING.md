@@ -2,6 +2,8 @@
 
 We keep plugin submission **fast and friction-free** so community developers don't get stuck on boilerplate, while enforcing **commit SHA + SemVer + SHA-256 pinning** so VayuX Systems and end-users stay protected.
 
+> **Registry status (verified 2027-01-01):** `@sampati/sdk` is not yet published on npm and `sampati-sdk` is not yet published on crates.io. Until the first registry publish, build the CLI from this repository (`npm ci && npm run build`, then `node packages/js-sdk/dist/cli.js <command>`) and read every `npx @sampati/sdk` command below as that local CLI. The first publish goes through `.github/workflows/release.yml`: tag pushes and default dispatches are dry-run only; a maintainer dispatch with `dry_run` turned off publishes to npm with provenance and to crates.io.
+
 ---
 
 ## Part 1: For Plugin Developers (5-Minute Submission)

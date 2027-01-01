@@ -1,6 +1,5 @@
 # Rust & Node artifacts
 target/
-Cargo.lock
 node_modules/
 dist/
 packages/js-sdk/schemas/

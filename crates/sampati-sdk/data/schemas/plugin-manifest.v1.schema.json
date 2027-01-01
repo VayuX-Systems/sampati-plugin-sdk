@@ -1,0 +1,438 @@
+{
+  "$defs": {
+    "ConfigField": {
+      "additionalProperties": false,
+      "description": "Typed configuration field descriptor used to generate UI forms dynamically.",
+      "properties": {
+        "default": {
+          "default": null,
+          "title": "Default"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 400,
+          "title": "Description",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "max_value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Value"
+        },
+        "min_value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Value"
+        },
+        "name": {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Placeholder"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "secret": {
+          "default": false,
+          "title": "Secret",
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/ConfigFieldType"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "type"
+      ],
+      "title": "ConfigField",
+      "type": "object"
+    },
+    "ConfigFieldType": {
+      "description": "Field types rendered dynamically by the Sampati dashboard.",
+      "enum": [
+        "string",
+        "integer",
+        "boolean",
+        "select",
+        "secret",
+        "url",
+        "textarea"
+      ],
+      "title": "ConfigFieldType",
+      "type": "string"
+    },
+    "DeclaredPluginControl": {
+      "additionalProperties": false,
+      "description": "One control a plugin declares in provides_controls. Auto-mapping matches it against the common control catalogue on install/sync; uncertain matches never auto-pass, unique controls are added to the catalogue with the plugin as source.",
+      "properties": {
+        "category": {
+          "maxLength": 80,
+          "title": "Category",
+          "type": "string"
+        },
+        "common_control_id": {
+          "maxLength": 12,
+          "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+          "type": "string",
+          "description": "Exact catalogue common-control ID the author asserts this control is, for example 'IAM-07'. Optional; without it auto-mapping matches on title/keywords.",
+          "title": "Common Control Id"
+        },
+        "description": {
+          "maxLength": 2000,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Types",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "DeclaredPluginControl",
+      "type": "object"
+    },
+    "PermissionDecl": {
+      "additionalProperties": false,
+      "description": "Declared least-privilege permission required by a platform plugin.",
+      "properties": {
+        "read_only": {
+          "const": true,
+          "default": true,
+          "description": "Sampati v1 plugins are read-only; read_only:false is rejected.",
+          "title": "Read Only",
+          "type": "boolean"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        },
+        "scope": {
+          "description": "Vendor permission scope string (namespaced, e.g. 'iam:ListUsers'). Write/admin scopes are rejected by the validator; vendor scopes cannot be centrally enumerated.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$",
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "reason"
+      ],
+      "title": "PermissionDecl",
+      "type": "object"
+    },
+    "PluginType": {
+      "description": "Plugin organ type.",
+      "enum": [
+        "platform",
+        "compliance"
+      ],
+      "title": "PluginType",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/plugin-manifest.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical v1 manifest shipped with every Sampati platform or compliance plugin.",
+  "properties": {
+    "allowed_hosts": {
+      "description": "Outbound hostnames only (no scheme/port/path), optionally one leading '*.' single-label wildcard. Wildcards over a public suffix and private/loopback hosts are also rejected by the validator.",
+      "items": {
+        "maxLength": 253,
+        "minLength": 4,
+        "pattern": "^(\\*\\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$",
+        "type": "string"
+      },
+      "title": "Allowed Hosts",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "author": {
+      "default": "Community",
+      "maxLength": 120,
+      "title": "Author",
+      "type": "string"
+    },
+    "command": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Command",
+      "type": "array"
+    },
+    "common_controls_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Version range of the common-control definition set this plugin declares against (for example '>=1.0.0'). Optional; omit when the plugin makes no common-control declaration.",
+      "title": "Common Controls Version"
+    },
+    "config_schema": {
+      "items": {
+        "$ref": "#/$defs/ConfigField"
+      },
+      "title": "Config Schema",
+      "type": "array"
+    },
+    "description": {
+      "maxLength": 1000,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+    },
+    "entrypoint": {
+      "description": "Relative path inside the plugin directory; no leading slash, drive letter, URL scheme, or '..' segment. Existence and symlink-escape are checked by the validator.",
+      "maxLength": 200,
+      "minLength": 3,
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+(\\.(js|mjs|cjs|wasm|py|yaml|yml|json))?$",
+      "title": "Entrypoint",
+      "type": "string"
+    },
+    "framework": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Framework"
+    },
+    "framework_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Framework Version"
+    },
+    "homepage": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Homepage"
+    },
+    "id": {
+      "maxLength": 128,
+      "title": "Id",
+      "type": "string"
+    },
+    "is_reference_fixture": {
+      "default": false,
+      "title": "Is Reference Fixture",
+      "type": "boolean"
+    },
+    "license": {
+      "default": "MIT",
+      "maxLength": 64,
+      "title": "License",
+      "type": "string"
+    },
+    "mapping_file": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 5,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))(?!.*://)[A-Za-z0-9._() /-]+\\.(yaml|yml|json)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Compliance packs only: relative path inside the plugin directory to the file mapping this pack's control_id values to common controls (see control-mapping.v1.schema.json). Optional; packs without it behave exactly as before.",
+      "title": "Mapping File"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+    },
+    "permissions": {
+      "items": {
+        "$ref": "#/$defs/PermissionDecl"
+      },
+      "title": "Permissions",
+      "type": "array"
+    },
+    "plugin_type": {
+      "$ref": "#/$defs/PluginType"
+    },
+    "provides_common_controls": {
+      "description": "Common controls this plugin's evidence can satisfy, by stable ID (category prefix + number, for example 'IAM-07'). Optional; plugins without it behave exactly as before.",
+      "items": {
+        "maxLength": 12,
+        "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+        "type": "string"
+      },
+      "title": "Provides Common Controls",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "provides_controls": {
+      "description": "The plugin's declared control list. Auto-mapping matches each entry against the common control catalogue: exact IDs map directly, strong text matches become suggested mappings that never auto-pass on their own, weak matches create no automatic mapping, unique controls are added to the catalogue with this plugin as source. Optional.",
+      "items": {
+        "$ref": "#/$defs/DeclaredPluginControl"
+      },
+      "title": "Provides Controls",
+      "type": "array"
+    },
+    "provides_evidence_types": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Provides Evidence Types",
+      "type": "array"
+    },
+    "requires_evidence_types": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requires Evidence Types",
+      "type": "array"
+    },
+    "runtime": {
+      "anyOf": [
+        {
+          "enum": [
+            "node",
+            "binary",
+            "yaml"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Runtime"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sdk_version": {
+      "default": ">=0.1.0,<0.2.0",
+      "maxLength": 64,
+      "title": "Sdk Version",
+      "type": "string"
+    },
+    "version": {
+      "maxLength": 64,
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "version",
+    "plugin_type",
+    "entrypoint",
+    "description"
+  ],
+  "title": "PluginManifest",
+  "type": "object"
+}
