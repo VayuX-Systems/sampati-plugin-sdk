@@ -36,9 +36,22 @@ ajv.addFormat("date-time", {
 });
 // Format assertions are annotations unless registered: register email so
 // the listing schema's `format: "email"` on author.contact actually bites.
+// Linear check, no backtracking regex on untrusted input.
+function isValidEmail(value: string): boolean {
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  const domain = value.slice(at + 1);
+  return (
+    !/\s/.test(value) &&
+    domain.includes(".") &&
+    !domain.startsWith(".") &&
+    !domain.endsWith(".") &&
+    domain.split(".").every((label) => label.length > 0)
+  );
+}
 ajv.addFormat("email", {
   type: "string",
-  validate: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+  validate: isValidEmail,
 });
 
 const manifestValidator = ajv.compile(loadSchema("plugin-manifest.v1.schema.json"));
@@ -1029,7 +1042,7 @@ function validateMarketplaceListingInternal(
     if (
       listing.author?.contact !== undefined &&
       listing.author.contact !== null &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(listing.author.contact)
+      !isValidEmail(listing.author.contact)
     ) {
       errors.push(
         `${file} [author.contact]: '${listing.author.contact}' is not a valid email address. Hint: use a monitored contact email, or set 'contact' to null.`,
