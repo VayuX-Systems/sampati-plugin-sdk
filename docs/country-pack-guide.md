@@ -29,4 +29,4 @@ See [examples/example-country-pack](../examples/example-country-pack/) for a com
 ## Review & Versioning
 
 - Pin SemVer versions for both the pack (`version`) and the underlying regulation (`framework_version`).
-- Before claiming `verified` status, complete the legal-review gate documented in [compliance-pack-guide.md](compliance-pack-guide.md).
+- Before claiming `verified` status, meet the verified-status requirements documented in [compliance-pack-guide.md](compliance-pack-guide.md).

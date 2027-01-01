@@ -1,13 +1,13 @@
 {
   "name": "@sampati/sdk",
-  "version": "0.1.1-beta",
+  "version": "0.1.4-beta",
   "description": "MIT-licensed JavaScript/TypeScript SDK and CLI for building Sampati platform and compliance plugins.",
   "license": "MIT",
   "author": "VayuX Systems LLP <contact@vayuxsystems.com>",
   "homepage": "https://github.com/VayuX-Systems/sampati-plugin-sdk",
   "repository": {
     "type": "git",
-    "url": "https://github.com/VayuX-Systems/sampati-plugin-sdk.git"
+    "url": "git+https://github.com/VayuX-Systems/sampati-plugin-sdk.git"
   },
   "keywords": [
     "sampati",
@@ -26,7 +26,7 @@
     }
   },
   "bin": {
-    "sampati-sdk": "./dist/cli.js"
+    "sampati-sdk": "dist/cli.js"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -35,7 +35,9 @@
     "build": "tsc -p tsconfig.json && node -e \"const fs=require('node:fs'); fs.chmodSync('dist/cli.js', 0o755); fs.cpSync('../../schemas','./schemas',{recursive:true,force:true}); const m=JSON.parse(fs.readFileSync('../../marketplace/maintainers.json','utf8')); if(!Array.isArray(m.maintainers)||m.maintainers.length===0||m.maintainers.some((x)=>typeof x!=='string'||!x.trim())){throw new Error('marketplace/maintainers.json is missing or malformed; refusing to build a package that would fail open on verified claims');} fs.writeFileSync('dist/maintainers.json', JSON.stringify(m,null,2)+'\\n');\"",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "npm run build && node --test tests/*.test.ts"
+    "test": "npm run build && node --test tests/*.test.ts",
+    "lint": "eslint --config ../../eslint.config.mjs src tests",
+    "coverage": "npm run build && node --test --experimental-test-coverage tests/*.test.ts"
   },
   "files": [
     "dist",

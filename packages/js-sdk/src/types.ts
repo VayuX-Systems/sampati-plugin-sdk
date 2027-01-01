@@ -1,4 +1,4 @@
-export const SDK_VERSION = "0.1.1-beta";
+export const SDK_VERSION = "0.1.4-beta";
 export const V1_SCHEMA_VERSION = "1.0.0";
 export const PROTOCOL_VERSION = "1.0.0";
 
@@ -38,6 +38,23 @@ export interface PermissionDecl {
   read_only?: boolean;
 }
 
+/**
+ * One control a plugin declares in `provides_controls`. `id` is
+ * plugin-local; `common_control_id` is the author's exact assertion of
+ * which catalogue control this is, when they know it. Declaring an ID
+ * that is not in the catalogue yet is allowed: auto-mapping adds the
+ * control to the catalogue under that ID with this plugin as source.
+ */
+export interface DeclaredPluginControl {
+  id: string;
+  title: string;
+  common_control_id?: string;
+  description?: string;
+  category?: string;
+  keywords?: string[];
+  evidence_types?: string[];
+}
+
 export interface PluginManifest {
   schema_version?: string;
   id: string;
@@ -57,9 +74,74 @@ export interface PluginManifest {
   allowed_hosts?: string[];
   provides_evidence_types?: string[];
   requires_evidence_types?: string[];
+  /**
+   * Common controls this plugin's evidence can satisfy, by stable ID
+   * (category prefix + number, for example "IAM-07"). Optional: plugins
+   * without it behave exactly as before.
+   */
+  provides_common_controls?: string[];
+  /**
+   * The plugin's declared control list. Sampati auto-maps each entry
+   * against the common control catalogue on install/sync: exact IDs map
+   * directly, strong text matches become suggested mappings that never
+   * auto-pass on their own, weak matches create no automatic mapping, and
+   * genuinely unique controls are added to the catalogue with this
+   * plugin recorded as their source. Optional.
+   */
+  provides_controls?: DeclaredPluginControl[];
+  /**
+   * Compliance packs only: relative path inside the plugin directory to
+   * the file mapping this pack's control_id values to common controls.
+   * Optional: packs without it behave exactly as before.
+   */
+  mapping_file?: string | null;
+  /**
+   * Version range of the common-control definition set this plugin
+   * declares against (for example ">=1.0.0"). Optional.
+   */
+  common_controls_version?: string | null;
   framework?: string | null;
   framework_version?: string | null;
   config_schema?: ConfigField[];
+}
+
+/**
+ * How a framework control relates to a common control:
+ * - "equivalent": satisfying the common control satisfies the framework control.
+ * - "subset": the framework control asks for less, so a common-control
+ *   pass also passes it.
+ * - "superset": the framework control asks for more; the extra part is
+ *   described in `delta` and checked separately.
+ * - "related": linked for information only; never passes anything by itself.
+ */
+export type MappingType = "equivalent" | "subset" | "superset" | "related";
+
+export interface MappingDelta {
+  /** Plain-language description of the extra requirement. */
+  description: string;
+  /** Declarative test for the extra part, same rule language as a control's rule. */
+  test?: Record<string, unknown>;
+  /** Manual evidence specification for the extra part. */
+  manual_evidence?: Record<string, unknown>;
+}
+
+export interface ControlMapping {
+  /** The framework control_id from the pack's controls file. */
+  control_id: string;
+  /** Stable common-control ID, for example "IAM-07". */
+  common_control_id: string;
+  mapping_type: MappingType;
+  /** Required for "superset"; not allowed for "related". */
+  delta?: MappingDelta;
+  confidence?: "high" | "medium" | "low";
+  source?: string | null;
+  /** Optional pack id, for mapping files covering more than one pack. */
+  pack?: string | null;
+}
+
+export interface ControlMappingFile {
+  schema_version?: string;
+  mappings: ControlMapping[];
 }
 
 export interface EvidenceRecord {
@@ -221,6 +303,11 @@ export interface MarketplaceListing {
   permissions?: PermissionDecl[];
   provides_evidence_types?: string[];
   requires_evidence_types?: string[];
+  /**
+   * Common controls this plugin's evidence can satisfy, by stable ID
+   * (for example "IAM-07"). Optional: listings without it stay valid.
+   */
+  provides_common_controls?: string[];
   framework?: string | null;
   framework_version?: string | null;
   versions: MarketplaceVersionEntry[];

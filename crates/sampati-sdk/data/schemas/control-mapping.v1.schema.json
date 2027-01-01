@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "ControlMapping": {
+      "additionalProperties": false,
+      "description": "One framework control mapped to one common control. A framework control may appear in several entries when it maps to several common controls.",
+      "properties": {
+        "common_control_id": {
+          "description": "Stable common-control ID: category prefix + number, for example 'IAM-07'.",
+          "maxLength": 12,
+          "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+          "title": "Common Control Id",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "How sure the mapping author is that the framework control and the common control mean the same thing. Shown to users; never hidden.",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "control_id": {
+          "description": "The framework control_id from this pack's controls file that is being mapped.",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Control Id",
+          "type": "string"
+        },
+        "delta": {
+          "$ref": "#/$defs/MappingDelta"
+        },
+        "mapping_type": {
+          "description": "equivalent: satisfying the common control satisfies this framework control. subset: the framework control asks for less, so a common-control pass also passes it. superset: the framework control asks for more, so the extra part must be described in 'delta' and checked separately. related: linked for information only; it never passes the framework control by itself.",
+          "enum": [
+            "equivalent",
+            "subset",
+            "superset",
+            "related"
+          ],
+          "title": "Mapping Type",
+          "type": "string"
+        },
+        "pack": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional pack id, for mapping files that cover more than one pack. Inside a pack's own mapping file this can be omitted.",
+          "title": "Pack"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where this mapping came from, for example 'manual'.",
+          "title": "Source"
+        }
+      },
+      "required": [
+        "control_id",
+        "common_control_id",
+        "mapping_type"
+      ],
+      "title": "ControlMapping",
+      "type": "object"
+    },
+    "MappingDelta": {
+      "additionalProperties": false,
+      "description": "The extra part a framework control asks for beyond the common control. Required for 'superset' mappings; not allowed for 'related' mappings.",
+      "properties": {
+        "description": {
+          "description": "Plain-language description of the extra requirement, for example a shorter reporting deadline than the common control requires.",
+          "maxLength": 1000,
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        },
+        "manual_evidence": {
+          "description": "Manual evidence specification for the extra part, same shape as a control's manual_evidence.",
+          "title": "Manual Evidence",
+          "type": "object"
+        },
+        "test": {
+          "description": "Declarative test for the extra part, same rule language as a control's rule.",
+          "title": "Test",
+          "type": "object"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "MappingDelta",
+      "type": "object"
+    }
+  },
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/control-mapping.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Mapping file a compliance pack points to with 'mapping_file' in manifest.yaml. It links the pack's framework controls to common controls so one piece of evidence can satisfy the same real-world control across many frameworks. Packs without a mapping file behave exactly as before.",
+  "properties": {
+    "mappings": {
+      "items": {
+        "$ref": "#/$defs/ControlMapping"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mappings"
+  ],
+  "title": "ControlMappingFile",
+  "type": "object"
+}

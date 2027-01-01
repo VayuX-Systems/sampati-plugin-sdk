@@ -47,13 +47,28 @@ The frozen v1 contracts in [`schemas/`](schemas/) are the compatibility backbone
 Run `make check-all` (or individually):
 
 ```bash
+npm ci
+npm run lint
+npm run typecheck
 npm run build
 npm test
+npm run coverage   # coverage report, including validator/security modules
 npm run validate
+node scripts/check-versions.mjs
+bash scripts/dco-check.test.sh
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
 ```
+
+GitHub Actions are pinned to full commit SHAs with a version comment;
+Dependabot opens weekly update pull requests for GitHub Actions, npm and
+Cargo (targeting `Development`). `Cargo.lock` is committed and CI builds
+with `--locked`, so a stale lockfile fails CI instead of resolving
+differently. The Trivy filesystem scan fails CI on CRITICAL/HIGH findings;
+an accepted finding needs a `.trivyignore.yaml` entry with the CVE ID, the
+reason it is accepted, and an expiry/review date. There are no accepted
+findings at the time of writing, so no ignore file exists yet.
 
 ---
 
@@ -81,8 +96,13 @@ cargo test
 - Required checks (exact names): `JS/TS SDK (Build, Test, Validate)`,
   `Rust SDK (Fmt, Clippy, Test)`,
   `Secret Scan, SBOM & Vulnerability Scan`,
-  `Verify DCO Signed-off-by trailer`, and, for marketplace/validator changes,
-  `Validate Marketplace Listings, Commit Pinning & Registry Sync`.
+  `Verify DCO Signed-off-by trailer`, and `license/cla`. For
+  marketplace/validator changes,
+  `Validate Marketplace Listings, Commit Pinning & Registry Sync` also runs
+  and must be green before merging. Branch rulesets require the five checks
+  above on both `Development` and `main`, block deletion of both branches,
+  and block force-pushes to `main`; repository admins can bypass the
+  rulesets, which is an emergency path, not the normal merge path.
 - DCO sign-off is required on **every commit** in a pull request or push
   (the check covers the full introduced range, not only the last commit).
 - Pull requests target `Development`, never `main` directly. No direct
@@ -92,3 +112,29 @@ cargo test
   reviewer to `marketplace/maintainers.json`; allowlist changes land in a
   separate pull request reviewed by an existing named maintainer
   (CODEOWNERS requires maintainer review for `marketplace/`).
+
+## 8. Version Source of Truth and Publishing
+
+- The SDK version source of truth is `version` in
+  `packages/js-sdk/package.json`. The root `package.json`,
+  `package-lock.json`, the Cargo workspace version, and the `SDK_VERSION`
+  constants in TypeScript and Rust must match it exactly;
+  `node scripts/check-versions.mjs` enforces this in CI. Never hand-edit
+  lockfile version fields; regenerate with `npm install --package-lock-only`
+  (and `cargo generate-lockfile` for Rust).
+- Scaffold templates pin `@sampati/sdk` to the exact current version (no
+  caret range) while the SDK is in 0.x beta, because a caret range can pull
+  breaking changes. The pin is derived from `SDK_VERSION`, never hard-coded.
+- The Rust crate embeds copies of the canonical schemas and
+  `marketplace/maintainers.json` under `crates/sampati-sdk/data/` so
+  `cargo package` builds standalone; a drift test fails if a copy differs
+  from the canonical file. Edit the canonical file, then copy it over.
+- Registry publishing is dry-run by default: a `v*` tag or a default
+  dispatch of `.github/workflows/release.yml` verifies, packs and runs
+  publish dry-runs only. Publishing to npm (with provenance) and crates.io
+  requires a maintainer to dispatch that workflow with `dry_run` turned
+  off. As of 2027-01-01 neither `@sampati/sdk` on npm nor `sampati-sdk` on
+  crates.io is published; until the first publish, build the SDK from this
+  repository.
+
+A new or changed validation check updates docs/parity.md and adds a case to tests/fixtures/parity-cases.json so both SDKs prove the same outcome.

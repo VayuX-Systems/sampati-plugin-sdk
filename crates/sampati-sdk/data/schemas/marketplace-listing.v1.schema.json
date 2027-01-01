@@ -1,0 +1,313 @@
+{
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/marketplace-listing.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ListingAuthor": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://",
+          "maxLength": 300
+        },
+        "contact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 3,
+          "maxLength": 200,
+          "format": "email"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ListingPermission": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "read_only": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "scope",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "ListingVerification": {
+      "additionalProperties": false,
+      "description": "Maintainer verification status pinned strictly to this version + commit_sha + SHA-256 digest.",
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "verified",
+            "revoked"
+          ],
+          "type": "string"
+        },
+        "reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "ListingVersionEntry": {
+      "additionalProperties": false,
+      "description": "Immutable plugin release pinned to an exact SemVer version, 40-char Git commit SHA, and SHA-256 digests.",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "maxLength": 64
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Exact 40-character lowercase Git commit SHA verified in upstream repository."
+        },
+        "archive_url": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 500
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hex SHA-256 checksum of the release tarball or zip at commit_sha."
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hex SHA-256 checksum of manifest.yaml inside the verified release archive."
+        },
+        "sdk_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "runtime": {
+          "enum": [
+            "node",
+            "binary",
+            "yaml",
+            null
+          ],
+          "default": null
+        },
+        "release_notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "default": ""
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "verification": {
+          "$ref": "#/$defs/ListingVerification"
+        },
+        "update_type": {
+          "enum": [
+            "feature",
+            "bug_fix",
+            "security_fix",
+            "maintenance"
+          ],
+          "description": "Release classification. security_fix updates are surfaced as security severity by update checks and must not be treated as optional.",
+          "type": "string"
+        },
+        "security_fix": {
+          "default": false,
+          "description": "True when this release fixes a security issue; equivalent to update_type=security_fix.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "commit_sha",
+        "archive_url",
+        "artifact_sha256",
+        "manifest_sha256",
+        "sdk_version",
+        "published_at",
+        "verification"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Sampati Plugin Marketplace listing pinned by exact version, Git commit SHA, and SHA-256 checksums.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "type": "string"
+    },
+    "plugin_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,127}$",
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "plugin_type": {
+      "enum": [
+        "platform",
+        "compliance"
+      ],
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://",
+      "maxLength": 300
+    },
+    "homepage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://",
+      "maxLength": 300
+    },
+    "author": {
+      "$ref": "#/$defs/ListingAuthor"
+    },
+    "latest_verified_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
+    },
+    "permissions": {
+      "items": {
+        "$ref": "#/$defs/ListingPermission"
+      },
+      "type": "array",
+      "default": []
+    },
+    "provides_evidence_types": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "default": []
+    },
+    "provides_common_controls": {
+      "description": "Common controls this plugin's evidence can satisfy, by stable ID (category prefix + number, for example 'IAM-07'). Optional; listings without it stay valid and behave exactly as before.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+        "maxLength": 12
+      },
+      "type": "array",
+      "uniqueItems": true,
+      "default": []
+    },
+    "requires_evidence_types": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "default": []
+    },
+    "framework": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64,
+      "default": null
+    },
+    "framework_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64,
+      "default": null
+    },
+    "versions": {
+      "items": {
+        "$ref": "#/$defs/ListingVersionEntry"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "plugin_id",
+    "name",
+    "description",
+    "plugin_type",
+    "license",
+    "repository",
+    "author",
+    "latest_verified_version",
+    "versions"
+  ],
+  "title": "MarketplaceListing",
+  "type": "object"
+}

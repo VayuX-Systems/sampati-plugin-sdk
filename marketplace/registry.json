@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-28T12:00:00Z",
+  "generated_at": "2026-12-31T00:00:00Z",
   "security_policy": {
     "requires_maintainer_review": true,
     "requires_commit_sha_pin": true,
@@ -22,7 +22,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "sts:GetCallerIdentity",
@@ -122,10 +122,10 @@
           "release_notes": "Initial official v0.1.0 release of Amazon Web Services (AWS) platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 15 read-only IAM/S3/CloudTrail/KMS/STS permissions, evidence types match manifest, secret fields access_key_id/secret_access_key/session_token redacted from evidence and errors. Code/manifest review plus connector tests; no live AWS account collection."
           }
         }
       ]
@@ -144,7 +144,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "metadata:read",
@@ -193,10 +193,10 @@
           "release_notes": "Initial official v0.1.0 release of GitHub platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 5 read-only org/repo scopes, evidence types match manifest, api_token redacted from evidence and errors. Code/manifest review plus connector tests; no live GitHub org collection."
           }
         }
       ]
@@ -215,7 +215,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "https://www.googleapis.com/auth/admin.directory.user.readonly",
@@ -254,10 +254,10 @@
           "release_notes": "Initial official v0.1.0 release of Google Workspace platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 3 read-only Admin SDK scopes, evidence types match manifest, service_account_private_key redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Workspace collection."
           }
         }
       ]
@@ -276,7 +276,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "Organization.Read.All",
@@ -330,10 +330,10 @@
           "release_notes": "Initial official v0.1.0 release of Microsoft 365 platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 6 read-only Graph permissions, evidence types match manifest, client_secret redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Microsoft 365 collection."
           }
         }
       ]
@@ -352,7 +352,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "account:read_status",
@@ -391,10 +391,10 @@
           "release_notes": "Initial official v0.1.0 release of MSG91 platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 3 read-only account/template scopes, evidence types match manifest, auth_key redacted from evidence and errors. Code/manifest review plus connector tests; no live MSG91 collection."
           }
         }
       ]
@@ -413,7 +413,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "webhooks:read",
@@ -446,10 +446,10 @@
           "release_notes": "Initial official v0.1.0 release of Razorpay platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 2 read-only webhook/payment-count scopes, evidence types match manifest, key_secret redacted from evidence and errors. Code/manifest review plus connector tests; no live Razorpay collection."
           }
         }
       ]
@@ -468,7 +468,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "xml_gateway:company_metadata_read",
@@ -498,10 +498,10 @@
           "release_notes": "Initial official v0.1.0 release of TallyPrime platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 1 read-only XML gateway scope (Export read only, no financial values), evidence types match manifest, optional api_token redacted from evidence and errors. Code/manifest review plus connector tests; no live Tally collection."
           }
         }
       ]
@@ -520,7 +520,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": null,
+      "latest_verified_version": "0.1.0",
       "permissions": [
         {
           "scope": "ZohoCRM.users.READ",
@@ -565,10 +565,10 @@
           "release_notes": "Initial official v0.1.0 release of Zoho platform plugin.",
           "published_at": "2026-12-28T12:00:00Z",
           "verification": {
-            "status": "pending",
-            "reviewed_by": null,
-            "reviewed_at": null,
-            "notes": "Downgraded to pending: the previous verified claim named only a generic maintainer string, not a named reviewer. A named allowlisted maintainer must re-review this pinned version before verified status is restored."
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2026-12-31T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: 4 read-only Zoho CRM scopes, evidence types match manifest, client_secret/refresh_token redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Zoho collection."
           }
         }
       ]

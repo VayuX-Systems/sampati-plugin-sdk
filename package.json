@@ -1,7 +1,7 @@
 {
   "name": "sampati-sdk-workspace",
   "private": true,
-  "version": "0.1.1-beta",
+  "version": "0.1.4-beta",
   "license": "MIT",
   "workspaces": [
     "packages/js-sdk"
@@ -9,6 +9,17 @@
   "scripts": {
     "build": "npm --workspace=@sampati/sdk run build",
     "test": "npm --workspace=@sampati/sdk test",
-    "validate": "node packages/js-sdk/dist/cli.js marketplace validate --strict"
+    "validate": "node packages/js-sdk/dist/cli.js marketplace validate --strict",
+    "lint": "eslint packages/js-sdk/src packages/js-sdk/tests eslint.config.mjs \"scripts/**/*.mjs\"",
+    "typecheck": "npm --workspace=@sampati/sdk run typecheck",
+    "coverage": "npm --workspace=@sampati/sdk run coverage",
+    "validate:examples": "bash scripts/validate-examples.sh",
+    "smoke:scaffolds": "bash scripts/scaffold-smoke.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.79.0"
   }
 }

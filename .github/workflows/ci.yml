@@ -21,35 +21,58 @@ jobs:
     name: JS/TS SDK (Build, Test, Validate)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Coverage report (including validator and security modules)
+        run: |
+          npm run coverage 2>&1 | tee coverage.txt
+          grep -E 'validator|security|all files' coverage.txt || true
+          {
+            echo '## JavaScript coverage'
+            echo '```'
+            cat coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run validate
+      - run: bash scripts/dco-check.test.sh
+      - run: bash scripts/validate-examples.sh
+      - run: bash scripts/scaffold-smoke.sh
+      - run: node scripts/check-versions.mjs
 
   rust-sdk:
     name: Rust SDK (Fmt, Clippy, Test)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Rust crate packages and builds standalone
+        run: |
+          cargo package --locked -p sampati-sdk
+          crate_file=$(ls target/package/sampati-sdk-*.crate | head -n 1)
+          mkdir -p /tmp/sampati-crate-check
+          tar -xzf "$crate_file" -C /tmp/sampati-crate-check --strip-components=1
+          cargo build --locked --manifest-path /tmp/sampati-crate-check/Cargo.toml
 
   security:
     name: Secret Scan, SBOM & Vulnerability Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Secret Scan (Gitleaks CLI)
@@ -59,7 +82,7 @@ jobs:
           tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
           /tmp/gitleaks detect --source . --redact --no-banner
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
           path: .
           format: cyclonedx-json
@@ -68,9 +91,10 @@ jobs:
           upload-artifact: true
           upload-release-assets: false
       - name: Filesystem vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
           severity: CRITICAL,HIGH
-          exit-code: "0"
+          exit-code: "1"
+          ignore-unfixed: true

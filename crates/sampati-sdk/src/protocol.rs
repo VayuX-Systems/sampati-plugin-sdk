@@ -81,11 +81,17 @@ pub trait CompliancePlugin: Send + Sync {
     }
 }
 
-fn read_stdin_request() -> Result<ProtocolRequest, String> {
-    let mut input = String::new();
-    std::io::stdin()
-        .read_to_string(&mut input)
-        .map_err(|e| format!("Failed reading stdin: {e}"))?;
+/// Maximum protocol request size, matching the playground stdin cap.
+pub const MAX_PROTOCOL_REQUEST_BYTES: usize = 1024 * 1024;
+
+/// Parse one protocol request. Malformed, truncated, wrong-type and
+/// oversized inputs return an error; this never panics on untrusted input.
+pub fn parse_protocol_request(input: &str) -> Result<ProtocolRequest, String> {
+    if input.len() > MAX_PROTOCOL_REQUEST_BYTES {
+        return Err(format!(
+            "Protocol request exceeds {MAX_PROTOCOL_REQUEST_BYTES} bytes; refusing to parse"
+        ));
+    }
     let req: ProtocolRequest = serde_json::from_str(input.trim())
         .map_err(|e| format!("Invalid protocol request JSON: {e}"))?;
     if req.protocol_version != PROTOCOL_VERSION {
@@ -97,24 +103,49 @@ fn read_stdin_request() -> Result<ProtocolRequest, String> {
     Ok(req)
 }
 
+fn read_stdin_request() -> Result<ProtocolRequest, String> {
+    let mut input = Vec::new();
+    std::io::stdin()
+        .take((MAX_PROTOCOL_REQUEST_BYTES + 1) as u64)
+        .read_to_end(&mut input)
+        .map_err(|e| format!("Failed reading stdin: {e}"))?;
+    let input = String::from_utf8(input)
+        .map_err(|_| "Invalid protocol request: stdin is not valid UTF-8".to_string())?;
+    parse_protocol_request(&input)
+}
+
+fn success_response<T: Serialize>(value: T) -> ProtocolResponse {
+    match serde_json::to_value(value) {
+        Ok(value) => ProtocolResponse::success(value),
+        Err(err) => ProtocolResponse::failure(format!("Failed to serialise plugin result: {err}")),
+    }
+}
+
+fn print_response(resp: &ProtocolResponse) {
+    match serde_json::to_string(resp) {
+        Ok(line) => println!("{line}"),
+        Err(err) => {
+            println!("{{\"ok\":false,\"error\":\"Failed to serialise protocol response: {err}\"}}")
+        }
+    }
+}
+
 pub async fn serve_platform_plugin<P: PlatformPlugin>(plugin: &P) {
     let resp = match read_stdin_request() {
         Err(err) => ProtocolResponse::failure(err),
         Ok(req) => match req.method {
-            ProtocolMethod::Manifest => {
-                ProtocolResponse::success(serde_json::to_value(plugin.manifest()).unwrap())
-            }
+            ProtocolMethod::Manifest => success_response(plugin.manifest()),
             ProtocolMethod::HealthCheck => match req.context {
                 None => ProtocolResponse::failure("Missing context for health_check"),
                 Some(ctx) => match plugin.health_check(&ctx).await {
-                    Ok(res) => ProtocolResponse::success(serde_json::to_value(res).unwrap()),
+                    Ok(res) => success_response(res),
                     Err(err) => ProtocolResponse::failure(err),
                 },
             },
             ProtocolMethod::Collect => match req.context {
                 None => ProtocolResponse::failure("Missing context for collect"),
                 Some(ctx) => match plugin.collect(&ctx).await {
-                    Ok(batch) => ProtocolResponse::success(serde_json::to_value(batch).unwrap()),
+                    Ok(batch) => success_response(batch),
                     Err(err) => ProtocolResponse::failure(err),
                 },
             },
@@ -123,24 +154,20 @@ pub async fn serve_platform_plugin<P: PlatformPlugin>(plugin: &P) {
             }
         },
     };
-    println!("{}", serde_json::to_string(&resp).unwrap());
+    print_response(&resp);
 }
 
 pub async fn serve_compliance_plugin<C: CompliancePlugin>(plugin: &C) {
     let resp = match read_stdin_request() {
         Err(err) => ProtocolResponse::failure(err),
         Ok(req) => match req.method {
-            ProtocolMethod::Manifest => {
-                ProtocolResponse::success(serde_json::to_value(plugin.manifest()).unwrap())
-            }
+            ProtocolMethod::Manifest => success_response(plugin.manifest()),
             ProtocolMethod::EvaluateCheck => match req.check_request {
                 None => ProtocolResponse::failure("Missing check_request for evaluate_check"),
                 Some(ctx) => {
                     let fn_name = ctx.control.rule.check_function.clone().unwrap_or_default();
                     match plugin.evaluate_check(&fn_name, &ctx).await {
-                        Ok(results) => {
-                            ProtocolResponse::success(serde_json::to_value(results).unwrap())
-                        }
+                        Ok(results) => success_response(results),
                         Err(err) => ProtocolResponse::failure(err),
                     }
                 }
@@ -150,7 +177,7 @@ pub async fn serve_compliance_plugin<C: CompliancePlugin>(plugin: &C) {
             }
         },
     };
-    println!("{}", serde_json::to_string(&resp).unwrap());
+    print_response(&resp);
 }
 
 pub fn empty_map() -> MapValue {

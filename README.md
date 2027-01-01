@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-lockup-light.svg">
-    <img src="docs/brand/logo-lockup-light.svg" alt="Sampati — Compliance, Proven" width="340">
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/logo-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/brand/logo-lockup-light.svg">
+    <img src="./docs/brand/logo-lockup-light.svg" alt="Sampati — Compliance, Proven" width="340">
   </picture>
 </p>
 
@@ -20,6 +20,14 @@
 MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](https://vayuxsystems.com) for building **platform plugins** and **compliance plugins** for [Sampati Community Edition](https://github.com/VayuX-Systems/Sampati-CE) without touching the core engine or dashboard.
 
 > **Stability promise:** Frozen `v1` schemas and the stdio JSON subprocess protocol are semantically versioned. Breaking changes require an ADR and a major bump (`v2`).
+
+## Supported languages
+
+- **TypeScript / JavaScript** — the `@sampati/sdk` package and `sampati-sdk` CLI in [`packages/js-sdk/`](packages/js-sdk/) (Node.js >= 22). This is the recommended way to build a platform plugin.
+- **Rust** — the `sampati-sdk` crate in [`crates/sampati-sdk/`](crates/sampati-sdk/).
+- **YAML** — compliance packs and country packs are authored as YAML (controls, mappings and locales), validated against the frozen v1 schemas in [`schemas/`](schemas/).
+
+**Python is not supported.** There is no Python SDK, new plugins must not be built in Python, and `sampati-sdk init python` is rejected with a clear error. Supported scaffolds are `platform` (TypeScript), `compliance` (YAML) and `country` (YAML).
 
 ---
 
@@ -109,12 +117,21 @@ node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-framewo
 
 See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md), and the [30-Minute First Plugin Tutorial](docs/tutorial-first-plugin.md).
 
+### Examples
+
+Every example below is validated and audited in CI, and its tests run there too.
+
+| Example | Language | What it demonstrates |
+| --- | --- | --- |
+| [example-typescript-platform-plugin](examples/example-typescript-platform-plugin/) | TypeScript | Platform plugin with declared permissions and allowed hosts, evidence through SDK APIs only, and common-control declarations |
+| [example-compliance-plugin](examples/example-compliance-plugin/) | YAML | Compliance pack with declarative controls, a mapping file and declared controls |
+| [example-country-pack](examples/example-country-pack/) | YAML | Country pack with controls, locale metadata and jurisdiction notices |
+
 ### Guides & Design Docs
 
 - [Build Your First Plugin (30-min tutorial)](docs/tutorial-first-plugin.md)
 - [Country Pack Authoring Guide](docs/country-pack-guide.md) & [example-country-pack](examples/example-country-pack/)
-- [Compliance Pack Guide & Legal-Review Gate](docs/compliance-pack-guide.md)
-- [Python Platform Plugin Template](examples/example-python-platform-plugin/)
+- [Compliance Pack Guide](docs/compliance-pack-guide.md)
 - [Plugin Signing & Provenance Design](docs/plugin-signing-design.md)
 - [Permissions Manifest & Sandbox Design](docs/permissions-sandbox-design.md)
 - [Verified Publisher Identity Policy](docs/verified-publisher-policy.md)
@@ -134,7 +151,7 @@ at every CE release.
 
 | SDK version | Supported CE range | Notes |
 | --- | --- | --- |
-| 0.1.x (incl. 0.1.1-beta) | >=0.1.0 <0.2.0 | Beta line; schema v1 frozen |
+| 0.1.x (incl. 0.1.4-beta) | >=0.1.0 <0.2.0 | Beta line; schema v1 frozen |
 
 ## Security model notes
 

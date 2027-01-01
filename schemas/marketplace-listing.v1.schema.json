@@ -1,4 +1,5 @@
 {
+  "$id": "https://schemas.sampati.vayuxsystems.com/v1/marketplace-listing.v1.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
     "ListingAuthor": {
@@ -7,7 +8,8 @@
         "name": {
           "type": "string",
           "minLength": 2,
-          "maxLength": 120
+          "maxLength": 120,
+          "pattern": "^\\S(?:.*\\S)?$"
         },
         "url": {
           "type": [
@@ -23,7 +25,8 @@
             "null"
           ],
           "minLength": 3,
-          "maxLength": 200
+          "maxLength": 200,
+          "format": "email"
         }
       },
       "required": [
@@ -249,6 +252,17 @@
         "type": "string"
       },
       "type": "array",
+      "default": []
+    },
+    "provides_common_controls": {
+      "description": "Common controls this plugin's evidence can satisfy, by stable ID (category prefix + number, for example 'IAM-07'). Optional; listings without it stay valid and behave exactly as before.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,4}-[0-9]{2,}$",
+        "maxLength": 12
+      },
+      "type": "array",
+      "uniqueItems": true,
       "default": []
     },
     "requires_evidence_types": {

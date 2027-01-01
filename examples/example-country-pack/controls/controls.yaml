@@ -20,5 +20,5 @@ controls:
     citations:
       - source: "Example India Compliance Pack"
         clause: "Section 1"
-        excerpt: "Illustrative example citation — replace with lawyer-reviewed text."
+        excerpt: "Illustrative example citation — replace with the citation text."
     remediation: "Enable MFA for all administrator accounts and re-run collection."
