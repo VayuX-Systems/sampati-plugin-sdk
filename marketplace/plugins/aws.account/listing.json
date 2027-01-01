@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for AWS \u2014 collects read-only IAM, S3, CloudTrail, and KMS encryption evidence using least-privilege SigV4 requests.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-aws",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-aws",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-aws",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-aws",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -104,7 +104,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "a60d0f9c3f63353a793860f9177905b902327460",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.2.0/aws.account-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-aws/releases/download/v0.2.0/aws.account-v0.2.0.tgz",
       "artifact_sha256": "477d10f9075a453ca293bfeed3d2841d0ea6e0a564ec5e860112b6bcabf7459d",
       "manifest_sha256": "a8105c13a42f23e8ac02e9706da5311251f8e9c95c84784e893d12578bee5262",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -121,7 +121,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "242ae4a320c140457f69bf452f4da058d21df7d2",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
       "artifact_sha256": "cad382272885a98a0fef99cd1b31f4da8291fbc6324fa11ab63ae1c0e2d5ecc0",
       "manifest_sha256": "7a4e7db515bfebb3b7e3648df06388f047bf37a11da2f3adcb2d14651be294c9",
       "sdk_version": ">=0.1.0,<0.2.0",

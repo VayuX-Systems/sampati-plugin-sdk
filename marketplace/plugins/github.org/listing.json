@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for GitHub \u2014 collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-github",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-github",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-github",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-github",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -53,7 +53,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "b8e9a683e8a8396fdb3f757c3c8b273c70947eec",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
       "artifact_sha256": "24197a5fb122a03fd635bf7e3bdad5f7aff5a46e3a535f3539d13c9f30948acc",
       "manifest_sha256": "842ec14a5633a60d6d2ea0500372818eb8963810063ea1ee78dc9f75160038cc",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -70,7 +70,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
       "artifact_sha256": "213eaa389d8e141757797175632da286133ea927b2525442deaf41bd79be66aa",
       "manifest_sha256": "86c3e37e9f709b8b6004059b66756159f478a5fee47b99670747635a3ed28d34",
       "sdk_version": ">=0.1.0,<0.2.0",

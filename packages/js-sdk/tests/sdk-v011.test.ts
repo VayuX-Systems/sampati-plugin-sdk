@@ -126,7 +126,7 @@ test("checkPluginUpdates detects outdated, security-fix, revoked, and permission
           description: "Collects read-only GitHub evidence metadata.",
           plugin_type: "platform",
           license: "MIT",
-          repository: "https://github.com/VayuX-Systems/sampati-plugin-github",
+          repository: "https://github.com/Sampati-Plugins/sampati-plugin-github",
           author: { name: "VayuX Systems LLP" },
           latest_verified_version: "0.2.0",
           permissions: [
@@ -138,7 +138,7 @@ test("checkPluginUpdates detects outdated, security-fix, revoked, and permission
             {
               version: "0.2.0",
               commit_sha: "a".repeat(40),
-              archive_url: "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
+              archive_url: "https://github.com/Sampati-Plugins/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
               artifact_sha256: "b".repeat(64),
               manifest_sha256: "c".repeat(64),
               sdk_version: ">=0.1.0,<0.2.0",

@@ -5,8 +5,8 @@
   "description": "Official Sampati platform plugin for Razorpay \u2014 collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
   "plugin_type": "platform",
   "license": "MIT",
-  "repository": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
-  "homepage": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay",
   "author": {
     "name": "VayuX Systems LLP",
     "url": "https://github.com/VayuX-Systems",
@@ -37,7 +37,7 @@
     {
       "version": "0.2.0",
       "commit_sha": "d904cbd39fe7039a7bc79beb89acafd5b6ac9c07",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.2.0/razorpay.payments-v0.2.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay/releases/download/v0.2.0/razorpay.payments-v0.2.0.tgz",
       "artifact_sha256": "ffb0b4944fa3b692247e661a0e56b4a0468aa10ff5b617dafe4b8f3c7a9c97ea",
       "manifest_sha256": "38bfa60aaae1229073e1ad0fd26564f66eeefc15419c3d7167f05054e91072cb",
       "sdk_version": ">=0.1.0,<0.2.0",
@@ -54,7 +54,7 @@
     {
       "version": "0.1.0",
       "commit_sha": "5c6a8ffa416f8bc289f20d752eddf1b5e1c0bb49",
-      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-razorpay/releases/download/v0.1.0/razorpay.payments-v0.1.0.tgz",
       "artifact_sha256": "5d5106c1ad40775800550a2addcb0206db8ff605d51e9e64873c64e15cf7c718",
       "manifest_sha256": "6581e095879acec95cb110fb302cb0b6ccb88d02ad07aba6151a68b9ea91ba1b",
       "sdk_version": ">=0.1.0,<0.2.0",
