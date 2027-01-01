@@ -9,9 +9,7 @@ use crate::schemas::{
     CollectContext, ControlDefinition, EvidenceRecord, MarketplaceListing,
     MarketplaceVerificationStatus, PluginManifest, PluginType, RuleEngine,
 };
-use crate::security::{
-    find_secret_leaks, is_private_or_loopback_host, validate_allowed_host_entry,
-};
+use crate::security::{find_secret_leaks, validate_allowed_hosts, validate_public_https_url};
 
 const MANIFEST_SCHEMA_JSON: &str = include_str!("../data/schemas/plugin-manifest.v1.schema.json");
 const EVIDENCE_SCHEMA_JSON: &str = include_str!("../data/schemas/evidence-record.v1.schema.json");
@@ -174,9 +172,30 @@ impl ValidationReport {
     }
 }
 
+fn is_valid_email(value: &str) -> bool {
+    let Some((local, domain)) = value.split_once('@') else {
+        return false;
+    };
+    !local.is_empty()
+        && !value.chars().any(|c| c.is_whitespace())
+        && domain.contains('.')
+        && !domain.starts_with('.')
+        && !domain.ends_with('.')
+        && domain.split('.').all(|label| !label.is_empty())
+}
+
 fn validate_against_schema(schema_raw: &str, instance: &Value) -> Vec<String> {
-    let schema_val: Value = serde_json::from_str(schema_raw).expect("embedded schema valid JSON");
-    let validator = jsonschema::validator_for(&schema_val).expect("valid embedded JSON schema");
+    // Embedded schemas are compile-time constants covered by the drift
+    // test; if one somehow failed to parse, fail closed with an error
+    // instead of panicking.
+    let schema_val: Value = match serde_json::from_str(schema_raw) {
+        Ok(value) => value,
+        Err(err) => return vec![format!("embedded schema is invalid JSON: {err}")],
+    };
+    let validator = match jsonschema::validator_for(&schema_val) {
+        Ok(validator) => validator,
+        Err(err) => return vec![format!("embedded schema is invalid: {err}")],
+    };
     validator
         .iter_errors(instance)
         .map(|err| format!("{}: {}", err.instance_path(), err))
@@ -239,7 +258,10 @@ pub fn validate_manifest_value_with_known_common_controls(
     let mut parsed: Option<PluginManifest> = None;
     let mut meta = HashMap::new();
 
-    if errors.is_empty() {
+    // Semantic checks run even when schema validation already failed, so
+    // security-relevant rejections (read_only:false, bad allowed_hosts)
+    // always carry a clear, specific message, matching the JavaScript SDK.
+    {
         match serde_json::from_value::<PluginManifest>(value.clone()) {
             Ok(manifest) => {
                 for field in &manifest.config_schema {
@@ -261,6 +283,29 @@ pub fn validate_manifest_value_with_known_common_controls(
                         ));
                     }
                     let scope_lower = perm.scope.to_ascii_lowercase();
+                    let write_words = [
+                        "write",
+                        "delete",
+                        "admin",
+                        "full_access",
+                        "full-access",
+                        "manage",
+                        "create",
+                        "update",
+                        "remove",
+                    ];
+                    let scope_parts: Vec<&str> =
+                        scope_lower.split([':', '.', '_', '/', '-']).collect();
+                    if write_words
+                        .iter()
+                        .any(|word| scope_parts.contains(word) || scope_lower == *word)
+                        && !scope_lower.contains("read")
+                    {
+                        errors.push(format!(
+                            "Permission '{}' looks like a write/admin scope; only read-only scopes are allowed",
+                            perm.scope
+                        ));
+                    }
                     if (scope_lower.starts_with("network")
                         || scope_lower.starts_with("http")
                         || scope_lower.starts_with("egress")
@@ -273,15 +318,30 @@ pub fn validate_manifest_value_with_known_common_controls(
                         ));
                     }
                 }
-                for entry in &manifest.allowed_hosts {
-                    if let Err(e) = validate_allowed_host_entry(entry) {
-                        errors.push(e);
+                for error in validate_allowed_hosts(&manifest.allowed_hosts) {
+                    errors.push(error);
+                }
+                if let Some(homepage) = &manifest.homepage
+                    && validate_public_https_url(homepage, "homepage").is_some()
+                {
+                    errors.push(
+                        "homepage must be a public HTTPS URL without userinfo or private/loopback hosts"
+                            .to_string(),
+                    );
+                }
+                for (field, list) in [
+                    ("provides_evidence_types", &manifest.provides_evidence_types),
+                    ("requires_evidence_types", &manifest.requires_evidence_types),
+                ] {
+                    let mut seen = HashSet::new();
+                    if list.iter().any(|item| !seen.insert(item)) {
+                        errors.push(format!("{field}: duplicate evidence types are not allowed"));
                     }
                 }
                 meta.insert("plugin_id".to_string(), Value::String(manifest.id.clone()));
                 meta.insert(
                     "plugin_type".to_string(),
-                    serde_json::to_value(&manifest.plugin_type).unwrap(),
+                    serde_json::to_value(&manifest.plugin_type).unwrap_or(Value::Null),
                 );
                 meta.insert(
                     "version".to_string(),
@@ -290,7 +350,8 @@ pub fn validate_manifest_value_with_known_common_controls(
                 if !manifest.provides_common_controls.is_empty() {
                     meta.insert(
                         "provides_common_controls".to_string(),
-                        serde_json::to_value(&manifest.provides_common_controls).unwrap(),
+                        serde_json::to_value(&manifest.provides_common_controls)
+                            .unwrap_or(Value::Null),
                     );
                 }
                 if let Some(mapping_file) = &manifest.mapping_file {
@@ -302,12 +363,16 @@ pub fn validate_manifest_value_with_known_common_controls(
                 if !manifest.provides_controls.is_empty() {
                     meta.insert(
                         "provides_controls".to_string(),
-                        serde_json::to_value(&manifest.provides_controls).unwrap(),
+                        serde_json::to_value(&manifest.provides_controls).unwrap_or(Value::Null),
                     );
                 }
                 parsed = Some(manifest);
             }
-            Err(e) => errors.push(format!("Manifest deserialization error: {e}")),
+            Err(e) => {
+                if errors.is_empty() {
+                    errors.push(format!("Manifest deserialization error: {e}"));
+                }
+            }
         }
     }
 
@@ -652,7 +717,7 @@ pub async fn run_platform_contract_test<P: PlatformPlugin>(
     let mut meta = HashMap::new();
 
     let manifest = plugin.manifest();
-    let m_val = serde_json::to_value(&manifest).unwrap();
+    let m_val = serde_json::to_value(&manifest).unwrap_or(Value::Null);
     let (_, m_rep) = validate_manifest_value(&m_val);
     errors.extend(m_rep.errors);
     meta.extend(m_rep.metadata);
@@ -677,7 +742,7 @@ pub async fn run_platform_contract_test<P: PlatformPlugin>(
                 Value::from(batch.records.len() as u64),
             );
             for rec in &batch.records {
-                let rec_val = serde_json::to_value(rec).unwrap();
+                let rec_val = serde_json::to_value(rec).unwrap_or(Value::Null);
                 let (_, e_rep) = validate_evidence_value(&rec_val);
                 errors.extend(e_rep.errors);
                 let leaks = find_secret_leaks(&rec_val, &known_secrets);
@@ -705,7 +770,7 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
     let mut meta = HashMap::new();
 
     let manifest = plugin.manifest();
-    let m_val = serde_json::to_value(&manifest).unwrap();
+    let m_val = serde_json::to_value(&manifest).unwrap_or(Value::Null);
     let (_, m_rep) = validate_manifest_value(&m_val);
     errors.extend(m_rep.errors);
     meta.extend(m_rep.metadata);
@@ -721,7 +786,7 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
                 if !seen_ids.insert(ctrl.control_id.clone()) {
                     errors.push(format!("Duplicate control_id '{}'", ctrl.control_id));
                 }
-                let c_val = serde_json::to_value(ctrl).unwrap();
+                let c_val = serde_json::to_value(ctrl).unwrap_or(Value::Null);
                 let (_, c_rep) = validate_control_value(&c_val);
                 errors.extend(c_rep.errors);
                 if ctrl.rule.engine == RuleEngine::Subprocess
@@ -749,35 +814,6 @@ pub fn run_compliance_contract_test<C: CompliancePlugin>(plugin: &C) -> Validati
         warnings: Vec::new(),
         metadata: meta,
     }
-}
-
-fn is_forbidden_marketplace_url(raw: &str) -> bool {
-    let Some(rest) = raw
-        .strip_prefix("https://")
-        .or_else(|| raw.strip_prefix("HTTPS://"))
-    else {
-        return true;
-    };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
-    if authority.is_empty() || authority.contains('@') {
-        return true;
-    }
-    let host_raw = if let Some(inner) = authority.strip_prefix('[') {
-        inner.split(']').next().unwrap_or("")
-    } else {
-        authority.split(':').next().unwrap_or("")
-    };
-    let h = host_raw.to_ascii_lowercase();
-    if h.is_empty()
-        || h == "localhost"
-        || h == "example.com"
-        || h == "example.org"
-        || h == "0.0.0.0"
-        || h == "::1"
-    {
-        return true;
-    }
-    is_private_or_loopback_host(&h)
 }
 
 const DEFAULT_MAINTAINERS_JSON: &str = include_str!("../data/marketplace/maintainers.json");
@@ -862,7 +898,30 @@ fn validate_marketplace_listing_internal(
                             .to_string(),
                     );
                 }
-                if is_forbidden_marketplace_url(&listing.repository) {
+                if let Some(homepage) = &listing.homepage
+                    && validate_public_https_url(homepage, "homepage").is_some()
+                {
+                    errors.push(
+                        "homepage must be a public HTTPS URL without userinfo or private/loopback hosts"
+                            .to_string(),
+                    );
+                }
+                if let Some(author_url) = &listing.author.url
+                    && validate_public_https_url(author_url, "author.url").is_some()
+                {
+                    errors.push(
+                        "author.url must be a public HTTPS URL without userinfo or private/loopback hosts"
+                            .to_string(),
+                    );
+                }
+                if let Some(contact) = &listing.author.contact
+                    && !is_valid_email(contact)
+                {
+                    errors.push(format!(
+                        "author.contact '{contact}' is not a valid email address"
+                    ));
+                }
+                if validate_public_https_url(&listing.repository, "repository").is_some() {
                     errors.push(
                         "repository must point to a real public HTTPS repository (no userinfo, loopback, or private IPs)".to_string(),
                     );
@@ -925,7 +984,7 @@ fn validate_marketplace_listing_internal(
                     if !seen.insert(entry.version.clone()) {
                         errors.push(format!("Duplicate version '{}'", entry.version));
                     }
-                    if is_forbidden_marketplace_url(&entry.archive_url) {
+                    if validate_public_https_url(&entry.archive_url, "archive_url").is_some() {
                         errors.push(format!(
                             "archive_url for '{}' must be a public HTTPS URL without userinfo or private/loopback hosts",
                             entry.version

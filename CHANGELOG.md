@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+- Validator bypasses closed and JavaScript/Rust parity proven: one shared host classifier per SDK rejects loopback, private, CGNAT, link-local, ULA, multicast, reserved and unspecified addresses in short, integer, hex, octal and IPv4-mapped forms plus internal suffixes and metadata hosts; homepage and author URLs are validated like repository and archive URLs; the listing schema gained its schema id and an asserted email format; shared parity fixtures and a parity matrix cover both SDKs; protocol parsing is size-capped and panic-free on malformed input.
+
 ### Changed
 - CI, supply-chain and release gates are enforceable: GitHub Actions are SHA-pinned, the Trivy scan fails on CRITICAL/HIGH findings, `Cargo.lock` is committed and CI uses `--locked`, JavaScript lint/typecheck/coverage run in CI, marketplace verification runs on listing/schema/validator pull requests, and a release workflow provides provenance publish with a dry-run default. The Rust crate now packages and builds standalone. Scaffold templates pin the exact current SDK version, and the lockfile version matches the package version.
 - Version note: the package version remains `0.1.1-beta`. The `v0.1.2-beta` (2026-12-28) and `v0.1.3-beta` (2026-12-29) GitHub pre-releases were `Development` to `main` promotion tags; the package version was not bumped for them, and neither `@sampati/sdk` (npm) nor `sampati-sdk` (crates.io) has been published to a registry yet (verified 2027-01-01).

@@ -136,3 +136,5 @@ findings at the time of writing, so no ignore file exists yet.
   off. As of 2027-01-01 neither `@sampati/sdk` on npm nor `sampati-sdk` on
   crates.io is published; until the first publish, build the SDK from this
   repository.
+
+A new or changed validation check updates docs/parity.md and adds a case to tests/fixtures/parity-cases.json so both SDKs prove the same outcome.
