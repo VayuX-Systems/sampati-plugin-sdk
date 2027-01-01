@@ -12,7 +12,7 @@
     "url": "https://github.com/VayuX-Systems",
     "contact": "contact@vayuxsystems.com"
   },
-  "latest_verified_version": "0.1.0",
+  "latest_verified_version": "0.2.0",
   "permissions": [
     {
       "scope": "ZohoCRM.users.READ",
@@ -46,6 +46,23 @@
   "framework": null,
   "framework_version": null,
   "versions": [
+    {
+      "version": "0.2.0",
+      "commit_sha": "86d2e0131b04bad57909cc5f10898b620e4edf94",
+      "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
+      "artifact_sha256": "020f9eb556c770a6a61dd1ab1b1a683bde4451180f50417fd94106a4b832c402",
+      "manifest_sha256": "3c8bc689543443dcb3d9ca2c2cdc4199138c7b363e16cd14fda6a49c11944c11",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+      "published_at": "2027-01-01T08:34:47Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-01T00:00:00Z",
+        "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+      }
+    },
     {
       "version": "0.1.0",
       "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",

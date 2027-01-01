@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-31T00:00:00Z",
+  "generated_at": "2027-01-01T08:35:27.193Z",
   "security_policy": {
     "requires_maintainer_review": true,
     "requires_commit_sha_pin": true,
@@ -12,7 +12,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "aws.account",
       "name": "Amazon Web Services (AWS)",
-      "description": "Official Sampati platform plugin for AWS \u2014 collects read-only IAM, S3, CloudTrail, and KMS encryption evidence using least-privilege SigV4 requests.",
+      "description": "Official Sampati platform plugin for AWS — collects read-only IAM, S3, CloudTrail, and KMS encryption evidence using least-privilege SigV4 requests.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-aws",
@@ -22,7 +22,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "sts:GetCallerIdentity",
@@ -112,6 +112,23 @@
       "framework_version": null,
       "versions": [
         {
+          "version": "0.2.0",
+          "commit_sha": "a60d0f9c3f63353a793860f9177905b902327460",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.2.0/aws.account-v0.2.0.tgz",
+          "artifact_sha256": "477d10f9075a453ca293bfeed3d2841d0ea6e0a564ec5e860112b6bcabf7459d",
+          "manifest_sha256": "a8105c13a42f23e8ac02e9706da5311251f8e9c95c84784e893d12578bee5262",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
+        {
           "version": "0.1.0",
           "commit_sha": "242ae4a320c140457f69bf452f4da058d21df7d2",
           "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-aws/releases/download/v0.1.0/aws.account-v0.1.0.tgz",
@@ -134,7 +151,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "github.org",
       "name": "GitHub",
-      "description": "Official Sampati platform plugin for GitHub \u2014 collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
+      "description": "Official Sampati platform plugin for GitHub — collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-github",
@@ -144,7 +161,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "metadata:read",
@@ -183,6 +200,23 @@
       "framework_version": null,
       "versions": [
         {
+          "version": "0.2.0",
+          "commit_sha": "b8e9a683e8a8396fdb3f757c3c8b273c70947eec",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.2.0/github.org-v0.2.0.tgz",
+          "artifact_sha256": "24197a5fb122a03fd635bf7e3bdad5f7aff5a46e3a535f3539d13c9f30948acc",
+          "manifest_sha256": "842ec14a5633a60d6d2ea0500372818eb8963810063ea1ee78dc9f75160038cc",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
+        {
           "version": "0.1.0",
           "commit_sha": "dba29c159dc386ff0a6622a720d4602c10c96c7e",
           "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-github/releases/download/v0.1.0/github.org-v0.1.0.tgz",
@@ -205,7 +239,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "google.workspace",
       "name": "Google Workspace",
-      "description": "Official Sampati platform plugin for Google Workspace \u2014 collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
+      "description": "Official Sampati platform plugin for Google Workspace — collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace",
@@ -215,7 +249,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "https://www.googleapis.com/auth/admin.directory.user.readonly",
@@ -244,6 +278,23 @@
       "framework_version": null,
       "versions": [
         {
+          "version": "0.2.0",
+          "commit_sha": "e480e4be07c74fc13f737f8e1f7c90d3cff727c3",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.2.0/google.workspace-v0.2.0.tgz",
+          "artifact_sha256": "286c905f4c46d4d01fea3ac3c0ba658f2d77b19dac269ce74c9ca61e5831a21b",
+          "manifest_sha256": "bcdb88093042c6a9daa5ed796353be093a8d93c3dc2f62b8030f4e0152c3db58",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
+        {
           "version": "0.1.0",
           "commit_sha": "95ec8f46d4d3281ee31d4c6617d710f55576dfdf",
           "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-google-workspace/releases/download/v0.1.0/google.workspace-v0.1.0.tgz",
@@ -266,7 +317,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "microsoft.m365",
       "name": "Microsoft 365",
-      "description": "Official Sampati platform plugin for Microsoft 365 \u2014 collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
+      "description": "Official Sampati platform plugin for Microsoft 365 — collects read-only MFA, user, Conditional Access, external sharing, and directory audit-log evidence via Microsoft Graph.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365",
@@ -276,7 +327,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "Organization.Read.All",
@@ -320,6 +371,23 @@
       "framework_version": null,
       "versions": [
         {
+          "version": "0.2.0",
+          "commit_sha": "93883b0730feb94a33adf60e0ef016bf2c2cec75",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.2.0/microsoft.m365-v0.2.0.tgz",
+          "artifact_sha256": "d1f45c65f24c9429d98e4b45b621082acb4450c4d870f4919bdbd53fa96b83ee",
+          "manifest_sha256": "5ced86d7eabbed2ee17120418da6f5252bce9c7c885c0494817b33fc6242ae49",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
+        {
           "version": "0.1.0",
           "commit_sha": "23de0f2e0e0544716b72ed629602fb6cb61735ea",
           "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-microsoft-365/releases/download/v0.1.0/microsoft.m365-v0.1.0.tgz",
@@ -342,7 +410,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "msg91.comms",
       "name": "MSG91",
-      "description": "Official Sampati platform plugin for MSG91 \u2014 collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
+      "description": "Official Sampati platform plugin for MSG91 — collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-msg91",
@@ -352,7 +420,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "account:read_status",
@@ -381,6 +449,23 @@
       "framework_version": null,
       "versions": [
         {
+          "version": "0.2.0",
+          "commit_sha": "17629641e6838fa414cf455830720b1e79a4647a",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.2.0/msg91.comms-v0.2.0.tgz",
+          "artifact_sha256": "e053256af20fe4defaf246f186f2c163af3be7eb0dbf3c5d29f9409721fe3885",
+          "manifest_sha256": "e1637d48b12422573ad062440d86428525a7312ba608d43e4ba9a95b880abd75",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
+        {
           "version": "0.1.0",
           "commit_sha": "6e21ac19cfd24f4b7e6313130b0763f0a522bfe3",
           "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-msg91/releases/download/v0.1.0/msg91.comms-v0.1.0.tgz",
@@ -403,7 +488,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "razorpay.payments",
       "name": "Razorpay",
-      "description": "Official Sampati platform plugin for Razorpay \u2014 collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
+      "description": "Official Sampati platform plugin for Razorpay — collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-razorpay",
@@ -413,7 +498,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "webhooks:read",
@@ -435,6 +520,23 @@
       "framework": null,
       "framework_version": null,
       "versions": [
+        {
+          "version": "0.2.0",
+          "commit_sha": "d904cbd39fe7039a7bc79beb89acafd5b6ac9c07",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-razorpay/releases/download/v0.2.0/razorpay.payments-v0.2.0.tgz",
+          "artifact_sha256": "ffb0b4944fa3b692247e661a0e56b4a0468aa10ff5b617dafe4b8f3c7a9c97ea",
+          "manifest_sha256": "38bfa60aaae1229073e1ad0fd26564f66eeefc15419c3d7167f05054e91072cb",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
         {
           "version": "0.1.0",
           "commit_sha": "5c6a8ffa416f8bc289f20d752eddf1b5e1c0bb49",
@@ -458,7 +560,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "tally.accounting",
       "name": "TallyPrime",
-      "description": "Official Sampati platform plugin for TallyPrime \u2014 collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
+      "description": "Official Sampati platform plugin for TallyPrime — collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-tally",
@@ -468,7 +570,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "xml_gateway:company_metadata_read",
@@ -487,6 +589,23 @@
       "framework": null,
       "framework_version": null,
       "versions": [
+        {
+          "version": "0.2.0",
+          "commit_sha": "c416363a529ade8fe0078db6299d0ccff93b5812",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-tally/releases/download/v0.2.0/tally.accounting-v0.2.0.tgz",
+          "artifact_sha256": "5c29c1539f8bd719402995b690133e69df525205b05e3f9d19db6fdb1d9c2d83",
+          "manifest_sha256": "4ac42e557abfcb8e758675ad80bb1ab5dc3c4a9ea39b87177b043a7b3c921a16",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
         {
           "version": "0.1.0",
           "commit_sha": "10a8b1d16c09a0ac663ce614cb83dbf83c5edae3",
@@ -510,7 +629,7 @@
       "schema_version": "1.0.0",
       "plugin_id": "zoho.org",
       "name": "Zoho",
-      "description": "Official Sampati platform plugin for Zoho \u2014 collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
+      "description": "Official Sampati platform plugin for Zoho — collects read-only users, roles, MFA status, audit logs, and data backup metadata across India and global Zoho data centers.",
       "plugin_type": "platform",
       "license": "MIT",
       "repository": "https://github.com/VayuX-Systems/sampati-plugin-zoho",
@@ -520,7 +639,7 @@
         "url": "https://github.com/VayuX-Systems",
         "contact": "contact@vayuxsystems.com"
       },
-      "latest_verified_version": "0.1.0",
+      "latest_verified_version": "0.2.0",
       "permissions": [
         {
           "scope": "ZohoCRM.users.READ",
@@ -554,6 +673,23 @@
       "framework": null,
       "framework_version": null,
       "versions": [
+        {
+          "version": "0.2.0",
+          "commit_sha": "86d2e0131b04bad57909cc5f10898b620e4edf94",
+          "archive_url": "https://github.com/VayuX-Systems/sampati-plugin-zoho/releases/download/v0.2.0/zoho.org-v0.2.0.tgz",
+          "artifact_sha256": "020f9eb556c770a6a61dd1ab1b1a683bde4451180f50417fd94106a4b832c402",
+          "manifest_sha256": "3c8bc689543443dcb3d9ca2c2cdc4199138c7b363e16cd14fda6a49c11944c11",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Rust rewrite on sampati-sdk v0.1.4-beta. Runtime is now a native binary instead of Node.js; manifest, config and secret names, health check, collect behaviour and evidence fields are unchanged from v0.1.0. Archive contains the source at the pinned commit plus the Linux x86_64 binary.",
+          "published_at": "2027-01-01T08:34:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-01T00:00:00Z",
+            "notes": "Reviewed 0.2.0 at pinned commit: Rust port of the verified 0.1.0 plugin with the same permissions, evidence types and secret fields. Archive and manifest SHA-256 verified against the release asset, and the extracted binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: thread::spawn in test mock servers and documented AWS example keys in test vectors are false positives, and the binary exceeds the audit size cap so it was checked by running it. No live vendor API collection; plugin tests use mock servers."
+          }
+        },
         {
           "version": "0.1.0",
           "commit_sha": "1c2d7cbb4a0fd90bed51a5b62f52a13399805251",
