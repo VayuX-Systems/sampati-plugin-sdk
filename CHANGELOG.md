@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Removed
+- Python example and scaffold: Python is not supported, `sampati-sdk init python` now fails with a clear error and creates nothing, and the legacy Python example was replaced by a complete TypeScript platform example. Scaffolds for every supported kind now emit a README and passing starter tests, examples are validated and audited in CI, and the funding file was removed until a GitHub Sponsors profile is actually active (verified 2027-01-01: the sponsors page redirects to the organisation, so no sponsorship can flow yet).
+
 ### Security
 - Validator bypasses closed and JavaScript/Rust parity proven: one shared host classifier per SDK rejects loopback, private, CGNAT, link-local, ULA, multicast, reserved and unspecified addresses in short, integer, hex, octal and IPv4-mapped forms plus internal suffixes and metadata hosts; homepage and author URLs are validated like repository and archive URLs; the listing schema gained its schema id and an asserted email format; shared parity fixtures and a parity matrix cover both SDKs; protocol parsing is size-capped and panic-free on malformed input.
 

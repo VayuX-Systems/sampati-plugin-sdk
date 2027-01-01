@@ -83,9 +83,9 @@ export const CLI_COMMANDS: CliCommandSpec[] = [
   {
     name: "init",
     summary: "Scaffold a new plugin or country compliance pack.",
-    usage: "sampati-sdk init <platform|compliance|python|country> <name> [--out dir]",
+    usage: "sampati-sdk init <platform|compliance|country> <name> [--out dir]",
     positionals: [
-      "kind: platform, compliance, python, or country",
+      "kind: platform (TypeScript), compliance (YAML pack), or country (YAML country pack); Python is not supported",
       "name: display name used to derive plugin id and folder",
     ],
     flags: [

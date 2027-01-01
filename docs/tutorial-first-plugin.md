@@ -9,7 +9,7 @@ Go from zero to a validated, audited plugin ready for the Sampati Marketplace.
 sampati-sdk init platform "My Service" --out ./my-plugins
 ```
 
-> **Python is not supported.** There is no Python SDK — build platform plugins in TypeScript/JavaScript (recommended) or Rust, and author compliance/country packs in YAML. Do not use `sampati-sdk init python`.
+> **Python is not supported.** There is no Python SDK — build platform plugins in TypeScript/JavaScript (recommended) or Rust, and author compliance/country packs in YAML. `sampati-sdk init python` is rejected.
 
 ## 2. Generate mock evidence fixtures (3 min)
 

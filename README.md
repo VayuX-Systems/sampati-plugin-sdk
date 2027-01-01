@@ -27,7 +27,7 @@ MIT-licensed **Rust + JavaScript/TypeScript** toolkit by [VayuX Systems LLP](htt
 - **Rust** — the `sampati-sdk` crate in [`crates/sampati-sdk/`](crates/sampati-sdk/).
 - **YAML** — compliance packs and country packs are authored as YAML (controls, mappings and locales), validated against the frozen v1 schemas in [`schemas/`](schemas/).
 
-**Python is not supported.** There is no Python SDK, and new plugins must not be built in Python. Do not use `sampati-sdk init python`, and do not copy the legacy `examples/example-python-platform-plugin/` directory — it is unsupported and its removal is tracked in issue #66.
+**Python is not supported.** There is no Python SDK, new plugins must not be built in Python, and `sampati-sdk init python` is rejected with a clear error. Supported scaffolds are `platform` (TypeScript), `compliance` (YAML) and `country` (YAML).
 
 ---
 
@@ -116,6 +116,16 @@ node packages/js-sdk/dist/cli.js validate ./my-plugins/sampati-plugin-my-framewo
 ```
 
 See [Plugin Architecture](docs/architecture.md), the [Plugin SDK & Lifecycle Guide](docs/plugin-lifecycle.md), and the [30-Minute First Plugin Tutorial](docs/tutorial-first-plugin.md).
+
+### Examples
+
+Every example below is validated and audited in CI, and its tests run there too.
+
+| Example | Language | What it demonstrates |
+| --- | --- | --- |
+| [example-typescript-platform-plugin](examples/example-typescript-platform-plugin/) | TypeScript | Platform plugin with declared permissions and allowed hosts, evidence through SDK APIs only, and common-control declarations |
+| [example-compliance-plugin](examples/example-compliance-plugin/) | YAML | Compliance pack with declarative controls, a mapping file and declared controls |
+| [example-country-pack](examples/example-country-pack/) | YAML | Country pack with controls, locale metadata and jurisdiction notices |
 
 ### Guides & Design Docs
 

@@ -96,7 +96,7 @@ declaration above is how you assert exact IDs and keywords.
 - Every declared common-control ID must be well-formed (for example `IAM-07`) and listed once. In `provides_common_controls`, when the validator is given the list of known common controls, the ID must exist in that list. In `provides_controls`, an ID the catalogue does not have yet is only a warning — that is how a plugin brings a new control, and auto-mapping adds it with the plugin as source. `provides_controls` entry ids must be unique, with a title on every entry.
 - A declared `mapping_file` must exist inside the plugin directory, every `control_id` in it must be a real control in your pack, `superset` entries must carry a `delta`, and `related` entries must not.
 
-See `examples/example-compliance-plugin/` for a worked pack-side example. For the evidence side, scaffold a TypeScript platform plugin with `sampati-sdk init platform`. Python is not supported: the legacy `examples/example-python-platform-plugin/` directory is unsupported, must not be copied, and its removal is tracked in issue #66.
+See `examples/example-compliance-plugin/` for a worked pack-side example and `examples/example-typescript-platform-plugin/` for the evidence side. Python is not supported.
 
 ## Verified Status (Enforced by Validator)
 

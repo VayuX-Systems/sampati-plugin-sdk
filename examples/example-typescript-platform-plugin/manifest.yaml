@@ -1,0 +1,45 @@
+schema_version: "1.0.0"
+id: "example.typescript_demo"
+name: "Example TypeScript Platform Plugin"
+version: "0.1.0"
+plugin_type: "platform"
+sdk_version: ">=0.1.0,<0.2.0"
+runtime: "node"
+entrypoint: "dist/plugin.js"
+command: ["node", "dist/plugin.js"]
+description: "Example TypeScript platform plugin collecting read-only identity MFA evidence through SDK APIs only."
+homepage: "https://github.com/VayuX-Systems/sampati-plugin-sdk"
+license: "MIT"
+permissions:
+  - scope: "metadata:read"
+    reason: "Read identity configuration metadata for compliance checks."
+    read_only: true
+# Exact outbound hosts, declared before any network call. Only https to
+# these hosts is permitted; "*" and private hosts are never allowed.
+allowed_hosts:
+  - "api.github.com"
+provides_evidence_types:
+  - "example.identity_mfa"
+# Common controls this evidence can satisfy, and the control this plugin
+# brings for automatic mapping. Uncertain matches wait for human review
+# and never pass on their own.
+provides_common_controls:
+  - "IAM-07"
+provides_controls:
+  - id: "example-mfa"
+    title: "MFA for privileged / remote access"
+    common_control_id: "IAM-07"
+    category: "identity"
+    keywords: ["mfa", "multi-factor", "privileged access"]
+    evidence_types: ["example.identity_mfa"]
+common_controls_version: ">=1.0.0"
+config_schema:
+  - name: "endpoint_url"
+    label: "Endpoint URL"
+    type: "url"
+    required: false
+  - name: "api_token"
+    label: "Read-only API Token"
+    type: "secret"
+    required: true
+    secret: true

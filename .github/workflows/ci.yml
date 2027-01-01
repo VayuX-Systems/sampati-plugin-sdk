@@ -44,6 +44,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run validate
       - run: bash scripts/dco-check.test.sh
+      - run: bash scripts/validate-examples.sh
+      - run: bash scripts/scaffold-smoke.sh
       - run: node scripts/check-versions.mjs
 
   rust-sdk:
