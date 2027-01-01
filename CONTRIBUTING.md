@@ -3,7 +3,7 @@
 Thank you for helping build the Sampati plugin ecosystem!
 
 
-> **Branch rule (important):** All pull requests must target the **`Development`** branch. `main` is maintainer-only and reserved for verified releases — PRs opened against `main` will be asked to retarget to `Development`. Maintainers merge `Development` into `main` for releases.
+> **Branch rule (important):** All pull requests must target the **`main`** branch. There is no long-lived development branch: work lands on `main` through a green pull request, and maintainers cut releases by tagging `main`.
 
 ---
 
@@ -63,7 +63,7 @@ cargo test --locked
 
 GitHub Actions are pinned to full commit SHAs with a version comment;
 Dependabot opens weekly update pull requests for GitHub Actions, npm and
-Cargo (targeting `Development`). `Cargo.lock` is committed and CI builds
+Cargo (targeting `main`). `Cargo.lock` is committed and CI builds
 with `--locked`, so a stale lockfile fails CI instead of resolving
 differently. The Trivy filesystem scan fails CI on CRITICAL/HIGH findings;
 an accepted finding needs a `.trivyignore.yaml` entry with the CVE ID, the
@@ -81,17 +81,17 @@ findings at the time of writing, so no ignore file exists yet.
 
 ## 6. Branching & Pull Requests
 
-- `main` is the stable branch. Day-to-day development happens on the `Development` branch.
-- Open pull requests against `Development` unless a maintainer asks otherwise; maintainers merge `Development` into `main` for stable updates.
+- `main` is the only long-lived branch. Day-to-day work lands on `main` through pull requests.
+- Open pull requests against `main`; maintainers cut releases by tagging `main`.
 - Keep pull requests focused, describe what changed and why, and complete the pull request template checklist.
 
 ## 7. CI / DCO Gate Policy (Option A)
 
-- CI and DCO run on **every pull request into `Development` and into `main`**,
-  and on **push to `Development` and `main`** (push triggers are a safety net
+- CI and DCO run on **every pull request into `main`**,
+  and on **push to `main`** (push triggers are a safety net
   that catches anything that somehow lands without a PR). Marketplace
   verification additionally runs on pull requests touching `marketplace/**`,
-  `schemas/**`, or the validator source, on pushes to `Development`/`main`,
+  `schemas/**`, or the validator source, on pushes to `main`,
   and on `v*` tags for release verification.
 - Required checks (exact names): `JS/TS SDK (Build, Test, Validate)`,
   `Rust SDK (Fmt, Clippy, Test)`,
@@ -100,13 +100,13 @@ findings at the time of writing, so no ignore file exists yet.
   marketplace/validator changes,
   `Validate Marketplace Listings, Commit Pinning & Registry Sync` also runs
   and must be green before merging. Branch rulesets require the five checks
-  above on both `Development` and `main`, block deletion of both branches,
+  above on `main`, block deletion of `main`,
   and block force-pushes to `main`; repository admins can bypass the
   rulesets, which is an emergency path, not the normal merge path.
 - DCO sign-off is required on **every commit** in a pull request or push
   (the check covers the full introduced range, not only the last commit).
-- Pull requests target `Development`, never `main` directly. No direct
-  pushes to `Development`/`main` in a fix round: changes land through a
+- Pull requests target `main` directly. No direct
+  pushes to `main` in a fix round: changes land through a
   green pull request so the gate is actually exercised.
 - A pull request that adds a marketplace listing may **not** also add its
   reviewer to `marketplace/maintainers.json`; allowlist changes land in a

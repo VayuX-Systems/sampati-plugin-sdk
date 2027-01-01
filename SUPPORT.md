@@ -12,7 +12,7 @@ Do **not** open a public issue for security vulnerabilities. Follow the private 
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the Contributor License Agreement, DCO sign-off, schema-stability rules, quality gates, and branching workflow (`Development` for day-to-day work, `main` for stable updates). Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the Contributor License Agreement, DCO sign-off, schema-stability rules, quality gates, and branching workflow (pull requests target `main`; releases are tags on `main`). Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Documentation
 

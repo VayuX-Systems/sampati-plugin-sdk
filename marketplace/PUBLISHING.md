@@ -63,7 +63,7 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 ### Fast Verification Workflow
 
 1. **Automated CI & Local Validation Gate (`.github/workflows/ci.yml`, `.github/workflows/marketplace-verify.yml`):**
-   - Pull requests and pushes to `Development` automatically run `ci.yml` (including strict marketplace validation), and **Marketplace Verification** can also be run manually (`Run workflow`, or locally with `node packages/js-sdk/dist/cli.js marketplace validate --strict`) to verify schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length.
+   - Pull requests and pushes to `main` automatically run `ci.yml` (including strict marketplace validation), and **Marketplace Verification** can also be run manually (`Run workflow`, or locally with `node packages/js-sdk/dist/cli.js marketplace validate --strict`) to verify schema conformance, 40-char `commit_sha`, HTTPS URLs, and SHA-256 hex length.
 2. **Pull PR & Audit Locally (Never Trust Bare PR Metadata):**
 
    ```bash
@@ -104,4 +104,4 @@ Whenever you ship a new version (`0.2.0`, etc.), simply re-run `sampati-sdk mark
 
 ### Emergency Revocation (`status: "revoked"`)
 
-If an issue is discovered after acceptance, mark that version `"revoked"` (and reset `latest_verified_version` if needed), run `marketplace build`, and open an expedited PR into `Development` (then promote to `main`) so CI/DCO validates the revocation. Sampati CE refuses installation of revoked versions and immediately shows a red warning alert on instances already running that `(plugin_id, version)`.
+If an issue is discovered after acceptance, mark that version `"revoked"` (and reset `latest_verified_version` if needed), run `marketplace build`, and open an expedited PR into `main` so CI/DCO validates the revocation. Sampati CE refuses installation of revoked versions and immediately shows a red warning alert on instances already running that `(plugin_id, version)`.
