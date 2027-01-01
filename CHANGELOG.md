@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.4-beta] - 2027-01-01
+
 ### Removed
 - Python example and scaffold: Python is not supported, `sampati-sdk init python` now fails with a clear error and creates nothing, and the legacy Python example was replaced by a complete TypeScript platform example. Scaffolds for every supported kind now emit a README and passing starter tests, examples are validated and audited in CI, and the funding file was removed until a GitHub Sponsors profile is actually active (verified 2027-01-01: the sponsors page redirects to the organisation, so no sponsorship can flow yet).
 
@@ -14,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - CI, supply-chain and release gates are enforceable: GitHub Actions are SHA-pinned, the Trivy scan fails on CRITICAL/HIGH findings, `Cargo.lock` is committed and CI uses `--locked`, JavaScript lint/typecheck/coverage run in CI, marketplace verification runs on listing/schema/validator pull requests, and a release workflow provides provenance publish with a dry-run default. The Rust crate now packages and builds standalone. Scaffold templates pin the exact current SDK version, and the lockfile version matches the package version.
-- Version note: the package version remains `0.1.1-beta`. The `v0.1.2-beta` (2026-12-28) and `v0.1.3-beta` (2026-12-29) GitHub pre-releases were `Development` to `main` promotion tags; the package version was not bumped for them, and neither `@sampati/sdk` (npm) nor `sampati-sdk` (crates.io) has been published to a registry yet (verified 2027-01-01).
+- Version note: the package version is bumped to `0.1.4-beta` for this release, aligning it with the GitHub pre-release tag. The earlier `v0.1.2-beta` (2026-12-28) and `v0.1.3-beta` (2026-12-29) pre-releases were promotion tags without a package bump, and neither `@sampati/sdk` (npm) nor `sampati-sdk` (crates.io) has been published to a registry yet (verified 2027-01-01).
 
 ### Security
 - Verified marketplace status now fails closed in the published package: the named-maintainer allowlist is bundled into `dist/`, generic reviewer strings are rejected, and the 8 first-party listings were downgraded to `pending` until a named maintainer re-reviews them.

@@ -1,7 +1,7 @@
 {
   "name": "sampati-sdk-workspace",
   "private": true,
-  "version": "0.1.1-beta",
+  "version": "0.1.4-beta",
   "license": "MIT",
   "workspaces": [
     "packages/js-sdk"

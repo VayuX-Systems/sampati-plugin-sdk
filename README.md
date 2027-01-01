@@ -151,7 +151,7 @@ at every CE release.
 
 | SDK version | Supported CE range | Notes |
 | --- | --- | --- |
-| 0.1.x (incl. 0.1.1-beta) | >=0.1.0 <0.2.0 | Beta line; schema v1 frozen |
+| 0.1.x (incl. 0.1.4-beta) | >=0.1.0 <0.2.0 | Beta line; schema v1 frozen |
 
 ## Security model notes
 
