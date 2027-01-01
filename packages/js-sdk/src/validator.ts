@@ -34,6 +34,25 @@ ajv.addFormat("date-time", {
   type: "string",
   validate: (v: string) => !Number.isNaN(Date.parse(v)),
 });
+// Format assertions are annotations unless registered: register email so
+// the listing schema's `format: "email"` on author.contact actually bites.
+// Linear check, no backtracking regex on untrusted input.
+function isValidEmail(value: string): boolean {
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  const domain = value.slice(at + 1);
+  return (
+    !/\s/.test(value) &&
+    domain.includes(".") &&
+    !domain.startsWith(".") &&
+    !domain.endsWith(".") &&
+    domain.split(".").every((label) => label.length > 0)
+  );
+}
+ajv.addFormat("email", {
+  type: "string",
+  validate: isValidEmail,
+});
 
 const manifestValidator = ajv.compile(loadSchema("plugin-manifest.v1.schema.json"));
 const evidenceValidator = ajv.compile(loadSchema("evidence-record.v1.schema.json"));
@@ -401,6 +420,16 @@ function validateManifestInternal(
         for (const err of validateAllowedHosts(manifest.allowed_hosts)) {
           errors.push(`${file} [allowed_hosts]: ${err}.`);
         }
+      }
+    }
+    if (manifest.homepage !== undefined && manifest.homepage !== null) {
+      if (
+        typeof manifest.homepage !== "string" ||
+        validatePublicHttpsUrl(manifest.homepage, "homepage") !== null
+      ) {
+        errors.push(
+          `${file} [homepage]: must be a public HTTPS URL without userinfo or private/loopback hosts. Hint: point to the public project page, or remove 'homepage'.`,
+        );
       }
     }
     for (const field of ["provides_evidence_types", "requires_evidence_types"] as const) {
@@ -992,6 +1021,33 @@ function validateMarketplaceListingInternal(
   );
   if (valid) {
     const listing = obj as MarketplaceListing;
+    if (
+      listing.homepage !== undefined &&
+      listing.homepage !== null &&
+      validatePublicHttpsUrl(listing.homepage, "homepage") !== null
+    ) {
+      errors.push(
+        `${file} [homepage]: must be a public HTTPS URL without userinfo or private/loopback hosts. Hint: point to the public project page, or set 'homepage' to null.`,
+      );
+    }
+    if (
+      listing.author?.url !== undefined &&
+      listing.author.url !== null &&
+      validatePublicHttpsUrl(listing.author.url, "author.url") !== null
+    ) {
+      errors.push(
+        `${file} [author.url]: must be a public HTTPS URL without userinfo or private/loopback hosts.`,
+      );
+    }
+    if (
+      listing.author?.contact !== undefined &&
+      listing.author.contact !== null &&
+      !isValidEmail(listing.author.contact)
+    ) {
+      errors.push(
+        `${file} [author.contact]: '${listing.author.contact}' is not a valid email address. Hint: use a monitored contact email, or set 'contact' to null.`,
+      );
+    }
     if (validatePublicHttpsUrl(listing.repository, "repository") !== null) {
       errors.push(
         `${file} [repository]: must point to a real public HTTPS repository (no userinfo, loopback, or private IPs). Hint: replace localhost/example URLs with your GitHub repo URL.`,

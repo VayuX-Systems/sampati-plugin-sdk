@@ -1,0 +1,743 @@
+{
+  "comment": "Shared JavaScript/Rust parity fixtures. Both test suites consume this file; add a case here, not in one language only. Listing patches merge shallowly, with author and version merging one level deep. PAST/FUTURE are replaced with timestamps relative to the test run. maintainers defaults to [Named Maintainer].",
+  "maintainers": [
+    "Named Maintainer"
+  ],
+  "host_cases": [
+    {
+      "id": "url-rejects-127-1",
+      "host": "127.1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-127-0-1",
+      "host": "127.0.1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-integer-ip",
+      "host": "2130706433",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-hex-ip",
+      "host": "0x7f000001",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-octal-ip",
+      "host": "017700000001",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-mixed-hex-ip",
+      "host": "0x7f.1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-ipv4-mapped-ipv6",
+      "host": "::ffff:127.0.0.1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-ipv4-mapped-hex-ipv6",
+      "host": "::ffff:7f00:1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-ipv6-loopback",
+      "host": "::1",
+      "category": "loopback"
+    },
+    {
+      "id": "url-rejects-ipv6-ula",
+      "host": "fd00::1",
+      "category": "ula"
+    },
+    {
+      "id": "url-rejects-ipv6-link-local",
+      "host": "fe80::1",
+      "category": "link_local"
+    },
+    {
+      "id": "url-rejects-ipv6-zone",
+      "host": "fe80::1%eth0",
+      "category": "invalid"
+    },
+    {
+      "id": "url-rejects-ipv6-multicast",
+      "host": "ff02::1",
+      "category": "multicast"
+    },
+    {
+      "id": "url-rejects-ipv6-documentation",
+      "host": "2001:db8::1",
+      "category": "reserved"
+    },
+    {
+      "id": "url-rejects-cgnat",
+      "host": "100.64.0.1",
+      "category": "cgnat"
+    },
+    {
+      "id": "url-rejects-rfc1918-10",
+      "host": "10.0.0.5",
+      "category": "private"
+    },
+    {
+      "id": "url-rejects-rfc1918-172",
+      "host": "172.16.0.5",
+      "category": "private"
+    },
+    {
+      "id": "url-rejects-rfc1918-192",
+      "host": "192.168.1.5",
+      "category": "private"
+    },
+    {
+      "id": "url-rejects-short-private",
+      "host": "192.168.1",
+      "category": "private"
+    },
+    {
+      "id": "url-rejects-short-link-local",
+      "host": "169.254.1",
+      "category": "link_local"
+    },
+    {
+      "id": "url-rejects-link-local",
+      "host": "169.254.1.1",
+      "category": "link_local"
+    },
+    {
+      "id": "url-rejects-metadata-ip",
+      "host": "169.254.169.254",
+      "category": "link_local"
+    },
+    {
+      "id": "url-rejects-unspecified",
+      "host": "0.0.0.0",
+      "category": "unspecified"
+    },
+    {
+      "id": "url-rejects-ipv6-unspecified",
+      "host": "::",
+      "category": "unspecified"
+    },
+    {
+      "id": "url-rejects-multicast",
+      "host": "224.0.0.1",
+      "category": "multicast"
+    },
+    {
+      "id": "url-rejects-reserved",
+      "host": "240.0.0.1",
+      "category": "reserved"
+    },
+    {
+      "id": "url-rejects-test-net",
+      "host": "192.0.2.1",
+      "category": "reserved"
+    },
+    {
+      "id": "url-rejects-localhost",
+      "host": "localhost",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-localhost-variants",
+      "host": "LOCALHOST.",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-localhost-subdomain",
+      "host": "foo.localhost",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-internal-suffix",
+      "host": "service.internal",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-local-suffix",
+      "host": "printer.local",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-intranet-suffix",
+      "host": "wiki.intranet",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-corp-suffix",
+      "host": "files.corp",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-metadata-host",
+      "host": "metadata.google.internal",
+      "category": "internal_name"
+    },
+    {
+      "id": "url-rejects-single-label",
+      "host": "metadata",
+      "category": "internal_name"
+    },
+    {
+      "id": "host-accepts-public-name",
+      "host": "api.github.com",
+      "category": "public"
+    },
+    {
+      "id": "host-accepts-public-ip",
+      "host": "8.8.8.8",
+      "category": "public"
+    },
+    {
+      "id": "host-accepts-public-ipv6",
+      "host": "2606:4700:4700::1111",
+      "category": "public"
+    }
+  ],
+  "url_cases": [
+    {
+      "id": "url-accepts-public-https",
+      "url": "https://api.github.com/path",
+      "valid": true
+    },
+    {
+      "id": "url-rejects-http-scheme",
+      "url": "http://api.github.com/path",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-credentials",
+      "url": "https://user:pass@api.github.com/",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-archive-loopback",
+      "url": "https://127.1/plugin.tgz",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-archive-integer",
+      "url": "https://2130706433/plugin.tgz",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-archive-mapped",
+      "url": "https://[::ffff:127.0.0.1]/plugin.tgz",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-archive-metadata",
+      "url": "https://metadata.google.internal/computeMetadata/v1/",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-placeholder",
+      "url": "https://example.com/plugin.tgz",
+      "valid": false
+    },
+    {
+      "id": "url-rejects-backslash",
+      "url": "https://api.github.com\\@evil.example.net/",
+      "valid": false
+    }
+  ],
+  "base_manifest": {
+    "schema_version": "1.0.0",
+    "id": "vendor.plugin",
+    "name": "Vendor Plugin",
+    "version": "0.1.0",
+    "plugin_type": "platform",
+    "sdk_version": ">=0.1.0,<0.2.0",
+    "runtime": "node",
+    "entrypoint": "plugin.js",
+    "description": "Vendor evidence collector plugin.",
+    "license": "MIT",
+    "permissions": [
+      {
+        "scope": "read_only",
+        "reason": "Collect read-only metadata.",
+        "read_only": true
+      }
+    ],
+    "allowed_hosts": [],
+    "provides_evidence_types": [
+      "vendor.settings"
+    ]
+  },
+  "manifest_cases": [
+    {
+      "id": "manifest-old-without-common-controls",
+      "patch": {},
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "manifest-provides-common-controls-valid",
+      "patch": {
+        "provides_common_controls": [
+          "IAM-07",
+          "LOG-02"
+        ]
+      },
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "manifest-provides-common-controls-malformed",
+      "patch": {
+        "provides_common_controls": [
+          "iam-7"
+        ]
+      },
+      "valid": false,
+      "error_contains": "common control"
+    },
+    {
+      "id": "manifest-provides-common-controls-duplicate",
+      "patch": {
+        "provides_common_controls": [
+          "IAM-07",
+          "IAM-07"
+        ]
+      },
+      "valid": false,
+      "error_contains": "duplicate"
+    },
+    {
+      "id": "manifest-provides-controls-valid",
+      "patch": {
+        "provides_controls": [
+          {
+            "id": "mfa",
+            "title": "Admin MFA enforced",
+            "common_control_id": "IAM-07"
+          }
+        ]
+      },
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "manifest-provides-controls-duplicate",
+      "patch": {
+        "provides_controls": [
+          {
+            "id": "mfa",
+            "title": "One"
+          },
+          {
+            "id": "mfa",
+            "title": "Two"
+          }
+        ]
+      },
+      "valid": false,
+      "error_contains": "duplicate"
+    },
+    {
+      "id": "manifest-provides-controls-bad-id",
+      "patch": {
+        "provides_controls": [
+          {
+            "id": "mfa",
+            "title": "One",
+            "common_control_id": "bad"
+          }
+        ]
+      },
+      "valid": false,
+      "error_contains": "common control"
+    },
+    {
+      "id": "manifest-provides-controls-missing-title",
+      "patch": {
+        "provides_controls": [
+          {
+            "id": "mfa",
+            "title": ""
+          }
+        ]
+      },
+      "valid": false,
+      "error_contains": "title"
+    },
+    {
+      "id": "manifest-mapping-file-platform-rejected",
+      "patch": {
+        "mapping_file": "mappings.yaml"
+      },
+      "valid": false,
+      "error_contains": "mapping_file"
+    },
+    {
+      "id": "manifest-read-only-false",
+      "patch": {
+        "permissions": [
+          {
+            "scope": "read_only",
+            "reason": "Collect metadata.",
+            "read_only": false
+          }
+        ]
+      },
+      "valid": false,
+      "error_contains": "read-only"
+    },
+    {
+      "id": "manifest-write-scope",
+      "patch": {
+        "permissions": [
+          {
+            "scope": "users:write",
+            "reason": "Change users.",
+            "read_only": true
+          }
+        ]
+      },
+      "valid": false,
+      "error_contains": "write"
+    },
+    {
+      "id": "manifest-allowed-hosts-private",
+      "patch": {
+        "allowed_hosts": [
+          "127.0.0.1"
+        ]
+      },
+      "valid": false,
+      "error_contains": "allowed_hosts"
+    },
+    {
+      "id": "manifest-allowed-hosts-duplicate",
+      "patch": {
+        "allowed_hosts": [
+          "api.github.com",
+          "api.github.com"
+        ]
+      },
+      "valid": false,
+      "error_contains": "duplicate"
+    },
+    {
+      "id": "manifest-allowed-hosts-public-ip",
+      "patch": {
+        "allowed_hosts": [
+          "8.8.8.8"
+        ]
+      },
+      "valid": false,
+      "error_contains": "allowed_hosts"
+    },
+    {
+      "id": "manifest-homepage-private",
+      "patch": {
+        "homepage": "https://192.168.1.5/plugin"
+      },
+      "valid": false,
+      "error_contains": "homepage"
+    },
+    {
+      "id": "manifest-homepage-public",
+      "patch": {
+        "homepage": "https://github.com/vendor/plugin"
+      },
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "manifest-duplicate-evidence",
+      "patch": {
+        "provides_evidence_types": [
+          "vendor.settings",
+          "vendor.settings"
+        ]
+      },
+      "valid": false,
+      "error_contains": "duplicate"
+    }
+  ],
+  "base_listing": {
+    "schema_version": "1.0.0",
+    "plugin_id": "vendor.plugin",
+    "name": "Vendor Plugin",
+    "description": "Vendor evidence collector plugin for compliance checks.",
+    "plugin_type": "platform",
+    "license": "MIT",
+    "repository": "https://github.com/vendor/plugin",
+    "homepage": "https://github.com/vendor/plugin",
+    "author": {
+      "name": "Vendor Security",
+      "url": "https://github.com/vendor",
+      "contact": "security@vendor.example.com"
+    },
+    "latest_verified_version": null,
+    "permissions": [],
+    "provides_evidence_types": [
+      "vendor.settings"
+    ],
+    "requires_evidence_types": [],
+    "framework": null,
+    "framework_version": null,
+    "versions": [
+      {
+        "version": "0.1.0",
+        "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "archive_url": "https://github.com/vendor/plugin/releases/download/v0.1.0/plugin.tgz",
+        "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "sdk_version": ">=0.1.0,<0.2.0",
+        "runtime": "node",
+        "published_at": "2026-12-01T00:00:00Z",
+        "verification": {
+          "status": "pending",
+          "reviewed_by": null,
+          "reviewed_at": null,
+          "notes": null
+        }
+      }
+    ]
+  },
+  "listing_cases": [
+    {
+      "id": "listing-valid",
+      "patch": {},
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "listing-contact-must-be-email",
+      "patch": {
+        "author": {
+          "contact": "not-an-email"
+        }
+      },
+      "valid": false,
+      "error_contains": "contact"
+    },
+    {
+      "id": "listing-homepage-must-be-public-https",
+      "patch": {
+        "homepage": "http://github.com/vendor/plugin"
+      },
+      "valid": false,
+      "error_contains": "homepage"
+    },
+    {
+      "id": "listing-homepage-private",
+      "patch": {
+        "homepage": "https://10.0.0.5/plugin"
+      },
+      "valid": false,
+      "error_contains": "homepage"
+    },
+    {
+      "id": "listing-author-url-private",
+      "patch": {
+        "author": {
+          "url": "https://[::ffff:127.0.0.1]/"
+        }
+      },
+      "valid": false,
+      "error_contains": "author"
+    },
+    {
+      "id": "listing-repository-integer-ip",
+      "patch": {
+        "repository": "https://2130706433/vendor/plugin"
+      },
+      "valid": false,
+      "error_contains": "repository"
+    },
+    {
+      "id": "listing-archive-cgnat",
+      "patch": {
+        "version": {
+          "archive_url": "https://100.64.0.1/plugin.tgz"
+        }
+      },
+      "valid": false,
+      "error_contains": "archive_url"
+    },
+    {
+      "id": "listing-author-empty",
+      "patch": {
+        "author": {
+          "name": "  "
+        }
+      },
+      "valid": false,
+      "error_contains": "author"
+    },
+    {
+      "id": "verified-allowlisted-reviewer-passes",
+      "patch": {
+        "version": {
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "Named Maintainer",
+            "reviewed_at": "PAST",
+            "notes": "Reviewed."
+          }
+        },
+        "latest_verified_version": "0.1.0"
+      },
+      "valid": true,
+      "error_contains": null
+    },
+    {
+      "id": "verified-non-allowlist-reviewer-fails",
+      "patch": {
+        "version": {
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "Random Person",
+            "reviewed_at": "PAST",
+            "notes": "Reviewed."
+          }
+        },
+        "latest_verified_version": "0.1.0"
+      },
+      "valid": false,
+      "error_contains": "not listed"
+    },
+    {
+      "id": "future-review-date-fails",
+      "patch": {
+        "version": {
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "Named Maintainer",
+            "reviewed_at": "FUTURE",
+            "notes": "Reviewed."
+          }
+        },
+        "latest_verified_version": "0.1.0"
+      },
+      "valid": false,
+      "error_contains": "future"
+    },
+    {
+      "id": "spoof-reviewer-fails",
+      "patch": {
+        "version": {
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "Vendor Security",
+            "reviewed_at": "PAST",
+            "notes": "Reviewed."
+          }
+        },
+        "latest_verified_version": "0.1.0"
+      },
+      "valid": false,
+      "error_contains": "self-claimed"
+    },
+    {
+      "id": "missing-allowlist-fails-closed",
+      "patch": {
+        "version": {
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "Named Maintainer",
+            "reviewed_at": "PAST",
+            "notes": "Reviewed."
+          }
+        },
+        "latest_verified_version": "0.1.0",
+        "maintainers": []
+      },
+      "valid": false,
+      "error_contains": "not listed"
+    }
+  ],
+  "allowed_host_cases": [
+    {
+      "id": "allowed-host-valid",
+      "entry": "api.github.com",
+      "valid": true
+    },
+    {
+      "id": "allowed-host-wildcard-valid",
+      "entry": "*.github.com",
+      "valid": true
+    },
+    {
+      "id": "allowed-host-bare-star",
+      "entry": "*",
+      "valid": false
+    },
+    {
+      "id": "allowed-host-public-suffix-wildcard",
+      "entry": "*.co.in",
+      "valid": false
+    },
+    {
+      "id": "allowed-host-ip-literal",
+      "entry": "8.8.8.8",
+      "valid": false
+    },
+    {
+      "id": "allowed-host-hex-ip",
+      "entry": "0x7f.1",
+      "valid": false
+    },
+    {
+      "id": "allowed-host-internal",
+      "entry": "service.internal",
+      "valid": false
+    },
+    {
+      "id": "allowed-host-with-scheme",
+      "entry": "https://api.github.com",
+      "valid": false
+    }
+  ],
+  "protocol_cases": [
+    {
+      "id": "protocol-valid-manifest",
+      "input": "{\"protocol_version\":\"1.0.0\",\"method\":\"manifest\"}",
+      "valid": true
+    },
+    {
+      "id": "protocol-truncated",
+      "input": "{\"protocol_version\":\"1.0.0\",\"method\":\"mani",
+      "valid": false
+    },
+    {
+      "id": "protocol-wrong-type",
+      "input": "{\"protocol_version\":1,\"method\":\"manifest\"}",
+      "valid": false
+    },
+    {
+      "id": "protocol-unknown-method",
+      "input": "{\"protocol_version\":\"1.0.0\",\"method\":\"explode\"}",
+      "valid": false
+    },
+    {
+      "id": "protocol-wrong-version",
+      "input": "{\"protocol_version\":\"2.0.0\",\"method\":\"manifest\"}",
+      "valid": false
+    },
+    {
+      "id": "protocol-not-object",
+      "input": "[1,2,3]",
+      "valid": false
+    },
+    {
+      "id": "protocol-empty",
+      "input": "",
+      "valid": false
+    },
+    {
+      "id": "protocol-random-bytes",
+      "input": "not json at all {{{",
+      "valid": false
+    }
+  ]
+}

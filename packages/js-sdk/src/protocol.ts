@@ -20,13 +20,66 @@ interface ProtocolRequest {
   check_request?: CheckContext | null;
 }
 
+/** Maximum protocol request size, matching the playground stdin cap. */
+export const MAX_PROTOCOL_REQUEST_BYTES = 1024 * 1024;
+
 function readAllStdin(): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    process.stdin.on("data", (chunk: Buffer) => chunks.push(chunk));
+    let total = 0;
+    process.stdin.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_PROTOCOL_REQUEST_BYTES) {
+        reject(
+          new Error(
+            `Protocol request exceeds ${MAX_PROTOCOL_REQUEST_BYTES} bytes; refusing to parse`,
+          ),
+        );
+        process.stdin.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
     process.stdin.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     process.stdin.on("error", reject);
   });
+}
+
+/**
+ * Parse one protocol request. Malformed, truncated, wrong-type and
+ * oversized inputs throw a clear error; callers turn it into an
+ * `{ ok: false, error }` response.
+ */
+export function parseProtocolRequest(input: string): ProtocolRequest {
+  if (Buffer.byteLength(input, "utf8") > MAX_PROTOCOL_REQUEST_BYTES) {
+    throw new Error(
+      `Protocol request exceeds ${MAX_PROTOCOL_REQUEST_BYTES} bytes; refusing to parse`,
+    );
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(input.trim());
+  } catch (err) {
+    throw new Error(
+      `Invalid protocol request JSON: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Invalid protocol request JSON: expected an object");
+  }
+  const req = parsed as ProtocolRequest;
+  if (req.protocol_version !== PROTOCOL_VERSION) {
+    throw new Error(
+      `Unsupported protocol_version '${String(req.protocol_version)}', expected '${PROTOCOL_VERSION}'`,
+    );
+  }
+  if (
+    !["manifest", "health_check", "collect", "evaluate_check"].includes(req.method)
+  ) {
+    throw new Error(`Unsupported method '${String(req.method)}'`);
+  }
+  return req;
 }
 
 export function createCollectContext(raw: {
@@ -52,11 +105,7 @@ export function createCollectContext(raw: {
 
 export async function servePlatformPlugin(plugin: PlatformPlugin): Promise<void> {
   try {
-    const input = (await readAllStdin()).trim();
-    const req = JSON.parse(input) as ProtocolRequest;
-    if (req.protocol_version !== PROTOCOL_VERSION) {
-      throw new Error(`Unsupported protocol_version '${req.protocol_version}'`);
-    }
+    const req = parseProtocolRequest(await readAllStdin());
 
     if (req.method === "manifest") {
       process.stdout.write(JSON.stringify({ ok: true, result: plugin.manifest() }) + "\n");
@@ -83,11 +132,7 @@ export async function servePlatformPlugin(plugin: PlatformPlugin): Promise<void>
 
 export async function serveCompliancePlugin(plugin: CompliancePlugin): Promise<void> {
   try {
-    const input = (await readAllStdin()).trim();
-    const req = JSON.parse(input) as ProtocolRequest;
-    if (req.protocol_version !== PROTOCOL_VERSION) {
-      throw new Error(`Unsupported protocol_version '${req.protocol_version}'`);
-    }
+    const req = parseProtocolRequest(await readAllStdin());
 
     if (req.method === "manifest") {
       process.stdout.write(JSON.stringify({ ok: true, result: plugin.manifest() }) + "\n");
