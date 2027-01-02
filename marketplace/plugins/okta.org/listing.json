@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "okta.org",
+  "name": "Okta",
+  "description": "Official Sampati platform plugin for Okta — collects read-only organization, user, group, policy, and application evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-okta",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-okta",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "okta.orgs.read",
+      "reason": "Read organization settings.",
+      "read_only": true
+    },
+    {
+      "scope": "okta.users.read",
+      "reason": "List users and their status.",
+      "read_only": true
+    },
+    {
+      "scope": "okta.groups.read",
+      "reason": "List groups.",
+      "read_only": true
+    },
+    {
+      "scope": "okta.policies.read",
+      "reason": "Read password policies.",
+      "read_only": true
+    },
+    {
+      "scope": "okta.apps.read",
+      "reason": "List applications assigned in the org.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "b335602a475992dcbdd703dfade591eccfe64d3d",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-okta/releases/download/v0.1.0/okta.org-v0.1.0.tgz",
+      "artifact_sha256": "94bffde62f3db43573f62febac5b9eed42d9a3a0353d6f9142d429d31234ad99",
+      "manifest_sha256": "aedef821eb42769c723c776aa7b887a8092a2c88dce75d8a1bddb99c3cc81240",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Okta platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:17:10Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

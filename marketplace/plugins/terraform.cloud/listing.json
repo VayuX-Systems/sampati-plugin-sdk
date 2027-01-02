@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "terraform.cloud",
+  "name": "Terraform Cloud",
+  "description": "Official Sampati platform plugin for Terraform Cloud (HCP Terraform) — collects read-only organization, workspace, and team configuration evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "organizations:read",
+      "reason": "Read organization authentication policy metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "workspaces:read",
+      "reason": "Read workspace execution, auto-apply, and lock settings.",
+      "read_only": true
+    },
+    {
+      "scope": "teams:read",
+      "reason": "Read team inventory metadata.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "73460c60fcd7a476cfe32626fdd94d48bcb77942",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud/releases/download/v0.1.0/terraform.cloud-v0.1.0.tgz",
+      "artifact_sha256": "2e2c667aa1aa9419315d0c983cabcff886b7317abc405effe5d40ff071253d9d",
+      "manifest_sha256": "960bf2e91f945a2013ac8f17beb4173596f72b5dc61fbe0f295c320055aefa2d",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Terraform Cloud platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:19:05Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

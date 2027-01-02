@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "trello.workspace",
+  "name": "Trello",
+  "description": "Official Sampati platform plugin for Trello — collects read-only member, board, and organization inventory counts without storing card or board content.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-trello",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-trello",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "boards:read",
+      "reason": "Read board counts only; board names are discarded and no card content is read.",
+      "read_only": true
+    },
+    {
+      "scope": "organizations:read",
+      "reason": "Read organization counts for access inventory.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "ddd804f581161897965aaea0a05844579b98bc2b",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-trello/releases/download/v0.1.0/trello.workspace-v0.1.0.tgz",
+      "artifact_sha256": "a4faa2894af4607428ed98fe19cc33cb77b38b39823078b0487d340fb10fd4a1",
+      "manifest_sha256": "a7d76cea3626966cc9ef0b98fe90c7fc482f75f3bde337229ce03230d2a3cb07",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Trello platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:19:17Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the SECRET_ASSIGNMENT finding is a mock api_key value in the test fixtures, not a real credential; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

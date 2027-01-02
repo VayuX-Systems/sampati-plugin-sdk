@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "firebase.app",
+  "name": "Firebase",
+  "description": "Official Sampati platform plugin for Firebase — collects read-only project and registered app metadata through the Firebase Management API.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-firebase",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-firebase",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "firebase.projects:read",
+      "reason": "Read project metadata to verify the token and project.",
+      "read_only": true
+    },
+    {
+      "scope": "firebase.apps:read",
+      "reason": "Count registered Android, iOS and web apps.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "identity_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "a588d75560230ec5cd9594af8ca2311a4ed60c91",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-firebase/releases/download/v0.1.0/firebase.app-v0.1.0.tgz",
+      "artifact_sha256": "379399c5cce0f3c9d3c4a332609e4304595424f8d323233bd3c7b98e386a277c",
+      "manifest_sha256": "0dc1e6454f30b79fdbd04b45488580e1a75b6ce4eec89cc8601b8a59c64ff843",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Firebase platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:15:26Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

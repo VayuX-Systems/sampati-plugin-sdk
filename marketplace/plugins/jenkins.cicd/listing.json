@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "jenkins.cicd",
+  "name": "Jenkins",
+  "description": "Official Sampati platform plugin for Jenkins — collects read-only controller, job, agent, and installed-plugin evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "overall:read",
+      "reason": "Read controller identity, job inventory, and agent status.",
+      "read_only": true
+    },
+    {
+      "scope": "plugin-manager:read",
+      "reason": "Read installed plugin names, versions, and update availability.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "change_record",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "8c6f592890a7c9c087623555c3eb77f6a1a233bf",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins/releases/download/v0.1.0/jenkins.cicd-v0.1.0.tgz",
+      "artifact_sha256": "732e50d5186975ad6ad7659d2a676fd4d16d45c6da7d7edd1a1b6aff2031bf57",
+      "manifest_sha256": "e3ce14b6533e5de529498fa083b4a4cf29e63b1f0f8981f6ed350e1158a5e3fb",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Jenkins platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:16:20Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

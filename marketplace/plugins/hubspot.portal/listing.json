@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "hubspot.portal",
+  "name": "HubSpot",
+  "description": "Official Sampati platform plugin for HubSpot — collects read-only portal details and user inventory counts without storing CRM records or contact PII.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "account-info.read",
+      "reason": "Read portal metadata for the connected HubSpot account.",
+      "read_only": true
+    },
+    {
+      "scope": "settings.users.read",
+      "reason": "Read portal users and teams to evidence access inventory; no CRM records are read.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "identity_config",
+    "access_control_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "a7d4ec900de9b4d07f49b10216a47bae40aeabe2",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot/releases/download/v0.1.0/hubspot.portal-v0.1.0.tgz",
+      "artifact_sha256": "86aa0915d624c13cf136107e2231b8caf449fda5abdea4a7a12d20c81bcdb46d",
+      "manifest_sha256": "959017865cfdbea36208a3037fb1788bbff29f9df4643cb4d64309f93d2fa022",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the HubSpot platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:16:13Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

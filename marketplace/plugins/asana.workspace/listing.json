@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "asana.workspace",
+  "name": "Asana",
+  "description": "Official Sampati platform plugin for Asana — collects read-only user and workspace inventory counts without storing task or project content.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-asana",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-asana",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "users:read",
+      "reason": "Read user inventory counts; names/emails are discarded.",
+      "read_only": true
+    },
+    {
+      "scope": "workspaces:read",
+      "reason": "Read workspace counts for access inventory; no task/project content is read.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "8711713c9ff6a12f2db72997479773bef909f0dd",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-asana/releases/download/v0.1.0/asana.workspace-v0.1.0.tgz",
+      "artifact_sha256": "a5735ee9b8523d65a3d58f698e2b5894fc04efeaaacecfa55a9150de044bd091",
+      "manifest_sha256": "54bb7336ada8cec5bba815f778c8c00ea30ed249097407312a7ec9c50675eb1a",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Asana platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:12:46Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

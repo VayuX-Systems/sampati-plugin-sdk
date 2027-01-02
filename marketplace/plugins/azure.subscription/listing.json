@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "azure.subscription",
+  "name": "Microsoft Azure",
+  "description": "Official Sampati platform plugin for Microsoft Azure — collects read-only subscription, resource group, role assignment, and policy assignment evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "Microsoft.Resources/subscriptions/read",
+      "reason": "Read subscription metadata and state.",
+      "read_only": true
+    },
+    {
+      "scope": "Microsoft.Resources/subscriptions/resourceGroups/read",
+      "reason": "List resource groups in the subscription.",
+      "read_only": true
+    },
+    {
+      "scope": "Microsoft.Authorization/roleAssignments/read",
+      "reason": "List Azure RBAC role assignments at subscription scope.",
+      "read_only": true
+    },
+    {
+      "scope": "Microsoft.Authorization/policyAssignments/read",
+      "reason": "List Azure Policy assignments at subscription scope.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "access_control_config",
+    "security_config",
+    "identity_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "b9a5962b16668ae01461187ab273c02520f0ff7b",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure/releases/download/v0.1.0/azure.subscription-v0.1.0.tgz",
+      "artifact_sha256": "47fdea82e126f0cddb6a9b4cc86d7e5d74f5db3cb77dbcd9531ab9c498ec04ad",
+      "manifest_sha256": "ed8c06971aa132478818cd70da2e57cbc105861a9273e994a0e15ce8fa1ca680",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Microsoft Azure platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:16:39Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}
