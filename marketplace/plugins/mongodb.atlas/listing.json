@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "mongodb.atlas",
+  "name": "MongoDB Atlas",
+  "description": "Official Sampati platform plugin for MongoDB Atlas — collects read-only project, cluster, database user, IP access list, and alert configuration evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "atlas:project_read_only",
+      "reason": "Read project, clusters, database users, IP access list, and alert configurations with a Project Read Only API key.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "access_control_config",
+    "identity_config",
+    "logging_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "8385fa9172c5520d8de67802cb1d59844a6829b0",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas/releases/download/v0.1.0/mongodb.atlas-v0.1.0.tgz",
+      "artifact_sha256": "5a077888954d29b739030e75768f7acbf1b15520de5c10316b45bbc17c4547ec",
+      "manifest_sha256": "584e4460a06482b6ce76f9f745b9b0f394ef5aba82ea126b41f6a41ebe8d016d",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the MongoDB Atlas platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:16:44Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

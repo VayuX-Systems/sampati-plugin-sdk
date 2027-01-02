@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "chargebee.billing",
+  "name": "Chargebee",
+  "description": "Official Sampati platform plugin for Chargebee — collects read-only subscription, customer and invoice count metadata without customer personal or payment data in evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "customers:read",
+      "reason": "Count customers without storing personal data.",
+      "read_only": true
+    },
+    {
+      "scope": "subscriptions:read",
+      "reason": "Count subscriptions by status.",
+      "read_only": true
+    },
+    {
+      "scope": "invoices:read",
+      "reason": "Count invoices by status without storing payment data.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "identity_config",
+    "audit_log"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "a4d46fdefed1b628f2d566943192139cd21e4aa4",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee/releases/download/v0.1.0/chargebee.billing-v0.1.0.tgz",
+      "artifact_sha256": "f2a817f2808d8b6bbd45a0e1a5004606eb53284ae616b67b44aa86538f404de6",
+      "manifest_sha256": "2071ccb72e6334f2962899e55c3f8033b486fd2867465328195f82b987d45435",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Chargebee platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:14:21Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

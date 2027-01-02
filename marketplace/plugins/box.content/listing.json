@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "box.content",
+  "name": "Box",
+  "description": "Official Sampati platform plugin for Box — collects read-only enterprise user, group, and admin-event evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-box",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-box",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "users:read",
+      "reason": "Read enterprise user inventory, roles, and statuses.",
+      "read_only": true
+    },
+    {
+      "scope": "groups:read",
+      "reason": "Read enterprise group inventory.",
+      "read_only": true
+    },
+    {
+      "scope": "enterprise-events:read",
+      "reason": "Read admin-log event type counts.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "audit_log"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "78a70f09a71ccf40dc87eb03fadc71e0e3e35d3a",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-box/releases/download/v0.1.0/box.content-v0.1.0.tgz",
+      "artifact_sha256": "d6fadf36a3f397cba354ac2f16cdf0c7a21e1c768d16c919553f3de898c15984",
+      "manifest_sha256": "40ad70444eb5565351c8aa39e5bccac165146e32a9e7a9b9ba79384c515988b8",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Box platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:13:17Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

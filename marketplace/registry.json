@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2027-01-01T21:19:02.813Z",
+  "generated_at": "2027-01-02T05:20:38.234Z",
   "security_policy": {
     "requires_maintainer_review": true,
     "requires_commit_sha_pin": true,
@@ -8,6 +8,186 @@
     "update_policy": "Every version MUST pin an exact SemVer version, 40-char Git commit_sha, and SHA-256 digests. Unverified submissions display with a security warning until maintainer review; revoked versions are blocked and flagged automatically."
   },
   "plugins": [
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "1password.vaults",
+      "name": "1Password",
+      "description": "Official Sampati platform plugin for 1Password Connect — collects read-only vault inventory and API activity evidence without ever reading secret values.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-1password",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-1password",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "vaults:read",
+          "reason": "Read vault names, item counts, and version metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "activity:read",
+          "reason": "Read Connect API activity action/result counts.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "audit_log",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "fe1426e5a7856ac135fce553a4808e9ad5a59043",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-1password/releases/download/v0.1.0/1password.vaults-v0.1.0.tgz",
+          "artifact_sha256": "1ee06fce8f2ce0b7aed8b69f09d5a8036d57453c5cc8556d2b4952dd983fdb65",
+          "manifest_sha256": "8be0a7c3031bb1368d852561cb27acfa893a91169b7f292729c5ff396778da22",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the 1Password platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:12:40Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "asana.workspace",
+      "name": "Asana",
+      "description": "Official Sampati platform plugin for Asana — collects read-only user and workspace inventory counts without storing task or project content.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-asana",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-asana",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "users:read",
+          "reason": "Read user inventory counts; names/emails are discarded.",
+          "read_only": true
+        },
+        {
+          "scope": "workspaces:read",
+          "reason": "Read workspace counts for access inventory; no task/project content is read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "8711713c9ff6a12f2db72997479773bef909f0dd",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-asana/releases/download/v0.1.0/asana.workspace-v0.1.0.tgz",
+          "artifact_sha256": "a5735ee9b8523d65a3d58f698e2b5894fc04efeaaacecfa55a9150de044bd091",
+          "manifest_sha256": "54bb7336ada8cec5bba815f778c8c00ea30ed249097407312a7ec9c50675eb1a",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Asana platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:12:46Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "auth0.tenant",
+      "name": "Auth0",
+      "description": "Official Sampati platform plugin for Auth0 — collects read-only tenant settings, user, role, connection, and MFA factor evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-auth0",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-auth0",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "read:tenant_settings",
+          "reason": "Read tenant settings.",
+          "read_only": true
+        },
+        {
+          "scope": "read:users",
+          "reason": "List users and their MFA enrollment flags.",
+          "read_only": true
+        },
+        {
+          "scope": "read:roles",
+          "reason": "List roles defined in the tenant.",
+          "read_only": true
+        },
+        {
+          "scope": "read:connections",
+          "reason": "List identity connections and their strategy.",
+          "read_only": true
+        },
+        {
+          "scope": "read:guardian_factors",
+          "reason": "List MFA factors and whether each is enabled.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "17ca6106c117299f85c2159f21d4c6b08819b170",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-auth0/releases/download/v0.1.0/auth0.tenant-v0.1.0.tgz",
+          "artifact_sha256": "fd421e8c2c1c098324768efdda9963faa6e73d7918ee69a2c8652832a9181aae",
+          "manifest_sha256": "1ec27ddf6d6b59c142bb2942834c350e0a281b63adf4ce2fcd0e27d4cd67c7b0",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Auth0 platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:13:01Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
     {
       "schema_version": "1.0.0",
       "plugin_id": "aws.account",
@@ -149,6 +329,985 @@
     },
     {
       "schema_version": "1.0.0",
+      "plugin_id": "azure.subscription",
+      "name": "Microsoft Azure",
+      "description": "Official Sampati platform plugin for Microsoft Azure — collects read-only subscription, resource group, role assignment, and policy assignment evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "Microsoft.Resources/subscriptions/read",
+          "reason": "Read subscription metadata and state.",
+          "read_only": true
+        },
+        {
+          "scope": "Microsoft.Resources/subscriptions/resourceGroups/read",
+          "reason": "List resource groups in the subscription.",
+          "read_only": true
+        },
+        {
+          "scope": "Microsoft.Authorization/roleAssignments/read",
+          "reason": "List Azure RBAC role assignments at subscription scope.",
+          "read_only": true
+        },
+        {
+          "scope": "Microsoft.Authorization/policyAssignments/read",
+          "reason": "List Azure Policy assignments at subscription scope.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "security_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "b9a5962b16668ae01461187ab273c02520f0ff7b",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-microsoft-azure/releases/download/v0.1.0/azure.subscription-v0.1.0.tgz",
+          "artifact_sha256": "47fdea82e126f0cddb6a9b4cc86d7e5d74f5db3cb77dbcd9531ab9c498ec04ad",
+          "manifest_sha256": "ed8c06971aa132478818cd70da2e57cbc105861a9273e994a0e15ce8fa1ca680",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Microsoft Azure platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:39Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "bamboohr.hr",
+      "name": "BambooHR",
+      "description": "Official Sampati platform plugin for BambooHR — collects read-only user, field and employee directory count metadata without employee personal data in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "meta.fields:read",
+          "reason": "Verify the API key against the field metadata endpoint.",
+          "read_only": true
+        },
+        {
+          "scope": "meta.users:read",
+          "reason": "Count BambooHR users without storing email addresses.",
+          "read_only": true
+        },
+        {
+          "scope": "employees.directory:read",
+          "reason": "Count published directory employees without storing personal data.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "b8027649c647422cec62f9e2998a79831c45a570",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr/releases/download/v0.1.0/bamboohr.hr-v0.1.0.tgz",
+          "artifact_sha256": "da08e02981f259b1f4b1a7b22874bb73f882762743f593c0ed6fe048547c8a21",
+          "manifest_sha256": "73eda386f9f5dac99f33e0895868395c1ed4c95b2727d9302628332b514ac50a",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the BambooHR platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:13:07Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "bitbucket.workspace",
+      "name": "Bitbucket",
+      "description": "Official Sampati platform plugin for Bitbucket — collects read-only workspace, member, and repository evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-bitbucket",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-bitbucket",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "workspace:read",
+          "reason": "Read workspace metadata and member list.",
+          "read_only": true
+        },
+        {
+          "scope": "repository:read",
+          "reason": "Read repository metadata such as visibility and default branch.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "d047bb87f4b1954cd236ed9e0cb09c2168c6179b",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-bitbucket/releases/download/v0.1.0/bitbucket.workspace-v0.1.0.tgz",
+          "artifact_sha256": "84f57d387868a6f4c041774da0006583f0fd29926587590b802f52c6af2f7b2a",
+          "manifest_sha256": "19ed543eb8538249bfb3031067a5f3a4ed04f37b38b276d33cac84ace4cec13c",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Bitbucket platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:13:12Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "box.content",
+      "name": "Box",
+      "description": "Official Sampati platform plugin for Box — collects read-only enterprise user, group, and admin-event evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-box",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-box",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "users:read",
+          "reason": "Read enterprise user inventory, roles, and statuses.",
+          "read_only": true
+        },
+        {
+          "scope": "groups:read",
+          "reason": "Read enterprise group inventory.",
+          "read_only": true
+        },
+        {
+          "scope": "enterprise-events:read",
+          "reason": "Read admin-log event type counts.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "audit_log"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "78a70f09a71ccf40dc87eb03fadc71e0e3e35d3a",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-box/releases/download/v0.1.0/box.content-v0.1.0.tgz",
+          "artifact_sha256": "d6fadf36a3f397cba354ac2f16cdf0c7a21e1c768d16c919553f3de898c15984",
+          "manifest_sha256": "40ad70444eb5565351c8aa39e5bccac165146e32a9e7a9b9ba79384c515988b8",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Box platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:13:17Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "chargebee.billing",
+      "name": "Chargebee",
+      "description": "Official Sampati platform plugin for Chargebee — collects read-only subscription, customer and invoice count metadata without customer personal or payment data in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "customers:read",
+          "reason": "Count customers without storing personal data.",
+          "read_only": true
+        },
+        {
+          "scope": "subscriptions:read",
+          "reason": "Count subscriptions by status.",
+          "read_only": true
+        },
+        {
+          "scope": "invoices:read",
+          "reason": "Count invoices by status without storing payment data.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "audit_log"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "a4d46fdefed1b628f2d566943192139cd21e4aa4",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-chargebee/releases/download/v0.1.0/chargebee.billing-v0.1.0.tgz",
+          "artifact_sha256": "f2a817f2808d8b6bbd45a0e1a5004606eb53284ae616b67b44aa86538f404de6",
+          "manifest_sha256": "2071ccb72e6334f2962899e55c3f8033b486fd2867465328195f82b987d45435",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Chargebee platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:21Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "circleci.cicd",
+      "name": "CircleCI",
+      "description": "Official Sampati platform plugin for CircleCI — collects read-only user, organization, project, and pipeline evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-circleci",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-circleci",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "user:read",
+          "reason": "Read the token owner's identity and organization collaborations.",
+          "read_only": true
+        },
+        {
+          "scope": "project:read",
+          "reason": "Read project metadata for the configured project slug.",
+          "read_only": true
+        },
+        {
+          "scope": "pipeline:read",
+          "reason": "Read recent pipeline state for the configured organization.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "change_record"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "8829c4bb1c9b59fabf425318669bb9778382b870",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-circleci/releases/download/v0.1.0/circleci.cicd-v0.1.0.tgz",
+          "artifact_sha256": "2d0ebe289f4d696687c27ed6ea2adba988f2a20e84b520b3df0de6c21eda5fb2",
+          "manifest_sha256": "336b6f23bae261fe8d3c56fb54b2278993bafe50db972ecab20bacb45a798dd6",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the CircleCI platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:32Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "cloudflare.account",
+      "name": "Cloudflare",
+      "description": "Official Sampati platform plugin for Cloudflare — collects read-only account, member, zone, and audit log evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-cloudflare",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-cloudflare",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "account:read",
+          "reason": "Read account metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "account.members:read",
+          "reason": "List account members and their roles.",
+          "read_only": true
+        },
+        {
+          "scope": "zone:read",
+          "reason": "List zones in the account and their status.",
+          "read_only": true
+        },
+        {
+          "scope": "account.audit_logs:read",
+          "reason": "Read recent account audit log entries.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config",
+        "logging_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "d0ef89fcd4dbd1238ccafe6a9e40d5b534ecd08a",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-cloudflare/releases/download/v0.1.0/cloudflare.account-v0.1.0.tgz",
+          "artifact_sha256": "33cf230559f5fa0878cc5b010177e52f05a410dbe6f409a372472a66ed903d81",
+          "manifest_sha256": "5eb8fe9d606082625331872a7839af85b0d452c25d751b6d41f29927320a8fad",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Cloudflare platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:37Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "confluence.site",
+      "name": "Confluence",
+      "description": "Official Sampati platform plugin for Confluence — collects read-only site user, space, and group evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-confluence",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-confluence",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "read:confluence-user",
+          "reason": "Read the authenticated user metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "read:confluence-space.summary",
+          "reason": "List spaces and their type and status.",
+          "read_only": true
+        },
+        {
+          "scope": "read:confluence-groups",
+          "reason": "List groups in the site.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "96ddc04589df44215ac8f1d0d4f7ee14d01750e9",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-confluence/releases/download/v0.1.0/confluence.site-v0.1.0.tgz",
+          "artifact_sha256": "5e8f400a7a348ae3dcc5e2fef07f07b90573135e3f30b658e122fbbbf97efe92",
+          "manifest_sha256": "907a0b47642f7d5e1641126af2b1f40658960d1df93f0d564abee0f36f697896",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Confluence platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:43Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "crowdstrike.endpoint",
+      "name": "CrowdStrike",
+      "description": "Official Sampati platform plugin for CrowdStrike Falcon — collects read-only host, alert, incident, and user inventory evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-crowdstrike",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-crowdstrike",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "hosts:read",
+          "reason": "Read host/device inventory identifiers and totals.",
+          "read_only": true
+        },
+        {
+          "scope": "alerts:read",
+          "reason": "Read alert identifiers and totals.",
+          "read_only": true
+        },
+        {
+          "scope": "incidents:read",
+          "reason": "Read incident identifiers and totals.",
+          "read_only": true
+        },
+        {
+          "scope": "user-management:read",
+          "reason": "Read Falcon user inventory identifiers.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "asset_inventory",
+        "security_event",
+        "incident_record"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "a8c685082b729c5c2d763c398c1d1dfa14075215",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-crowdstrike/releases/download/v0.1.0/crowdstrike.endpoint-v0.1.0.tgz",
+          "artifact_sha256": "4a5919fc35d962e9926ef6ae2ea709f588b3fbf9a4b2238e67d6d1a03b96614e",
+          "manifest_sha256": "ac7328479f411f013760490d9690dac2c92b3bc9e66d5ad1bc5997580aa0fe3f",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the CrowdStrike platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:48Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "datadog.org",
+      "name": "Datadog",
+      "description": "Official Sampati platform plugin for Datadog — collects read-only organization, user, role, team, and monitor evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-datadog",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-datadog",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "org:read",
+          "reason": "Validate the API key and read organization settings.",
+          "read_only": true
+        },
+        {
+          "scope": "user_access_read",
+          "reason": "Read the user list.",
+          "read_only": true
+        },
+        {
+          "scope": "user_access_roles_read",
+          "reason": "Read roles.",
+          "read_only": true
+        },
+        {
+          "scope": "teams_read",
+          "reason": "Read teams.",
+          "read_only": true
+        },
+        {
+          "scope": "monitors_read",
+          "reason": "Read monitor configuration and state.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "logging_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "069fdcf53e9563928de92726839e260ff7f0409f",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-datadog/releases/download/v0.1.0/datadog.org-v0.1.0.tgz",
+          "artifact_sha256": "878c3e4fcdcd487dd1fecc2a5f1eba75a01febc4ea6ba9817efaea5383d4f4b2",
+          "manifest_sha256": "d18745c0b6ddb3a9f94a5e1d643955e27bdb95f34e4129501f703a9e118fb3d3",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Datadog platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:14:57Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "dockerhub.namespace",
+      "name": "Docker Hub",
+      "description": "Official Sampati platform plugin for Docker Hub — collects read-only repository visibility, organization member, team, and settings evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-docker-hub",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-docker-hub",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "dockerhub:repo_read",
+          "reason": "List repositories in the namespace and read their visibility.",
+          "read_only": true
+        },
+        {
+          "scope": "dockerhub:org_read",
+          "reason": "Read organization members, teams, and settings where the token's user has access.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "d93feff1278934ece5598f9b62a2eebd00fb002c",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-docker-hub/releases/download/v0.1.0/dockerhub.namespace-v0.1.0.tgz",
+          "artifact_sha256": "4c1ddba30d790d16ce048ace332d8e9a81cc73e8c19bb62ddd9f1bac95f22924",
+          "manifest_sha256": "62a2494b3425d4fe51caca943d25e80aa8278b43840b4390c7af4f0d9e346080",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Docker Hub platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:03Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "dropbox.files",
+      "name": "Dropbox",
+      "description": "Official Sampati platform plugin for Dropbox Business — collects read-only team, member, group, and shared-link evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-dropbox",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-dropbox",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "team_info:read",
+          "reason": "Read team name and licensed/provisioned user counts.",
+          "read_only": true
+        },
+        {
+          "scope": "members:read",
+          "reason": "Read team member status and role metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "groups:read",
+          "reason": "Read team group inventory.",
+          "read_only": true
+        },
+        {
+          "scope": "sharing:read",
+          "reason": "Read shared-link visibility metadata without link URLs.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "sharing_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "f55078b9af67a44ac8afa1eda365dfa27d8e4911",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-dropbox/releases/download/v0.1.0/dropbox.files-v0.1.0.tgz",
+          "artifact_sha256": "a325454ad860706797f486c311b8116095dbf5c20bc44c0d7837b465d605ea51",
+          "manifest_sha256": "93be6f4cacecdeeccb9937e5810600f35d621a6ca01450f9bf4e3d992bec66d8",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Dropbox platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:09Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "elastic.search",
+      "name": "Elastic",
+      "description": "Official Sampati platform plugin for Elastic — collects read-only Elasticsearch cluster health, index, user and role metadata without document contents in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-elastic",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-elastic",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "cluster:monitor",
+          "reason": "Read cluster health metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "indices:monitor",
+          "reason": "Count indices by health without reading documents.",
+          "read_only": true
+        },
+        {
+          "scope": "security:read",
+          "reason": "Count native users and roles without storing credentials.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "17ef07410e628b35872faea7a18bc1950983b7f7",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-elastic/releases/download/v0.1.0/elastic.search-v0.1.0.tgz",
+          "artifact_sha256": "2f857fef46cf35d1a1fec31173afd046d70292eec1b7df269cc1806a64e3d335",
+          "manifest_sha256": "67ab65405b3c4267daa85fd147dcd03e78200b8e01135997639ad83a60f2c733",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Elastic platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:14Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "firebase.app",
+      "name": "Firebase",
+      "description": "Official Sampati platform plugin for Firebase — collects read-only project and registered app metadata through the Firebase Management API.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-firebase",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-firebase",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "firebase.projects:read",
+          "reason": "Read project metadata to verify the token and project.",
+          "read_only": true
+        },
+        {
+          "scope": "firebase.apps:read",
+          "reason": "Count registered Android, iOS and web apps.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "a588d75560230ec5cd9594af8ca2311a4ed60c91",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-firebase/releases/download/v0.1.0/firebase.app-v0.1.0.tgz",
+          "artifact_sha256": "379399c5cce0f3c9d3c4a332609e4304595424f8d323233bd3c7b98e386a277c",
+          "manifest_sha256": "0dc1e6454f30b79fdbd04b45488580e1a75b6ce4eec89cc8601b8a59c64ff843",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Firebase platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:26Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "freshdesk.support",
+      "name": "Freshdesk",
+      "description": "Official Sampati platform plugin for Freshdesk — collects read-only agent and group inventory counts without storing ticket or customer PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-freshdesk",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-freshdesk",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "agents:read",
+          "reason": "Read agent inventory counts; names and emails are discarded, never stored.",
+          "read_only": true
+        },
+        {
+          "scope": "groups:read",
+          "reason": "Read support group counts for access-control evidence.",
+          "read_only": true
+        },
+        {
+          "scope": "roles:read",
+          "reason": "Read role counts for access-control evidence.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "9e14b7fed7af52927afdc36aa35412f21a61b260",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-freshdesk/releases/download/v0.1.0/freshdesk.support-v0.1.0.tgz",
+          "artifact_sha256": "0a45d658b6204271d78a52962b02ec4dda82c44a0cb85b9778074e050b11f895",
+          "manifest_sha256": "8970703c6612ec2e6704b4f27f9f6497bf7d0c8360e5fa7271f08ad7f5ef830d",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Freshdesk platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:31Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "gcp.project",
+      "name": "Google Cloud",
+      "description": "Official Sampati platform plugin for Google Cloud — collects read-only project, IAM policy, organization policy, and enabled-service evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-google-cloud",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-google-cloud",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "resourcemanager.projects.get",
+          "reason": "Read project metadata and lifecycle state.",
+          "read_only": true
+        },
+        {
+          "scope": "resourcemanager.projects.getIamPolicy",
+          "reason": "Read the project IAM policy bindings.",
+          "read_only": true
+        },
+        {
+          "scope": "orgpolicy.policies.list",
+          "reason": "List organization policies applied to the project.",
+          "read_only": true
+        },
+        {
+          "scope": "serviceusage.services.list",
+          "reason": "List enabled Google Cloud services for the project.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "7b3caf83f4022bbffd6c6457a70334a34c69c738",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-google-cloud/releases/download/v0.1.0/gcp.project-v0.1.0.tgz",
+          "artifact_sha256": "6b9c6ec8524e64dcc2a5d0c28a7b56c8b9dec5abeb45de646500fe1140024d01",
+          "manifest_sha256": "cbada1935877d2dd029fa66005348a94f07487cb9a09900ea6352db245ed38c6",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Google Cloud platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:48Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
       "plugin_id": "github.org",
       "name": "GitHub",
       "description": "Official Sampati platform plugin for GitHub — collects read-only branch protection, Dependabot, secret scanning, and org 2FA evidence.",
@@ -237,6 +1396,57 @@
     },
     {
       "schema_version": "1.0.0",
+      "plugin_id": "gitlab.group",
+      "name": "GitLab",
+      "description": "Official Sampati platform plugin for GitLab — collects read-only group, member, project, and audit event evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-gitlab",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-gitlab",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "read_api",
+          "reason": "Read group, member, project, and audit event metadata through the GitLab API.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config",
+        "logging_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "c89ebaaf7182406cbe49c2a2bb4990e016d4ec4c",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-gitlab/releases/download/v0.1.0/gitlab.group-v0.1.0.tgz",
+          "artifact_sha256": "b3ecc68142e54e7ebaa5ebb6dedf43dca8865edb2853678a8a764aa621b4fe16",
+          "manifest_sha256": "844694f842ed215586e2b4e71e3ccec0fac6560fc11251a6d7f5102e0f394fdc",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the GitLab platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:38Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
       "plugin_id": "google.workspace",
       "name": "Google Workspace",
       "description": "Official Sampati platform plugin for Google Workspace — collects read-only 2SV/MFA, user inventory, group, Drive sharing, and admin audit-log evidence.",
@@ -309,6 +1519,357 @@
             "reviewed_by": "PragneshKumar S. Singh",
             "reviewed_at": "2026-12-31T00:00:00Z",
             "notes": "Reviewed 0.1.0 at pinned commit: 3 read-only Admin SDK scopes, evidence types match manifest, service_account_private_key redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Workspace collection."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "grafana.observability",
+      "name": "Grafana",
+      "description": "Official Sampati platform plugin for Grafana — collects read-only organization user, data source and dashboard metadata without dashboard contents in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-grafana",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-grafana",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "org.users:read",
+          "reason": "Count organization users by role without storing email addresses.",
+          "read_only": true
+        },
+        {
+          "scope": "datasources:read",
+          "reason": "Count data sources by type without reading credentials.",
+          "read_only": true
+        },
+        {
+          "scope": "dashboards:read",
+          "reason": "Count dashboards without storing dashboard contents.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "c8b86a01cce0afd4257dda38b64a051fd91aedf7",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-grafana/releases/download/v0.1.0/grafana.observability-v0.1.0.tgz",
+          "artifact_sha256": "78becd3223859a330d8dd0fe280e02b4f8396678c3c559b4f89b128167c94bf9",
+          "manifest_sha256": "3996921eb77d604afa2497588af2a48367f1c0d0d1d8aa15387d98e86b505a80",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Grafana platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:15:58Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "hubspot.portal",
+      "name": "HubSpot",
+      "description": "Official Sampati platform plugin for HubSpot — collects read-only portal details and user inventory counts without storing CRM records or contact PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "account-info.read",
+          "reason": "Read portal metadata for the connected HubSpot account.",
+          "read_only": true
+        },
+        {
+          "scope": "settings.users.read",
+          "reason": "Read portal users and teams to evidence access inventory; no CRM records are read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "access_control_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "a7d4ec900de9b4d07f49b10216a47bae40aeabe2",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-hubspot/releases/download/v0.1.0/hubspot.portal-v0.1.0.tgz",
+          "artifact_sha256": "86aa0915d624c13cf136107e2231b8caf449fda5abdea4a7a12d20c81bcdb46d",
+          "manifest_sha256": "959017865cfdbea36208a3037fb1788bbff29f9df4643cb4d64309f93d2fa022",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the HubSpot platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:13Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "jenkins.cicd",
+      "name": "Jenkins",
+      "description": "Official Sampati platform plugin for Jenkins — collects read-only controller, job, agent, and installed-plugin evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "overall:read",
+          "reason": "Read controller identity, job inventory, and agent status.",
+          "read_only": true
+        },
+        {
+          "scope": "plugin-manager:read",
+          "reason": "Read installed plugin names, versions, and update availability.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "change_record",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "8c6f592890a7c9c087623555c3eb77f6a1a233bf",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-jenkins/releases/download/v0.1.0/jenkins.cicd-v0.1.0.tgz",
+          "artifact_sha256": "732e50d5186975ad6ad7659d2a676fd4d16d45c6da7d7edd1a1b6aff2031bf57",
+          "manifest_sha256": "e3ce14b6533e5de529498fa083b4a4cf29e63b1f0f8981f6ed350e1158a5e3fb",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Jenkins platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:20Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "jira.site",
+      "name": "Atlassian Jira",
+      "description": "Official Sampati platform plugin for Atlassian Jira — collects read-only site, project, permission, and group evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "read:jira-user",
+          "reason": "Read the authenticated user and group membership metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "read:jira-work",
+          "reason": "Read project metadata and global permissions.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config",
+        "change_record"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "6c7a96391a3bd5d359e4e0e3840a9c85894faa98",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira/releases/download/v0.1.0/jira.site-v0.1.0.tgz",
+          "artifact_sha256": "a5bbbb7004c09d5e8e81755483fc8590ce931a468d0a2329e08869582feaf79f",
+          "manifest_sha256": "16ae3bed5c282d32ec74b63b4ba492cb84361171d20a07b8bd5cf15061970bba",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Atlassian Jira platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:12:51Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "kubernetes.cluster",
+      "name": "Kubernetes",
+      "description": "Official Sampati platform plugin for Kubernetes — collects read-only namespace, RBAC, network policy, and pod security evidence from the Kubernetes API.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-kubernetes",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-kubernetes",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "kubernetes:get_version",
+          "reason": "Read the API server version.",
+          "read_only": true
+        },
+        {
+          "scope": "kubernetes:list_namespaces",
+          "reason": "List namespaces.",
+          "read_only": true
+        },
+        {
+          "scope": "kubernetes:list_clusterroles",
+          "reason": "List ClusterRoles and detect wildcard rules.",
+          "read_only": true
+        },
+        {
+          "scope": "kubernetes:list_clusterrolebindings",
+          "reason": "List ClusterRoleBindings.",
+          "read_only": true
+        },
+        {
+          "scope": "kubernetes:list_networkpolicies",
+          "reason": "List NetworkPolicies across namespaces.",
+          "read_only": true
+        },
+        {
+          "scope": "kubernetes:list_pods",
+          "reason": "List pods to count privileged containers and host-network pods; pod specs are summarized, never stored in full.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "ff9bcf5ff6b33f6b4643cdb41688f849af26e60a",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-kubernetes/releases/download/v0.1.0/kubernetes.cluster-v0.1.0.tgz",
+          "artifact_sha256": "5f38dbc37454a3e15e10ce00e50a243cef72d49ac2953d4813cb55da97397c2a",
+          "manifest_sha256": "c14c53922083918ae03f33722a37994a14597ae2039e2350fa8decb97d9feea4",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Kubernetes platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:26Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "linear.workspace",
+      "name": "Linear",
+      "description": "Official Sampati platform plugin for Linear — collects read-only workspace, user, team, and project evidence via the Linear GraphQL API.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-linear",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-linear",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "linear:read",
+          "reason": "Read workspace, user, team, and project metadata through GraphQL queries only; no mutations are issued.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "change_record",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "eac71f34d346a7ad6b8a7c25ff9164a38be6eb47",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-linear/releases/download/v0.1.0/linear.workspace-v0.1.0.tgz",
+          "artifact_sha256": "f5afdd44d6475372a56ef147b43ac7b98448fd96cca8ba891b58c596021a1bb6",
+          "manifest_sha256": "a35790d56681cbdfa9b993bc803fa467c586f16d6bf42e5194ec4252a0b4e64a",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Linear platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:32Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
           }
         }
       ]
@@ -408,6 +1969,57 @@
     },
     {
       "schema_version": "1.0.0",
+      "plugin_id": "mongodb.atlas",
+      "name": "MongoDB Atlas",
+      "description": "Official Sampati platform plugin for MongoDB Atlas — collects read-only project, cluster, database user, IP access list, and alert configuration evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "atlas:project_read_only",
+          "reason": "Read project, clusters, database users, IP access list, and alert configurations with a Project Read Only API key.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "logging_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "8385fa9172c5520d8de67802cb1d59844a6829b0",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-mongodb-atlas/releases/download/v0.1.0/mongodb.atlas-v0.1.0.tgz",
+          "artifact_sha256": "5a077888954d29b739030e75768f7acbf1b15520de5c10316b45bbc17c4547ec",
+          "manifest_sha256": "584e4460a06482b6ce76f9f745b9b0f394ef5aba82ea126b41f6a41ebe8d016d",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the MongoDB Atlas platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:44Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
       "plugin_id": "msg91.comms",
       "name": "MSG91",
       "description": "Official Sampati platform plugin for MSG91 — collects read-only DLT sender IDs, template approval inventory, retention metadata, and clearly separated DPDP consent readiness evidence.",
@@ -486,6 +2098,294 @@
     },
     {
       "schema_version": "1.0.0",
+      "plugin_id": "newrelic.account",
+      "name": "New Relic",
+      "description": "Official Sampati platform plugin for New Relic — collects read-only account, user, and alert policy evidence via NerdGraph.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-new-relic",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-new-relic",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "nerdgraph:read",
+          "reason": "Read the authenticated user, accessible accounts, and alert policies through NerdGraph queries only; no mutations are issued.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "logging_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "38df228bf4b575299686a62e672552208c2a76b7",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-new-relic/releases/download/v0.1.0/newrelic.account-v0.1.0.tgz",
+          "artifact_sha256": "79d018ba36437b1b27ae45394a3514a20c59a9d222a582358a45ca61c8256c61",
+          "manifest_sha256": "9fac6e25e6de465862397ebceb1908731e4a6c396c71ab209610293f634e6ac3",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the New Relic platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:53Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "notion.workspace",
+      "name": "Notion",
+      "description": "Official Sampati platform plugin for Notion — collects read-only bot identity and workspace user inventory counts without storing page or database content.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-notion",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-notion",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "users:read",
+          "reason": "Read bot identity and workspace user counts; names/emails are discarded and no page content is read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "b7bb7f77eebdbda0a260bd0ce1ef9d5316f8f820",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-notion/releases/download/v0.1.0/notion.workspace-v0.1.0.tgz",
+          "artifact_sha256": "2268f5938d976b5e32f0963b2a0be7acfb0ba7360cf8408648b39acf99799db4",
+          "manifest_sha256": "70795a7ca2a49174e5ff9ad7df16142b4bf8f8c51e64b9c29d8ae046f287a467",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Notion platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:59Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "okta.org",
+      "name": "Okta",
+      "description": "Official Sampati platform plugin for Okta — collects read-only organization, user, group, policy, and application evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-okta",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-okta",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "okta.orgs.read",
+          "reason": "Read organization settings.",
+          "read_only": true
+        },
+        {
+          "scope": "okta.users.read",
+          "reason": "List users and their status.",
+          "read_only": true
+        },
+        {
+          "scope": "okta.groups.read",
+          "reason": "List groups.",
+          "read_only": true
+        },
+        {
+          "scope": "okta.policies.read",
+          "reason": "Read password policies.",
+          "read_only": true
+        },
+        {
+          "scope": "okta.apps.read",
+          "reason": "List applications assigned in the org.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "b335602a475992dcbdd703dfade591eccfe64d3d",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-okta/releases/download/v0.1.0/okta.org-v0.1.0.tgz",
+          "artifact_sha256": "94bffde62f3db43573f62febac5b9eed42d9a3a0353d6f9142d429d31234ad99",
+          "manifest_sha256": "aedef821eb42769c723c776aa7b887a8092a2c88dce75d8a1bddb99c3cc81240",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Okta platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:10Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "pagerduty.account",
+      "name": "PagerDuty",
+      "description": "Official Sampati platform plugin for PagerDuty — collects read-only user, team, service, escalation policy, and on-call evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-pagerduty",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-pagerduty",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "users:read",
+          "reason": "Read the user list and roles.",
+          "read_only": true
+        },
+        {
+          "scope": "teams:read",
+          "reason": "Read the team list.",
+          "read_only": true
+        },
+        {
+          "scope": "services:read",
+          "reason": "Read service configuration.",
+          "read_only": true
+        },
+        {
+          "scope": "escalation_policies:read",
+          "reason": "Read escalation policies.",
+          "read_only": true
+        },
+        {
+          "scope": "oncalls:read",
+          "reason": "Read current on-call assignments.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "logging_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "db73dd2ba82dd3ba9b67ee3a9edfae07a28a82d9",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-pagerduty/releases/download/v0.1.0/pagerduty.account-v0.1.0.tgz",
+          "artifact_sha256": "96a45fc45dd3566056720aa85874beee24943e8c9504be15f69a5288f5b8c664",
+          "manifest_sha256": "7349b13c25e3756ad656712bfa401d50b35c65db7ac0bd03b8217ac9be70e79c",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the PagerDuty platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:16Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "paypal.payments",
+      "name": "PayPal",
+      "description": "Official Sampati platform plugin for PayPal — collects read-only webhook endpoint HTTPS evidence without storing payment or customer PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-paypal",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-paypal",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "webhooks:read",
+          "reason": "List webhook endpoints to evidence count and HTTPS enforcement; no payment or customer data is read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "access_control_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "26fb8d139eec40d5f212f6d81c02190bb87b8a9d",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-paypal/releases/download/v0.1.0/paypal.payments-v0.1.0.tgz",
+          "artifact_sha256": "d15a5d56b01701ec61286a29f0cf9cbad54d27a1c5d11ef5182072c02c94387a",
+          "manifest_sha256": "d1f7caaa74884a003a7ef40341edfb777155347fde8b0fd4f717b81b11573872",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the PayPal platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:25Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
       "plugin_id": "razorpay.payments",
       "name": "Razorpay",
       "description": "Official Sampati platform plugin for Razorpay — collects read-only webhook security, HTTPS enforcement, API key hygiene, and access metadata without storing payment or customer PII.",
@@ -558,6 +2458,672 @@
     },
     {
       "schema_version": "1.0.0",
+      "plugin_id": "salesforce.org",
+      "name": "Salesforce",
+      "description": "Official Sampati platform plugin for Salesforce — collects read-only org limits, active user count, and profile count evidence without storing CRM records or user PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-salesforce",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-salesforce",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "api:read",
+          "reason": "Read org limits and run count-only SOQL queries for active users and profiles; no CRM records are read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "access_control_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "ed3df8a6ee602791fa9d8b0c998cb74ffff84120",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-salesforce/releases/download/v0.1.0/salesforce.org-v0.1.0.tgz",
+          "artifact_sha256": "d5f6d92a32070582d346ca0661d90b9b153f71805fe619e92aa16182d1c02755",
+          "manifest_sha256": "83cbc2777c892e014d1438ecba623e7f4e72e2f35fd4da50e9e2d37cc221926a",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Salesforce platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:31Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "sendgrid.comms",
+      "name": "SendGrid",
+      "description": "Official Sampati platform plugin for SendGrid — collects read-only account, teammate and API key metadata without email addresses or message content in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-sendgrid",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-sendgrid",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "user.profile:read",
+          "reason": "Verify the API key against the user profile endpoint without sending mail.",
+          "read_only": true
+        },
+        {
+          "scope": "teammates:read",
+          "reason": "Count teammates and admins without storing email addresses.",
+          "read_only": true
+        },
+        {
+          "scope": "api_keys:read",
+          "reason": "Count API keys without storing key material.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "e098d7a793f5b107c75dce4831ef447070267742",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-sendgrid/releases/download/v0.1.0/sendgrid.comms-v0.1.0.tgz",
+          "artifact_sha256": "2a4e95304fe76720e8cb9576d7bee6199d11bc6c9df46510b1faf1b5a9cafc23",
+          "manifest_sha256": "eb196e544f5c573b493e090e2805bfd31eed100c4ead5e54979c5bb367226acb",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the SendGrid platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:41Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "sentry.org",
+      "name": "Sentry",
+      "description": "Official Sampati platform plugin for Sentry — collects read-only organization, member, team, and project evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-sentry",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-sentry",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "org:read",
+          "reason": "Read organization metadata and project list.",
+          "read_only": true
+        },
+        {
+          "scope": "member:read",
+          "reason": "Read organization member list and roles.",
+          "read_only": true
+        },
+        {
+          "scope": "team:read",
+          "reason": "Read team list.",
+          "read_only": true
+        },
+        {
+          "scope": "project:read",
+          "reason": "Read project details.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "760c4faf7e1a86ec317484ef5177300df6cc0803",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-sentry/releases/download/v0.1.0/sentry.org-v0.1.0.tgz",
+          "artifact_sha256": "af9800ff702d99aac54c15ad37ee7df3a42408c77366bda85e0d37937315d23a",
+          "manifest_sha256": "0df095467a7a8abad292433f882417c9bfe274ef5cbc5f09100753f4789ad400",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Sentry platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:48Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "shopify.store",
+      "name": "Shopify",
+      "description": "Official Sampati platform plugin for Shopify — collects read-only shop plan/security flags and webhook HTTPS evidence without storing customer or order PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-shopify",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-shopify",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "read_shop",
+          "reason": "Read shop plan/currency/password flags; shop email and address are discarded.",
+          "read_only": true
+        },
+        {
+          "scope": "read_webhooks",
+          "reason": "Inspect webhook count and HTTPS enforcement.",
+          "read_only": true
+        },
+        {
+          "scope": "read_users",
+          "reason": "Read staff user count where the plan exposes it (Shopify Plus); otherwise the record is partial.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "access_control_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "49077fca96bd1c9b055d02b500d69ece5a52b3e3",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-shopify/releases/download/v0.1.0/shopify.store-v0.1.0.tgz",
+          "artifact_sha256": "3666a8a27da484b5475f1bd9b587b81b921768f0b7d7af2f372f5568061f653a",
+          "manifest_sha256": "dcb448a1ee61edb415ca7d114913a321ecebc7e6b529f26ea8c4fac9236fc4dc",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Shopify platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:17:54Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "slack.workspace",
+      "name": "Slack",
+      "description": "Official Sampati platform plugin for Slack — collects read-only workspace, member, channel, and access log evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-slack",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-slack",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "team:read",
+          "reason": "Read workspace metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "users:read",
+          "reason": "List workspace members and admin/owner flags.",
+          "read_only": true
+        },
+        {
+          "scope": "channels:read",
+          "reason": "List public channels.",
+          "read_only": true
+        },
+        {
+          "scope": "groups:read",
+          "reason": "List private channels the bot belongs to.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config",
+        "logging_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "95a3801842c97cffb6989f5be786537c1c046f7b",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-slack/releases/download/v0.1.0/slack.workspace-v0.1.0.tgz",
+          "artifact_sha256": "073b8801411ab445e0044f00b2ce3c90472f632688de12d1be7ea417bcb5cc20",
+          "manifest_sha256": "3f95c46f18592840915de38effbf68dfd88447ea666db86632d5ae68f78cbce4",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Slack platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:06Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "snowflake.account",
+      "name": "Snowflake",
+      "description": "Official Sampati platform plugin for Snowflake — collects read-only user, role, warehouse, database, and network policy evidence via the SQL API.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-snowflake",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-snowflake",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "snowflake:show_users",
+          "reason": "SHOW USERS to inventory account users and disabled state.",
+          "read_only": true
+        },
+        {
+          "scope": "snowflake:show_roles",
+          "reason": "SHOW ROLES to inventory account roles.",
+          "read_only": true
+        },
+        {
+          "scope": "snowflake:show_warehouses",
+          "reason": "SHOW WAREHOUSES to inventory compute configuration.",
+          "read_only": true
+        },
+        {
+          "scope": "snowflake:show_databases",
+          "reason": "SHOW DATABASES to inventory databases.",
+          "read_only": true
+        },
+        {
+          "scope": "snowflake:show_network_policies",
+          "reason": "SHOW NETWORK POLICIES to read network access policy configuration.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "d8c852f1da299fde684d71dd358a5b41e0b45184",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-snowflake/releases/download/v0.1.0/snowflake.account-v0.1.0.tgz",
+          "artifact_sha256": "1ba8fd7e13fd5d5f0d26011d1b91fb8c8a7a42292ab4726f24dfeb260c405224",
+          "manifest_sha256": "3af49479769554eb658b3211e8b5b1e408fcf1eeadb11a6d41874134594389d3",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Snowflake platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:17Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "snyk.vulnerability",
+      "name": "Snyk",
+      "description": "Official Sampati platform plugin for Snyk — collects read-only organization, project, and open-issue evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-snyk",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-snyk",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "org:read",
+          "reason": "Read organization metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "org.project:read",
+          "reason": "Read project inventory for the organization.",
+          "read_only": true
+        },
+        {
+          "scope": "org.project.snapshot:read",
+          "reason": "Read open issue counts and severities.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "vulnerability_scan"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "1c1357c1e08422955429d0cc82c71539c8d79f61",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-snyk/releases/download/v0.1.0/snyk.vulnerability-v0.1.0.tgz",
+          "artifact_sha256": "6bcbd0488b0517f9fcf6cd1f59024acfd9e568388912169e23c973be4bb4441a",
+          "manifest_sha256": "62eacde7866531727f7d91c926c35c2071f4450333900b332780c80938aa602b",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Snyk platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:28Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "sonarqube.code-quality",
+      "name": "SonarQube",
+      "description": "Official Sampati platform plugin for SonarQube — collects read-only project, quality gate, issue-count, and server status evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "projects:read",
+          "reason": "Read project inventory and visibility.",
+          "read_only": true
+        },
+        {
+          "scope": "quality-gates:read",
+          "reason": "Read quality gate definitions and defaults.",
+          "read_only": true
+        },
+        {
+          "scope": "issues:read",
+          "reason": "Read unresolved issue counts and severity facets.",
+          "read_only": true
+        },
+        {
+          "scope": "system:read",
+          "reason": "Read server version and status.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "security_config",
+        "vulnerability_scan"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "b9be904fa8d2550ac731d761978164076559e4d3",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube/releases/download/v0.1.0/sonarqube.code-quality-v0.1.0.tgz",
+          "artifact_sha256": "fa05f74446e3c251580ad40bc2a037b7ba4d876aa862a0e6616b311869ecf58d",
+          "manifest_sha256": "930eff4f950908ffb592e602e9517c6f74d3425f1a7deba4990eea88eed89384",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the SonarQube platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:34Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "splunk.deployment",
+      "name": "Splunk",
+      "description": "Official Sampati platform plugin for Splunk — collects read-only server, user, role, index, and saved-search evidence from the management REST API.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-splunk",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-splunk",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "rest_properties_get",
+          "reason": "Read server info, users, roles, indexes, and saved searches through the management REST API.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "access_control_config",
+        "identity_config",
+        "logging_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "cbea6dd5794609be75286a003c2e033536de6e7d",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-splunk/releases/download/v0.1.0/splunk.deployment-v0.1.0.tgz",
+          "artifact_sha256": "6a42d0114e9e4047c8fa44fb13d386fc3dbb8b97f4d5224d315b532f01cd451e",
+          "manifest_sha256": "54f9ce5cebe5b7287e7a83402994c8f57ea713a845cdf12445a7c3b81dbdc44f",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Splunk platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:40Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "stripe.payments",
+      "name": "Stripe",
+      "description": "Official Sampati platform plugin for Stripe — collects read-only account capability flags and webhook endpoint HTTPS evidence without storing payment or customer PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-stripe",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-stripe",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "account:read",
+          "reason": "Read account capability flags (charges/payouts/details submitted, country, currency); no balances or customer data.",
+          "read_only": true
+        },
+        {
+          "scope": "webhook_endpoints:read",
+          "reason": "Inspect webhook endpoint count and HTTPS enforcement; signing secrets are never read or stored.",
+          "read_only": true
+        },
+        {
+          "scope": "products:read",
+          "reason": "Minimal limit=1 reachability check; product data is discarded.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "access_control_config",
+        "identity_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "e0cd91dea11a1af851e20f782386a0f94d863485",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-stripe/releases/download/v0.1.0/stripe.payments-v0.1.0.tgz",
+          "artifact_sha256": "775e44dc39bce14ba2036ac9a65dd8b18410a2cae7c0f189ee74f8808b08732d",
+          "manifest_sha256": "50259e1f1968f43a39fcf3464a31b2aed73561eb894ea07df240be042ff48e54",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Stripe platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:46Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "supabase.database",
+      "name": "Supabase",
+      "description": "Official Sampati platform plugin for Supabase — collects read-only project, organization and backup metadata through the Supabase Management API without database contents in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-supabase",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-supabase",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "projects:read",
+          "reason": "List projects and their status/region metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "organizations:read",
+          "reason": "Count organizations the token can access.",
+          "read_only": true
+        },
+        {
+          "scope": "backups:read",
+          "reason": "Read backup metadata for the configured project, when set.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "backup_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "95ad1c4be30786a996bfa9c69813403faa87fdfd",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-supabase/releases/download/v0.1.0/supabase.database-v0.1.0.tgz",
+          "artifact_sha256": "edc7afa8e8aaab3b964c3f4c9a11fb8ab47521f9714c4d673b2f56f1c5b5c984",
+          "manifest_sha256": "6c7179f1a6a5779dc1fe98cdc8767164aa2a68983194646c50820f6d5608f8b5",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Supabase platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:18:58Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
       "plugin_id": "tally.accounting",
       "name": "TallyPrime",
       "description": "Official Sampati platform plugin for TallyPrime — collects read-only security control, Edit Log (audit trail), and backup configuration metadata without storing any financial values.",
@@ -621,6 +3187,360 @@
             "reviewed_by": "PragneshKumar S. Singh",
             "reviewed_at": "2026-12-31T00:00:00Z",
             "notes": "Reviewed 0.1.0 at pinned commit: 1 read-only XML gateway scope (Export read only, no financial values), evidence types match manifest, optional api_token redacted from evidence and errors. Code/manifest review plus connector tests; no live Tally collection."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "terraform.cloud",
+      "name": "Terraform Cloud",
+      "description": "Official Sampati platform plugin for Terraform Cloud (HCP Terraform) — collects read-only organization, workspace, and team configuration evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "organizations:read",
+          "reason": "Read organization authentication policy metadata.",
+          "read_only": true
+        },
+        {
+          "scope": "workspaces:read",
+          "reason": "Read workspace execution, auto-apply, and lock settings.",
+          "read_only": true
+        },
+        {
+          "scope": "teams:read",
+          "reason": "Read team inventory metadata.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "73460c60fcd7a476cfe32626fdd94d48bcb77942",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-terraform-cloud/releases/download/v0.1.0/terraform.cloud-v0.1.0.tgz",
+          "artifact_sha256": "2e2c667aa1aa9419315d0c983cabcff886b7317abc405effe5d40ff071253d9d",
+          "manifest_sha256": "960bf2e91f945a2013ac8f17beb4173596f72b5dc61fbe0f295c320055aefa2d",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Terraform Cloud platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:05Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "trello.workspace",
+      "name": "Trello",
+      "description": "Official Sampati platform plugin for Trello — collects read-only member, board, and organization inventory counts without storing card or board content.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-trello",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-trello",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "boards:read",
+          "reason": "Read board counts only; board names are discarded and no card content is read.",
+          "read_only": true
+        },
+        {
+          "scope": "organizations:read",
+          "reason": "Read organization counts for access inventory.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "ddd804f581161897965aaea0a05844579b98bc2b",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-trello/releases/download/v0.1.0/trello.workspace-v0.1.0.tgz",
+          "artifact_sha256": "a4faa2894af4607428ed98fe19cc33cb77b38b39823078b0487d340fb10fd4a1",
+          "manifest_sha256": "a7d76cea3626966cc9ef0b98fe90c7fc482f75f3bde337229ce03230d2a3cb07",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Trello platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:17Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the SECRET_ASSIGNMENT finding is a mock api_key value in the test fixtures, not a real credential; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "twilio.comms",
+      "name": "Twilio",
+      "description": "Official Sampati platform plugin for Twilio — collects read-only account status, API key inventory, phone number and application metadata without message bodies or phone numbers in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-twilio",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-twilio",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "account:read",
+          "reason": "Read account status to verify credentials without sending messages.",
+          "read_only": true
+        },
+        {
+          "scope": "keys:read",
+          "reason": "List API key metadata (names and dates only, never key secrets).",
+          "read_only": true
+        },
+        {
+          "scope": "numbers_and_applications:read",
+          "reason": "Count phone numbers and TwiML applications without storing numbers or message content.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "05f5c6ec24b3a938f799d82d14d28e3a0dbec201",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-twilio/releases/download/v0.1.0/twilio.comms-v0.1.0.tgz",
+          "artifact_sha256": "cfa87541ef64033467512ecc99b38caebeef07ec5a55e8383dc0f44e3daec43e",
+          "manifest_sha256": "8b8b8ce8ecb07210f9a43fc2e9cd4bd4765ea8bb4da214b71cd6c0481891bf88",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Twilio platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:23Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "vault.secrets",
+      "name": "HashiCorp Vault",
+      "description": "Official Sampati platform plugin for HashiCorp Vault — collects read-only auth method, secrets engine, ACL policy and audit device metadata without secret values in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "sys/health:read",
+          "reason": "Read cluster health and seal status.",
+          "read_only": true
+        },
+        {
+          "scope": "sys/auth_and_mounts:read",
+          "reason": "Count enabled auth methods and secrets engines.",
+          "read_only": true
+        },
+        {
+          "scope": "sys/policies_and_audit:read",
+          "reason": "Count ACL policies and audit devices without reading secret values.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "security_config",
+        "audit_log"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "81839db67d9dc1c24aa777655dd0fefd8db7888c",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault/releases/download/v0.1.0/vault.secrets-v0.1.0.tgz",
+          "artifact_sha256": "55127f8d18a51ac78cdc79540b3ec8b52624bdfc96cd2445838c35b4cad31431",
+          "manifest_sha256": "82dacfa3f05c4b3dbfa9d3b7a930378fb5d52d2df11b4573a7993e5255d4f832",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the HashiCorp Vault platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:16:03Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "vercel.hosting",
+      "name": "Vercel",
+      "description": "Official Sampati platform plugin for Vercel — collects read-only project, team and deployment metadata without environment variable values in evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-vercel",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-vercel",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "user:read",
+          "reason": "Verify the token against the current-user endpoint.",
+          "read_only": true
+        },
+        {
+          "scope": "projects:read",
+          "reason": "Count projects without reading environment variable values.",
+          "read_only": true
+        },
+        {
+          "scope": "teams_and_deployments:read",
+          "reason": "Count teams and recent deployments by state.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "security_config",
+        "identity_config",
+        "audit_log"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "124089ab71013f0c3f51f9272e0bb2bfab5950db",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-vercel/releases/download/v0.1.0/vercel.hosting-v0.1.0.tgz",
+          "artifact_sha256": "188b18a6081ad7a8d4bfcd9df1390d3ac34bac450b6c444b7d9fb407e3f6064d",
+          "manifest_sha256": "165898156a51f27919ea98cf81e352d14358decc2f5ac881ed7c01ea8bb39ade",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Vercel platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:29Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "zendesk.support",
+      "name": "Zendesk",
+      "description": "Official Sampati platform plugin for Zendesk — collects read-only agent/admin inventory and group counts without storing ticket or customer PII.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "users:read",
+          "reason": "Read agent/admin inventory counts; names and emails are discarded, never stored.",
+          "read_only": true
+        },
+        {
+          "scope": "groups:read",
+          "reason": "Read support group counts for access-control evidence.",
+          "read_only": true
+        },
+        {
+          "scope": "organizations:read",
+          "reason": "Read organization counts only; no ticket or customer data is read.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "97f89878401c17fffda42308310386c43a23a82e",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk/releases/download/v0.1.0/zendesk.support-v0.1.0.tgz",
+          "artifact_sha256": "3d995962d397132972f5276ae6136b9d805c41d915f4ce87420d80b8aaf8c9c2",
+          "manifest_sha256": "c1123b6d1be1acad58f286b1e8b6f5129256abc428d03407f44bf746c6242f3f",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Zendesk platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:34Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
           }
         }
       ]
@@ -705,6 +3625,71 @@
             "reviewed_by": "PragneshKumar S. Singh",
             "reviewed_at": "2026-12-31T00:00:00Z",
             "notes": "Reviewed 0.1.0 at pinned commit: 4 read-only Zoho CRM scopes, evidence types match manifest, client_secret/refresh_token redacted from evidence and errors; only POST is the OAuth token exchange. Code/manifest review plus connector tests; no live Zoho collection."
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "plugin_id": "zoom.meetings",
+      "name": "Zoom",
+      "description": "Official Sampati platform plugin for Zoom — collects read-only user, group, role, and account-settings evidence.",
+      "plugin_type": "platform",
+      "license": "MIT",
+      "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zoom",
+      "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zoom",
+      "author": {
+        "name": "VayuX Systems LLP",
+        "url": "https://github.com/VayuX-Systems",
+        "contact": "contact@vayuxsystems.com"
+      },
+      "latest_verified_version": "0.1.0",
+      "permissions": [
+        {
+          "scope": "user:read:list_users:admin",
+          "reason": "Read the account user inventory, types, and statuses.",
+          "read_only": true
+        },
+        {
+          "scope": "group:read:list_groups:admin",
+          "reason": "Read group inventory and member counts.",
+          "read_only": true
+        },
+        {
+          "scope": "role:read:list_roles:admin",
+          "reason": "Read role inventory and member counts.",
+          "read_only": true
+        },
+        {
+          "scope": "account:read:settings:admin",
+          "reason": "Read account-level security settings.",
+          "read_only": true
+        }
+      ],
+      "provides_evidence_types": [
+        "identity_config",
+        "access_control_config",
+        "security_config"
+      ],
+      "requires_evidence_types": [],
+      "framework": null,
+      "framework_version": null,
+      "versions": [
+        {
+          "version": "0.1.0",
+          "commit_sha": "37776d37c82870ba30c2305ba1a97bad2c74c205",
+          "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoom/releases/download/v0.1.0/zoom.meetings-v0.1.0.tgz",
+          "artifact_sha256": "8928e3fc18aea196bb761573ac56d557633e4fad130ef1ce9e4499dcfc63786f",
+          "manifest_sha256": "ee5110309678bd30054a6829bc56a48ee625b98cae6ab8477724e90bc8013546",
+          "sdk_version": ">=0.1.0,<0.2.0",
+          "runtime": "binary",
+          "release_notes": "Initial official v0.1.0 release of the Zoom platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+          "published_at": "2027-01-02T05:19:47Z",
+          "verification": {
+            "status": "verified",
+            "reviewed_by": "PragneshKumar S. Singh",
+            "reviewed_at": "2027-01-02T00:00:00Z",
+            "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
           }
         }
       ]

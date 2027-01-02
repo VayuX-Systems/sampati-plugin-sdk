@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "jira.site",
+  "name": "Atlassian Jira",
+  "description": "Official Sampati platform plugin for Atlassian Jira — collects read-only site, project, permission, and group evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "read:jira-user",
+      "reason": "Read the authenticated user and group membership metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "read:jira-work",
+      "reason": "Read project metadata and global permissions.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config",
+    "change_record"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "6c7a96391a3bd5d359e4e0e3840a9c85894faa98",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-atlassian-jira/releases/download/v0.1.0/jira.site-v0.1.0.tgz",
+      "artifact_sha256": "a5bbbb7004c09d5e8e81755483fc8590ce931a468d0a2329e08869582feaf79f",
+      "manifest_sha256": "16ae3bed5c282d32ec74b63b4ba492cb84361171d20a07b8bd5cf15061970bba",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Atlassian Jira platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:12:51Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "sonarqube.code-quality",
+  "name": "SonarQube",
+  "description": "Official Sampati platform plugin for SonarQube — collects read-only project, quality gate, issue-count, and server status evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "projects:read",
+      "reason": "Read project inventory and visibility.",
+      "read_only": true
+    },
+    {
+      "scope": "quality-gates:read",
+      "reason": "Read quality gate definitions and defaults.",
+      "read_only": true
+    },
+    {
+      "scope": "issues:read",
+      "reason": "Read unresolved issue counts and severity facets.",
+      "read_only": true
+    },
+    {
+      "scope": "system:read",
+      "reason": "Read server version and status.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "access_control_config",
+    "security_config",
+    "vulnerability_scan"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "b9be904fa8d2550ac731d761978164076559e4d3",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-sonarqube/releases/download/v0.1.0/sonarqube.code-quality-v0.1.0.tgz",
+      "artifact_sha256": "fa05f74446e3c251580ad40bc2a037b7ba4d876aa862a0e6616b311869ecf58d",
+      "manifest_sha256": "930eff4f950908ffb592e602e9517c6f74d3425f1a7deba4990eea88eed89384",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the SonarQube platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:18:34Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

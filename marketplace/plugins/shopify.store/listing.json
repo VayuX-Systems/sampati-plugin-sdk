@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "shopify.store",
+  "name": "Shopify",
+  "description": "Official Sampati platform plugin for Shopify — collects read-only shop plan/security flags and webhook HTTPS evidence without storing customer or order PII.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-shopify",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-shopify",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "read_shop",
+      "reason": "Read shop plan/currency/password flags; shop email and address are discarded.",
+      "read_only": true
+    },
+    {
+      "scope": "read_webhooks",
+      "reason": "Inspect webhook count and HTTPS enforcement.",
+      "read_only": true
+    },
+    {
+      "scope": "read_users",
+      "reason": "Read staff user count where the plan exposes it (Shopify Plus); otherwise the record is partial.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "access_control_config",
+    "identity_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "49077fca96bd1c9b055d02b500d69ece5a52b3e3",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-shopify/releases/download/v0.1.0/shopify.store-v0.1.0.tgz",
+      "artifact_sha256": "3666a8a27da484b5475f1bd9b587b81b921768f0b7d7af2f372f5568061f653a",
+      "manifest_sha256": "dcb448a1ee61edb415ca7d114913a321ecebc7e6b529f26ea8c4fac9236fc4dc",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Shopify platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:17:54Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "zoom.meetings",
+  "name": "Zoom",
+  "description": "Official Sampati platform plugin for Zoom — collects read-only user, group, role, and account-settings evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zoom",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zoom",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "user:read:list_users:admin",
+      "reason": "Read the account user inventory, types, and statuses.",
+      "read_only": true
+    },
+    {
+      "scope": "group:read:list_groups:admin",
+      "reason": "Read group inventory and member counts.",
+      "read_only": true
+    },
+    {
+      "scope": "role:read:list_roles:admin",
+      "reason": "Read role inventory and member counts.",
+      "read_only": true
+    },
+    {
+      "scope": "account:read:settings:admin",
+      "reason": "Read account-level security settings.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "37776d37c82870ba30c2305ba1a97bad2c74c205",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zoom/releases/download/v0.1.0/zoom.meetings-v0.1.0.tgz",
+      "artifact_sha256": "8928e3fc18aea196bb761573ac56d557633e4fad130ef1ce9e4499dcfc63786f",
+      "manifest_sha256": "ee5110309678bd30054a6829bc56a48ee625b98cae6ab8477724e90bc8013546",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Zoom platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:19:47Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

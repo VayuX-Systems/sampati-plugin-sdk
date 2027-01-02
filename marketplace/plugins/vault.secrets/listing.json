@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "vault.secrets",
+  "name": "HashiCorp Vault",
+  "description": "Official Sampati platform plugin for HashiCorp Vault — collects read-only auth method, secrets engine, ACL policy and audit device metadata without secret values in evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "sys/health:read",
+      "reason": "Read cluster health and seal status.",
+      "read_only": true
+    },
+    {
+      "scope": "sys/auth_and_mounts:read",
+      "reason": "Count enabled auth methods and secrets engines.",
+      "read_only": true
+    },
+    {
+      "scope": "sys/policies_and_audit:read",
+      "reason": "Count ACL policies and audit devices without reading secret values.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "security_config",
+    "audit_log"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "81839db67d9dc1c24aa777655dd0fefd8db7888c",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-hashicorp-vault/releases/download/v0.1.0/vault.secrets-v0.1.0.tgz",
+      "artifact_sha256": "55127f8d18a51ac78cdc79540b3ec8b52624bdfc96cd2445838c35b4cad31431",
+      "manifest_sha256": "82dacfa3f05c4b3dbfa9d3b7a930378fb5d52d2df11b4573a7993e5255d4f832",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the HashiCorp Vault platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:16:03Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

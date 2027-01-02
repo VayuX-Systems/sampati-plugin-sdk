@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "grafana.observability",
+  "name": "Grafana",
+  "description": "Official Sampati platform plugin for Grafana — collects read-only organization user, data source and dashboard metadata without dashboard contents in evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-grafana",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-grafana",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "org.users:read",
+      "reason": "Count organization users by role without storing email addresses.",
+      "read_only": true
+    },
+    {
+      "scope": "datasources:read",
+      "reason": "Count data sources by type without reading credentials.",
+      "read_only": true
+    },
+    {
+      "scope": "dashboards:read",
+      "reason": "Count dashboards without storing dashboard contents.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "c8b86a01cce0afd4257dda38b64a051fd91aedf7",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-grafana/releases/download/v0.1.0/grafana.observability-v0.1.0.tgz",
+      "artifact_sha256": "78becd3223859a330d8dd0fe280e02b4f8396678c3c559b4f89b128167c94bf9",
+      "manifest_sha256": "3996921eb77d604afa2497588af2a48367f1c0d0d1d8aa15387d98e86b505a80",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Grafana platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:15:58Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

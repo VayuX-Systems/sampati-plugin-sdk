@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "zendesk.support",
+  "name": "Zendesk",
+  "description": "Official Sampati platform plugin for Zendesk — collects read-only agent/admin inventory and group counts without storing ticket or customer PII.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "users:read",
+      "reason": "Read agent/admin inventory counts; names and emails are discarded, never stored.",
+      "read_only": true
+    },
+    {
+      "scope": "groups:read",
+      "reason": "Read support group counts for access-control evidence.",
+      "read_only": true
+    },
+    {
+      "scope": "organizations:read",
+      "reason": "Read organization counts only; no ticket or customer data is read.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "97f89878401c17fffda42308310386c43a23a82e",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-zendesk/releases/download/v0.1.0/zendesk.support-v0.1.0.tgz",
+      "artifact_sha256": "3d995962d397132972f5276ae6136b9d805c41d915f4ce87420d80b8aaf8c9c2",
+      "manifest_sha256": "c1123b6d1be1acad58f286b1e8b6f5129256abc428d03407f44bf746c6242f3f",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Zendesk platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:19:34Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "bamboohr.hr",
+  "name": "BambooHR",
+  "description": "Official Sampati platform plugin for BambooHR — collects read-only user, field and employee directory count metadata without employee personal data in evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "meta.fields:read",
+      "reason": "Verify the API key against the field metadata endpoint.",
+      "read_only": true
+    },
+    {
+      "scope": "meta.users:read",
+      "reason": "Count BambooHR users without storing email addresses.",
+      "read_only": true
+    },
+    {
+      "scope": "employees.directory:read",
+      "reason": "Count published directory employees without storing personal data.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "b8027649c647422cec62f9e2998a79831c45a570",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-bamboohr/releases/download/v0.1.0/bamboohr.hr-v0.1.0.tgz",
+      "artifact_sha256": "da08e02981f259b1f4b1a7b22874bb73f882762743f593c0ed6fe048547c8a21",
+      "manifest_sha256": "73eda386f9f5dac99f33e0895868395c1ed4c95b2727d9302628332b514ac50a",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the BambooHR platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:13:07Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

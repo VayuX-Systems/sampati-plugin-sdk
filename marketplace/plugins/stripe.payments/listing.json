@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "stripe.payments",
+  "name": "Stripe",
+  "description": "Official Sampati platform plugin for Stripe — collects read-only account capability flags and webhook endpoint HTTPS evidence without storing payment or customer PII.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-stripe",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-stripe",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "account:read",
+      "reason": "Read account capability flags (charges/payouts/details submitted, country, currency); no balances or customer data.",
+      "read_only": true
+    },
+    {
+      "scope": "webhook_endpoints:read",
+      "reason": "Inspect webhook endpoint count and HTTPS enforcement; signing secrets are never read or stored.",
+      "read_only": true
+    },
+    {
+      "scope": "products:read",
+      "reason": "Minimal limit=1 reachability check; product data is discarded.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "security_config",
+    "access_control_config",
+    "identity_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "e0cd91dea11a1af851e20f782386a0f94d863485",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-stripe/releases/download/v0.1.0/stripe.payments-v0.1.0.tgz",
+      "artifact_sha256": "775e44dc39bce14ba2036ac9a65dd8b18410a2cae7c0f189ee74f8808b08732d",
+      "manifest_sha256": "50259e1f1968f43a39fcf3464a31b2aed73561eb894ea07df240be042ff48e54",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Stripe platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:18:46Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "1password.vaults",
+  "name": "1Password",
+  "description": "Official Sampati platform plugin for 1Password Connect — collects read-only vault inventory and API activity evidence without ever reading secret values.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-1password",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-1password",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "vaults:read",
+      "reason": "Read vault names, item counts, and version metadata.",
+      "read_only": true
+    },
+    {
+      "scope": "activity:read",
+      "reason": "Read Connect API activity action/result counts.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "access_control_config",
+    "audit_log",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "fe1426e5a7856ac135fce553a4808e9ad5a59043",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-1password/releases/download/v0.1.0/1password.vaults-v0.1.0.tgz",
+      "artifact_sha256": "1ee06fce8f2ce0b7aed8b69f09d5a8036d57453c5cc8556d2b4952dd983fdb65",
+      "manifest_sha256": "8be0a7c3031bb1368d852561cb27acfa893a91169b7f292729c5ff396778da22",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the 1Password platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:12:40Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}

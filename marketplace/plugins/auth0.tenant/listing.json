@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "plugin_id": "auth0.tenant",
+  "name": "Auth0",
+  "description": "Official Sampati platform plugin for Auth0 — collects read-only tenant settings, user, role, connection, and MFA factor evidence.",
+  "plugin_type": "platform",
+  "license": "MIT",
+  "repository": "https://github.com/Sampati-Plugins/sampati-plugin-auth0",
+  "homepage": "https://github.com/Sampati-Plugins/sampati-plugin-auth0",
+  "author": {
+    "name": "VayuX Systems LLP",
+    "url": "https://github.com/VayuX-Systems",
+    "contact": "contact@vayuxsystems.com"
+  },
+  "latest_verified_version": "0.1.0",
+  "permissions": [
+    {
+      "scope": "read:tenant_settings",
+      "reason": "Read tenant settings.",
+      "read_only": true
+    },
+    {
+      "scope": "read:users",
+      "reason": "List users and their MFA enrollment flags.",
+      "read_only": true
+    },
+    {
+      "scope": "read:roles",
+      "reason": "List roles defined in the tenant.",
+      "read_only": true
+    },
+    {
+      "scope": "read:connections",
+      "reason": "List identity connections and their strategy.",
+      "read_only": true
+    },
+    {
+      "scope": "read:guardian_factors",
+      "reason": "List MFA factors and whether each is enabled.",
+      "read_only": true
+    }
+  ],
+  "provides_evidence_types": [
+    "identity_config",
+    "access_control_config",
+    "security_config"
+  ],
+  "requires_evidence_types": [],
+  "framework": null,
+  "framework_version": null,
+  "versions": [
+    {
+      "version": "0.1.0",
+      "commit_sha": "17ca6106c117299f85c2159f21d4c6b08819b170",
+      "archive_url": "https://github.com/Sampati-Plugins/sampati-plugin-auth0/releases/download/v0.1.0/auth0.tenant-v0.1.0.tgz",
+      "artifact_sha256": "fd421e8c2c1c098324768efdda9963faa6e73d7918ee69a2c8652832a9181aae",
+      "manifest_sha256": "1ec27ddf6d6b59c142bb2942834c350e0a281b63adf4ce2fcd0e27d4cd67c7b0",
+      "sdk_version": ">=0.1.0,<0.2.0",
+      "runtime": "binary",
+      "release_notes": "Initial official v0.1.0 release of the Auth0 platform plugin. Rust binary on sampati-sdk v0.1.4-beta; read-only evidence collection. Archive contains the source at the pinned commit plus the Linux x86_64 binary. Mock-server tests only; no live vendor API collection yet.",
+      "published_at": "2027-01-02T05:13:01Z",
+      "verification": {
+        "status": "verified",
+        "reviewed_by": "PragneshKumar S. Singh",
+        "reviewed_at": "2027-01-02T00:00:00Z",
+        "notes": "Reviewed 0.1.0 at pinned commit: official Sampati-Plugins release, read-only permissions and evidence types match the manifest. Archive and manifest SHA-256 verified against the GitHub release asset, and the extracted Linux x86_64 binary answered the manifest protocol with matching id, version and runtime. Marketplace audit findings were reviewed manually: the RAW_NETWORK finding is the plugin's own reqwest API client calling the configured base URL within the manifest allowed_hosts, reviewed manually and not an exfiltration path; the binary exceeds the audit size cap so it was checked by running it. Mock-server tests only (health check, collect, auth failure, redaction); no live vendor API collection has been run."
+      }
+    }
+  ]
+}
