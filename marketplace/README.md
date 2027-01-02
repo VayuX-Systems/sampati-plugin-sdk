@@ -4,7 +4,7 @@ The open catalog of **platform plugins** and **compliance plugins** built on [`s
 
 Sampati Community Edition fetches [`registry.json`](registry.json) to let teams discover **both maintainer-verified plugins and community-submitted unverified plugins** directly inside the Dashboard.
 
-**58 verified plugins** — the official plugins maintained in the [Sampati-Plugins](https://github.com/Sampati-Plugins) organisation. Plugins published outside that organisation are unverified until maintainer review. "Verified" means official and maintained by VayuX Systems; it does not mean every plugin has been tested against a live vendor account.
+**55+ verified plugins** — the official plugins maintained in the [Sampati-Plugins](https://github.com/Sampati-Plugins) organisation. Plugins published outside that organisation are unverified until maintainer review. "Verified" means official and maintained by VayuX Systems; it does not mean every plugin has been tested against a live vendor account.
 
 ---
 
